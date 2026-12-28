@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Un salón con sofá y ventana">
+  <rect width="400" height="300" fill="#e8edf2"/>
+  <rect y="236" width="400" height="64" fill="#dbe2ea"/>
+  <rect x="150" y="44" width="100" height="108" rx="6" fill="#fff" stroke="#1f3a5f" stroke-width="5"/>
+  <path d="M200 44v108M150 98h100" stroke="#1f3a5f" stroke-width="4"/>
+  <rect x="124" y="160" width="74" height="36" rx="10" fill="#2e4d75"/>
+  <rect x="202" y="160" width="74" height="36" rx="10" fill="#2e4d75"/>
+  <rect x="110" y="186" width="180" height="46" rx="14" fill="#1f3a5f"/>
+  <rect x="96" y="172" width="30" height="64" rx="12" fill="#1f3a5f"/>
+  <rect x="274" y="172" width="30" height="64" rx="12" fill="#1f3a5f"/>
+  <path d="M118 236v10M282 236v10" stroke="#1f3a5f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M62 238V118" stroke="#1f3a5f" stroke-width="4"/>
+  <path d="M46 238h32" stroke="#1f3a5f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M40 118h44l-9-30H49z" fill="#a8843a"/>
+  <path d="M332 238l7-38h30l7 38z" fill="#c9b99c"/>
+  <path d="M354 200c-2-20-14-30-26-34 14 0 22 8 26 20 2-18 12-30 26-34-10 10-16 24-16 48" fill="#7f93a8"/>
+</svg>

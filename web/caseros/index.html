@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Herramientas gratis para caseros: recibos, subida, contrato, IRPF (2026) | Kit del Alquiler</title>
+<meta name="description" content="Gestiona tu alquiler sin complicaciones: calcula la subida legal, haz recibos, controla los cobros y gastos, prepara el contrato, calcula la reducción del IRPF del RDL 29/2026 y cumple tus obligaciones.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/caseros/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Propietarios</p>
+  <h1>Para propietarios</h1>
+  <p class="estrecho" style="font-size:1.1rem">Todo lo que necesitas para alquilar tu vivienda bien y sin líos.</p>
+  <div class="rejilla">
+    <a class="tarjeta" href="../mi-alquiler/"><div class="icono">🏡</div><h3>Mi alquiler</h3><p>Panel con cobros, avisos, fechas, gastos para la gestoría, inventario y fotos.</p></a>
+    <a class="tarjeta" href="../subida-alquiler/?rol=casero"><div class="icono">📈</div><h3>Subida anual</h3><p>Cuánto puedes subir y la carta para avisar.</p></a>
+    <a class="tarjeta" href="../recibo-alquiler/"><div class="icono">🧾</div><h3>Recibos</h3><p>De un mes o de todo el año, en PDF.</p></a>
+    <a class="tarjeta" href="../generador-contrato/"><div class="icono">📄</div><h3>Borrador de contrato</h3><p>Vivienda, temporada o habitación, con la ley de 2026.</p></a>
+    <a class="tarjeta" href="../rentabilidad-alquiler/"><div class="icono">📊</div><h3>Rentabilidad</h3><p>Lo que te deja de verdad, con hipoteca e impuestos.</p></a>
+    <a class="tarjeta" href="../modelos-cartas/?rol=casero"><div class="icono">✉️</div><h3>Cartas</h3><p>Subida, requerimiento de pago, visita, no renovar…</p></a>
+  </div>
+
+  <div class="estrecho">
+  <section class="prosa seccion" id="irpf">
+    <h2>🧾 ¿Cuánto te reduce Hacienda?</h2>
+    <p>Con el RDL 29/2026, si alquilas una vivienda para vivir y no eres gran tenedor, el rendimiento neto se reduce entre un 15 % y un 100 % según tu contrato. Contesta y te lo decimos.</p>
+    <div id="asis-irpf"></div>
+    <div id="res-irpf" aria-live="polite"></div>
+  </section>
+
+  <section class="prosa seccion" id="obligaciones">
+    <h2>✅ Tus obligaciones</h2>
+    <ul class="lista-check" id="oblig"></ul>
+  </section>
+
+  <section class="prosa seccion" id="seleccion">
+    <h2>🤝 Elegir inquilino sin discriminar</h2>
+    <p><b>Puedes pedir</b> (lo justo y necesario):</p>
+    <ul class="explica">
+      <li>Identificación (DNI o NIE) para el contrato.</li>
+      <li>Justificantes de ingresos: nóminas, contrato de trabajo, declaración de la renta o pensión.</li>
+      <li>Referencias de alquileres anteriores, si las tiene.</li>
+      <li>Un aval o garantía adicional, dentro del límite de 2 meses (1 en temporada).</li>
+    </ul>
+    <p><b>No puedes</b>:</p>
+    <ul class="explica">
+      <li>Rechazar a alguien por su origen, sexo, religión, orientación sexual, discapacidad, edad, enfermedad o por tener hijos (Ley 15/2022 de igualdad de trato).</li>
+      <li>Obligar a contratar un seguro de impago ni cobrar agencia o gastos del contrato.</li>
+      <li>Pedir más datos de los necesarios o guardar copias sin motivo: cumple la ley de protección de datos y borra lo que no uses.</li>
+    </ul>
+    <p class="ayuda">💡 Si quieres protegerte del impago, puedes contratar tú el seguro de impago (es un gasto deducible).</p>
+  </section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/fiscal.js"></script>
+<script>
+(function () {
+  const SI_NO = [{ v: 'si', t: 'Sí', icono: '👍' }, { v: 'no', t: 'No', icono: '👎' }];
+  const asis = document.getElementById('asis-irpf'), res = document.getElementById('res-irpf');
+  function iniciar() {
+    res.innerHTML = ''; asis.classList.remove('oculto');
+    KA.asistente(asis, { enfocar: false, pasos: [
+      { id: 'fecha', pregunta: '¿El contrato se firmó desde el 8 de octubre de 2026?', tipo: 'opciones', opciones: [{ v: 'si', t: 'Sí', icono: '🆕' }, { v: 'no', t: 'No, antes', icono: '📜' }] },
+      { id: 'gran', si: (r) => r.fecha === 'si', pregunta: '¿Tienes más de 10 viviendas (o más de 1.500 m²)?', tipo: 'opciones', opciones: SI_NO },
+      { id: 'primera', si: (r) => r.fecha === 'si' && r.gran === 'no', pregunta: '¿Es la primera vez que alquilas esta vivienda?', tipo: 'opciones', opciones: [{ v: 'si', t: 'Sí, la primera', icono: '1️⃣' }, { v: 'no', t: 'No, tuvo otro contrato', icono: '🔁' }] },
+      { id: 'comparacion', si: (r) => r.fecha === 'si' && r.gran === 'no' && r.primera === 'no', pregunta: 'Comparado con el contrato anterior, la renta…', tipo: 'opciones', opciones: [
+        { v: 'baja5', t: 'Ha bajado más de un 5 %', icono: '⬇️' }, { v: 'igual', t: 'Es igual o un poco más baja', icono: '➡️' }, { v: 'sube5', t: 'Ha subido hasta un 5 %', icono: '↗️' },
+        { v: 'sube10', t: 'Ha subido entre un 5 y un 10 %', icono: '⬆️' }, { v: 'sube15', t: 'Ha subido entre un 10 y un 15 %', icono: '⏫' }, { v: 'sube20', t: 'Ha subido entre un 15 y un 20 %', icono: '⏫' }, { v: 'subeMas', t: 'Ha subido más de un 20 %', icono: '🚀' }] },
+      { id: 'indice', si: (r) => r.fecha === 'si' && r.gran === 'no' && (r.primera === 'si' || r.comparacion === 'baja5'), pregunta: '¿La renta está por debajo del índice de referencia?', ayuda: 'Puedes mirarlo en el sistema estatal de índices (SERPAVI) del Ministerio de Vivienda.', tipo: 'opciones', opciones: [...SI_NO, { v: 'nose', t: 'No lo sé', icono: '🤷' }] },
+      { id: 'tensionada', si: (r) => r.fecha === 'si' && r.gran === 'no' && (r.primera === 'si' || r.comparacion === 'baja5') && r.indice !== 'si', pregunta: '¿La vivienda está en zona tensionada?', tipo: 'opciones', opciones: SI_NO },
+      { id: 'joven', si: (r) => r.fecha === 'si' && r.gran === 'no' && (r.primera === 'si' || r.comparacion === 'baja5') && r.indice !== 'si', pregunta: '¿El inquilino tiene entre 18 y 35 años?', tipo: 'opciones', opciones: SI_NO }
+    ], alTerminar: (r) => {
+      asis.classList.add('oculto');
+      if (r.fecha === 'no') { res.innerHTML = '<div class="aviso ojo">A los contratos firmados antes del 8/10/2026 se les puede seguir aplicando la reducción anterior (por ejemplo, un 60 % en contratos anteriores al 26/05/2023). Consulta con tu gestor cuál te corresponde.</div><button class="boton-texto" id="otra">↺ Volver a empezar</button>'; }
+      else {
+        const R = KA.reduccionIRPF({ granTenedor: r.gran === 'si', primeraVez: r.primera === 'si', comparacion: r.comparacion, bajoIndice: r.indice === 'si', tensionada: r.tensionada === 'si', joven: r.joven === 'si' });
+        res.innerHTML = `<div class="semaforo ${R.pct >= 70 ? 'verde' : R.pct >= 40 ? 'ambar' : 'rojo'}"><span class="luz">${R.pct >= 70 ? '✓' : '!'}</span><div>Reducción del ${R.pct} %<small>${R.motivo}</small></div></div>
+          <p>Ejemplo: si tu rendimiento neto es de 6.000 €, solo tributarías por ${KA.eur(6000 * (1 - R.pct / 100))}.</p>
+          <p class="ayuda">Si el inquilino es una Administración u ONG para alquiler social (70 %) o rehabilitaste la vivienda en los 2 años anteriores (60 %), se aplica la reducción mayor. Fuente: art. 23.2 LIRPF (RDL 29/2026). Orientativo.</p>
+          <div class="botones"><a class="boton" href="../rentabilidad-alquiler/">📊 Calcular mi rentabilidad con impuestos</a><button class="boton-texto" type="button" id="otra">↺ Volver a empezar</button></div>`;
+      }
+      document.getElementById('otra').addEventListener('click', iniciar);
+    } });
+  }
+  iniciar();
+  const OB = [
+    ['Dar el certificado de eficiencia energética', 'Obligatorio para anunciar y alquilar.'],
+    ['Exigir 1 mes de fianza y depositarla', 'En el organismo de tu comunidad autónoma (en la mayoría es obligatorio).'],
+    ['Dar recibo de cada pago', 'Con los conceptos separados (art. 17.4 LAU). <a href="../recibo-alquiler/">Hacer recibos</a>'],
+    ['Hacer las reparaciones necesarias', 'Sin subir la renta (art. 21 LAU).'],
+    ['Avisar por escrito de la subida', 'Se aplica desde el mes siguiente (art. 18.2 LAU). <a href="../subida-alquiler/?rol=casero">Calcular</a>'],
+    ['Declarar los ingresos en el IRPF', 'Como rendimientos del capital inmobiliario, con sus gastos y reducciones.'],
+    ['Registro Único de Arrendamientos', 'Para alquileres de temporada y turísticos, antes de anunciar.'],
+    ['Anunciar con datos claros', 'El anuncio debe ser veraz e incluir, cuando proceda, el índice de referencia (zona tensionada), el límite de renta, el número de registro y si eres gran tenedor (art. 20 RDL 29/2026).'],
+    ['Respetar la prórroga extraordinaria', 'Si el contrato estaba vigente el 8/10/2026 y acaba antes del 31/12/2028, el inquilino al día con el pago puede pedir hasta 2 años más (DF 5.ª RDL 29/2026).'],
+    ['Firmar el documento de finalización', 'Al acabar el contrato, con el estado de la vivienda (art. 36.7 LAU).'],
+    ['Devolver la fianza en un mes', 'Desde la entrega de llaves; si no, genera intereses (art. 36.4 LAU).']
+  ];
+  document.getElementById('oblig').innerHTML = OB.map(([t, s]) => `<li><span class="luz-mini ok"></span><div><b>${t}</b><br><span class="fuente">${s}</span></div></li>`).join('');
+})();
+</script>
+</body>
+</html>

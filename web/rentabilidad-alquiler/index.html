@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Calculadora de rentabilidad del alquiler real (con IRPF 2026) | Kit del Alquiler</title>
+<meta name="description" content="Calcula cuánto te deja de verdad tu piso alquilado: rentabilidad bruta y neta, meses vacíos, gastos, hipoteca, flujo de caja y la nueva reducción del IRPF del RDL 29/2026. Gratis y sin registro.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/rentabilidad-alquiler/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor no-print">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › <a href="../caseros/">Caseros</a> › Rentabilidad</p>
+  <h1>¿Cuánto te deja de verdad tu piso alquilado?</h1>
+  <p class="estrecho" style="font-size:1.1rem">Pon los números que sepas. Los demás ya traen un valor normal que puedes cambiar. El resultado se actualiza solo.</p>
+  <div id="selector-vivienda" class="estrecho"></div>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-rent" autocomplete="off">
+      <h3 style="margin-top:0">1. Lo que costó</h3>
+      <div class="fila"><div class="campo"><label>Precio de compra (€)<input type="text" name="precio" inputmode="decimal" placeholder="Ej.: 180000"></label></div>
+        <div class="campo"><label>Impuestos, notaría y gestoría (€)<input type="text" name="gastosCompra" inputmode="decimal" placeholder="Si lo dejas vacío: 10 %"></label></div></div>
+      <div class="campo"><label>Reforma y muebles (€)<input type="text" name="reforma" inputmode="decimal" placeholder="0"></label></div>
+      <h3>2. Lo que cobras</h3>
+      <div class="fila"><div class="campo"><label>Alquiler al mes (€)<input type="text" name="renta" inputmode="decimal" placeholder="Ej.: 850"></label></div>
+        <div class="campo"><label>Meses vacío al año<input type="text" name="vacio" inputmode="decimal" value="0,5"></label><div class="ayuda">Tiempo sin inquilino entre contratos. Lo normal: medio mes o un mes.</div></div></div>
+      <h3>3. Lo que pagas cada año</h3>
+      <div class="fila"><div class="campo"><label>Comunidad (€/año)<input type="text" name="comunidad" inputmode="decimal" placeholder="Ej.: 600"></label></div>
+        <div class="campo"><label>IBI y basuras (€/año)<input type="text" name="ibi" inputmode="decimal" placeholder="Ej.: 400"></label></div></div>
+      <div class="fila"><div class="campo"><label>Seguro de hogar (€/año)<input type="text" name="seguro" inputmode="decimal" placeholder="Ej.: 200"></label></div>
+        <div class="campo"><label>Seguro de impago (€/año)<input type="text" name="seguroImpago" inputmode="decimal" placeholder="0"></label><div class="ayuda">Lo pagas tú: no se puede obligar al inquilino.</div></div></div>
+      <div class="fila"><div class="campo"><label>Reparaciones (% del alquiler)<input type="text" name="mantenimiento" inputmode="decimal" value="5"></label></div>
+        <div class="campo"><label>Agencia o gestión (% del alquiler)<input type="text" name="gestion" inputmode="decimal" value="0"></label></div></div>
+      <details><summary>4. Hipoteca (si tienes)</summary>
+        <div class="fila" style="margin-top:12px"><div class="campo"><label>Dinero prestado (€)<input type="text" name="prestamo" inputmode="decimal" placeholder="0"></label></div>
+          <div class="campo"><label>Interés anual (%)<input type="text" name="interes" inputmode="decimal" value="3"></label></div></div>
+        <div class="campo"><label>Años<input type="text" name="anios" inputmode="numeric" value="25"></label></div>
+      </details>
+      <details><summary>5. Impuestos (IRPF)</summary>
+        <div class="campo" style="margin-top:12px"><label>Tu tipo marginal del IRPF<select name="marginal"><option value="19">19 % (hasta 12.450 €)</option><option value="24">24 % (hasta 20.200 €)</option><option value="30" selected>30 % (hasta 35.200 €)</option><option value="37">37 % (hasta 60.000 €)</option><option value="45">45 % (hasta 300.000 €)</option><option value="47">47 % (más de 300.000 €)</option></select></label><div class="ayuda">Aproximado, sumando la parte estatal y la autonómica media.</div></div>
+        <div class="campo"><label>Valor de la construcción (% del precio)<input type="text" name="construccion" inputmode="decimal" value="50"></label><div class="ayuda">Míralo en el recibo del IBI: valor de la construcción ÷ valor catastral. Se amortiza un 3 % al año.</div></div>
+        <div class="campo"><span class="etiqueta">¿Cuándo se firmó el contrato?</span><div class="opciones">
+          <label><input type="radio" name="regimen" value="nuevo" checked> Desde el 8/10/2026</label>
+          <label><input type="radio" name="regimen" value="antiguo"> Antes</label></div></div>
+        <div id="preguntas-irpf">
+          <div class="campo"><label><input type="checkbox" name="granTenedor"> Tengo más de 10 viviendas (gran tenedor)</label></div>
+          <div class="campo"><span class="etiqueta">¿Es la primera vez que alquilas esta vivienda?</span><div class="opciones">
+            <label><input type="radio" name="primeraVez" value="si" checked> Sí</label><label><input type="radio" name="primeraVez" value="no"> No, antes tuvo otro contrato</label></div></div>
+          <div class="campo oculto" id="c-comparacion"><label>Comparado con el contrato anterior, la renta…<select name="comparacion">
+            <option value="baja5">ha bajado más de un 5 %</option><option value="igual" selected>es igual o más baja</option><option value="sube5">ha subido hasta un 5 %</option><option value="sube10">ha subido entre un 5 y un 10 %</option><option value="sube15">ha subido entre un 10 y un 15 %</option><option value="sube20">ha subido entre un 15 y un 20 %</option><option value="subeMas">ha subido más de un 20 %</option></select></label>
+            <label style="display:block;margin-top:8px"><input type="checkbox" name="mismoInquilino"> Es el mismo inquilino, tras acabar los 5 años o las prórrogas</label></div>
+          <div class="campo"><label><input type="checkbox" name="bajoIndice"> La renta está por debajo del límite del <a href="https://serpavi.mivau.gob.es/" target="_blank" rel="noopener">índice de referencia (SERPAVI)</a></label></div>
+          <div class="campo"><label><input type="checkbox" name="tensionada"> La vivienda está en zona tensionada</label></div>
+          <div class="campo"><label><input type="checkbox" name="joven"> El inquilino tiene entre 18 y 35 años</label></div>
+          <div class="campo"><label><input type="checkbox" name="rehabilitada"> La rehabilité en los 2 años anteriores al contrato</label></div>
+          <div class="campo"><label><input type="checkbox" name="social"> La alquilo a una Administración u ONG para alquiler social</label></div>
+        </div>
+      </details>
+    </form>
+    <section class="tarjeta" id="res-rent" aria-live="polite"></section>
+  </div>
+  <section class="estrecho">
+    <h2>Cómo lo calculamos</h2>
+    <ul class="explica">
+      <li><b>Rentabilidad bruta</b> = alquiler de 12 meses ÷ precio de compra.</li>
+      <li><b>Rentabilidad neta</b> = (lo que cobras − gastos del año) ÷ todo lo que invertiste (precio + impuestos + reforma).</li>
+      <li><b>Flujo de caja</b> = lo que te queda en el bolsillo después de pagar gastos, hipoteca e impuestos.</li>
+      <li><b>Rentabilidad sobre tu dinero</b> = flujo de caja ÷ el dinero que pusiste tú (sin contar el préstamo).</li>
+      <li><b>IRPF:</b> al rendimiento neto (ingresos − gastos − intereses − amortización) se le aplica la reducción del art. 23.2 LIRPF que te corresponda y tu tipo marginal. Es una estimación: tu gestor lo afinará.</li>
+    </ul>
+  </section>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/fiscal.js"></script>
+<script src="../assets/rentabilidad.js"></script>
+</body>
+</html>

@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Revisar un contrato de alquiler antes de firmar (gratis y privado) | Kit del Alquiler</title>
+<meta name="description" content="Pega tu contrato de alquiler o sube el PDF y te decimos qué cláusulas pueden ser ilegales con la ley de 2026: seguro de impago, agencia, IBI, penalizaciones, fianza de más… Se analiza en tu navegador, sin enviarlo a ningún sitio.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/antes-de-firmar/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Antes de firmar</p>
+  <h1>Antes de firmar: ¿es legal tu contrato?</h1>
+  <p class="estrecho" style="font-size:1.1rem">Pega el texto del contrato o elige el PDF. Te marcamos en <b style="color:var(--rojo)">rojo</b> lo que puede ser ilegal y en <b style="color:#8a5a00">ámbar</b> lo que conviene revisar.</p>
+  <div class="aviso info estrecho">🔒 <b>Tu contrato no sale de tu dispositivo.</b> Lo leemos aquí mismo, en tu navegador. No lo enviamos ni lo guardamos en ningún servidor.</div>
+  <section class="tarjeta estrecho">
+    <textarea id="texto" rows="9" placeholder="Pega aquí el texto del contrato…"></textarea>
+    <div class="botones"><button class="boton grande" type="button" id="analizar">🔎 Revisar mi contrato</button>
+      <label class="boton secundario grande" style="cursor:pointer">📎 Elegir PDF<input type="file" accept="application/pdf" id="pdf" hidden></label></div>
+    <p class="ayuda">Si tu contrato es una foto o un escaneo, no tiene texto que leer. Puedes usar la opción «copiar texto de la imagen» de tu móvil y pegarlo aquí.</p>
+  </section>
+  <section id="informe" class="estrecho" style="margin-top:18px" aria-live="polite"></section>
+  <div id="guardar" class="estrecho"></div>
+
+  <div class="estrecho">
+  <section class="prosa seccion" id="checklist">
+    <h2>✅ Lista rápida antes de pagar nada</h2>
+    <p class="ayuda">Marca lo que ya tengas. Se guarda en este dispositivo.</p>
+    <ul class="lista-check" id="lista"></ul>
+    <div id="semaforo-lista"></div>
+  </section>
+
+  <section class="prosa seccion" id="documentos">
+    <h2>📁 Lo que te tiene que dar el casero</h2>
+    <ul class="explica">
+      <li><b>El contrato por escrito</b>, firmado por los dos, con una copia para ti.</li>
+      <li><b>El certificado de eficiencia energética</b> (con la etiqueta de la letra).</li>
+      <li><b>El inventario o acta de entrada</b>, con fotos, si está amueblado.</li>
+      <li><b>Recibo de lo que pagas</b> al firmar: fianza, garantía y primer mes.</li>
+      <li><b>Sus datos</b> (nombre y DNI o NIF) y una forma de contacto.</li>
+      <li><b>En alquiler de temporada:</b> el número del Registro Único de Arrendamientos, si la vivienda lo necesita.</li>
+      <li><b>En algunas comunidades autónomas:</b> la cédula de habitabilidad y el justificante del depósito de la fianza.</li>
+    </ul>
+  </section>
+
+  <section class="prosa seccion">
+    <h2>🧮 Otras comprobaciones</h2>
+    <div class="botones-grandes">
+      <a class="opcion-grande" style="text-decoration:none" href="../fianza/"><span class="opcion-icono">🔐</span><span>¿Es legal la fianza que me piden?</span></a>
+      <a class="opcion-grande" style="text-decoration:none" href="../coste-alquiler/"><span class="opcion-icono">💶</span><span>¿Cuánto me costará entrar y vivir?</span></a>
+      <a class="opcion-grande" style="text-decoration:none" href="../que-hacer/#estafa"><span class="opcion-icono">🕵️</span><span>¿Puede ser una estafa?</span></a>
+    </div>
+  </section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/analizador.js"></script>
+<script>
+(function () {
+  const inf = document.getElementById('informe');
+  const guardar = document.getElementById('guardar');
+  const txt = document.getElementById('texto');
+  function analizar(t) {
+    if (!t || t.trim().length < 80) { inf.innerHTML = '<div class="aviso ojo">Pega el texto completo del contrato (al menos unas líneas).</div>'; return; }
+    const R = KA.analizarContrato(t);
+    KA.pintarInforme(inf, R);
+    guardar.innerHTML = `<div class="aviso info" style="margin-top:14px">💾 ¿Vas a firmar? Guarda estos datos en <a href="../mi-alquiler/#nueva">Mi alquiler</a> para tener tus fechas, pagos y avisos. <a href="../modelos-cartas/?rol=inquilino">Ver cartas para inquilinos</a></div>`;
+    inf.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+  document.getElementById('analizar').addEventListener('click', () => analizar(txt.value));
+  document.getElementById('pdf').addEventListener('change', async (ev) => {
+    const f = ev.target.files[0]; if (!f) return;
+    inf.innerHTML = '<p>Leyendo el PDF…</p>';
+    try { const t = await KA.textoDePDF(f); txt.value = t; analizar(t); }
+    catch (err) { inf.innerHTML = '<div class="aviso ojo">No hemos podido leer el PDF. Prueba a copiar y pegar el texto.</div>'; }
+  });
+  const ITEMS = [
+    ['visto', 'He visto la vivienda en persona o por videollamada en directo', true],
+    ['dueno', 'He comprobado que quien alquila es el dueño (nota simple y DNI)', true],
+    ['contrato', 'Tengo el contrato por escrito antes de pagar', true],
+    ['cuenta', 'Voy a pagar por transferencia a una cuenta a nombre del dueño', true],
+    ['fianza', 'La fianza es de un mes y la garantía extra no pasa de dos', false],
+    ['agencia', 'No me cobran agencia ni «gastos de contrato»', false],
+    ['seguro', 'No me obligan a contratar un seguro de impago', false],
+    ['energia', 'Me dan el certificado energético', false],
+    ['inventario', 'Habrá acta de entrada con fotos', false],
+    ['revisado', 'He revisado el contrato con el comprobador de arriba', false]
+  ];
+  const lista = document.getElementById('lista');
+  const est = KA.cargar('checklist-firmar', {});
+  lista.innerHTML = ITEMS.map(([id, t, clave]) => `<li><label style="display:flex;gap:12px;align-items:flex-start;cursor:pointer;width:100%"><input type="checkbox" data-id="${id}" style="width:24px;height:24px;flex:0 0 auto"${est[id] ? ' checked' : ''}><span>${t}${clave ? ' <span class="chip rojo">importante</span>' : ''}</span></label></li>`).join('');
+  function semaforo() {
+    const marcados = ITEMS.filter(([id]) => est[id]);
+    const faltanClave = ITEMS.filter(([id, , c]) => c && !est[id]);
+    const color = faltanClave.length ? 'rojo' : marcados.length === ITEMS.length ? 'verde' : 'ambar';
+    document.getElementById('semaforo-lista').innerHTML = `<div class="semaforo ${color}"><span class="luz">${color === 'verde' ? '✓' : '!'}</span><div>${{ rojo: 'Todavía no pagues nada', ambar: 'Vas bien, revisa lo que falta', verde: '¡Todo comprobado!' }[color]}<small>${marcados.length} de ${ITEMS.length} comprobados</small></div></div>`;
+  }
+  lista.addEventListener('change', (ev) => { est[ev.target.dataset.id] = ev.target.checked; KA.guardar('checklist-firmar', est); semaforo(); });
+  semaforo();
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,41 @@
+# Actualiza los índices del INE y vigila cambios en el BOE, sin intervención.
+# Gratis en GitHub Actions (repositorio público o dentro de los minutos gratuitos).
+name: Actualizar índices y vigilar el BOE
+
+on:
+  schedule:
+    - cron: '0 7 16 * *'   # día 16 de cada mes: el INE publica IRAV e IPC a mitad de mes
+    - cron: '0 7 * * 1'    # cada lunes: comprobar índices y cambios en la normativa
+  workflow_dispatch: {}      # permite lanzarlo a mano desde la pestaña Actions
+
+permissions:
+  contents: write
+  issues: write
+
+jobs:
+  actualizar:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Descargar IRAV e IPC del INE
+        shell: pwsh
+        run: ./scripts/actualizar-indices.ps1
+
+      - name: Vigilar cambios en el BOE
+        shell: pwsh
+        run: ./scripts/vigilar-boe.ps1
+
+      - name: Guardar los cambios en el repositorio
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add web/assets/indices.js web/data/indices.json scripts/normativa-vigilada.json
+          git diff --cached --quiet || git commit -m "Actualizar índices del INE y normativa vigilada"
+          git push
+
+      - name: Abrir un aviso si el BOE ha cambiado
+        if: hashFiles('scripts/cambios-boe.md') != ''
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh issue create --title "Revisar cambios en el BOE ($(date +%F))" --body-file scripts/cambios-boe.md

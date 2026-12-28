@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>¿Cuánto alquiler me puedo permitir? Coste real de alquilar un piso (2026) | Kit del Alquiler</title>
+<meta name="description" content="Calcula cuánto dinero necesitas para entrar en un piso de alquiler, cuánto te costará cada mes con gastos y suministros, qué alquiler puedes permitirte con tu sueldo y la nueva deducción del 10 % en el IRPF.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/coste-alquiler/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › <a href="../inquilinos/">Inquilinos</a> › Cuánto cuesta alquilar</p>
+  <h1>¿Cuánto cuesta alquilar de verdad?</h1>
+  <div class="botones-grandes" style="max-width:900px">
+    <a class="opcion-grande" style="text-decoration:none" href="#permitir"><span class="opcion-icono">🤔</span><span>¿Cuánto puedo pagar?</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#entrar"><span class="opcion-icono">🔑</span><span>¿Cuánto necesito para entrar?</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#mes"><span class="opcion-icono">📆</span><span>¿Cuánto gastaré al mes?</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#deduccion"><span class="opcion-icono">🧾</span><span>¿Me lo puedo desgravar?</span></a>
+  </div>
+
+  <h2 id="permitir">🤔 ¿Cuánto alquiler puedo pagar?</h2>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-permitir" autocomplete="off">
+      <div class="campo"><label>¿Cuánto dinero entra en casa al mes? (€, neto)<input type="text" name="ingresos" inputmode="decimal" placeholder="Ej.: 1.800"></label><div class="ayuda">Suma los sueldos de todas las personas que van a vivir y pagar.</div></div>
+      <div class="campo"><label>¿Pagas otras deudas cada mes? (€)<input type="text" name="deudas" inputmode="decimal" placeholder="0"></label><div class="ayuda">Préstamos, coche, tarjetas…</div></div>
+      <div class="campo"><label>Alquiler que estás mirando (€, opcional)<input type="text" name="renta" inputmode="decimal"></label></div>
+    </form>
+    <section class="tarjeta" id="r-permitir" aria-live="polite"></section>
+  </div>
+
+  <h2 id="entrar">🔑 ¿Cuánto necesito para entrar?</h2>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-entrar" autocomplete="off">
+      <div class="campo"><label>Alquiler al mes (€)<input type="text" name="renta" inputmode="decimal" placeholder="Ej.: 850"></label></div>
+      <div class="fila"><div class="campo"><label>Fianza (€)<input type="text" name="fianza" inputmode="decimal" placeholder="1 mes"></label></div>
+        <div class="campo"><label>Garantía extra (€)<input type="text" name="garantia" inputmode="decimal" placeholder="0"></label></div></div>
+      <div class="fila"><div class="campo"><label>Mudanza (€)<input type="text" name="mudanza" inputmode="decimal" placeholder="Ej.: 300"></label></div>
+        <div class="campo"><label>Muebles y cosas de casa (€)<input type="text" name="muebles" inputmode="decimal" placeholder="0"></label></div></div>
+      <div class="campo"><label>Altas de luz, gas, internet (€)<input type="text" name="altas" inputmode="decimal" placeholder="Ej.: 60"></label></div>
+    </form>
+    <section class="tarjeta" id="r-entrar" aria-live="polite"></section>
+  </div>
+
+  <h2 id="mes">📆 ¿Cuánto gastaré cada mes?</h2>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-mes" autocomplete="off">
+      <div class="campo"><label>Alquiler (€)<input type="text" name="renta" inputmode="decimal"></label></div>
+      <div class="fila"><div class="campo"><label>Comunidad, si la pagas tú (€)<input type="text" name="comunidad" inputmode="decimal" placeholder="0"></label></div>
+        <div class="campo"><label>Luz (€)<input type="text" name="luz" inputmode="decimal" value="55"></label></div></div>
+      <div class="fila"><div class="campo"><label>Agua (€)<input type="text" name="agua" inputmode="decimal" value="25"></label></div>
+        <div class="campo"><label>Gas o calefacción (€)<input type="text" name="gas" inputmode="decimal" value="30"></label></div></div>
+      <div class="fila"><div class="campo"><label>Internet y móvil (€)<input type="text" name="internet" inputmode="decimal" value="35"></label></div>
+        <div class="campo"><label>Seguro de tus cosas (€)<input type="text" name="seguro" inputmode="decimal" value="0"></label></div></div>
+      <p class="ayuda">Los valores de luz, agua, gas e internet son aproximados para un piso de 2 personas. Cámbialos por los tuyos.</p>
+    </form>
+    <section class="tarjeta" id="r-mes" aria-live="polite"></section>
+  </div>
+
+  <h2 id="deduccion">🧾 ¿Me puedo desgravar el alquiler?</h2>
+  <p class="estrecho">Desde el RDL 29/2026 existe una <b>deducción estatal del 10 %</b> de lo que pagas de alquiler de tu vivienda habitual, si tu base imponible es menor de 33.007,20 € al año (art. 68.6 LIRPF). Además, algunas comunidades autónomas tienen deducciones propias.</p>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-ded" autocomplete="off">
+      <div class="campo"><label>Tu base imponible del año (€)<input type="text" name="base" inputmode="decimal" placeholder="Ej.: 22.000"></label><div class="ayuda">Está en tu última declaración de la renta («base imponible general»). Si no la sabes, pon tu sueldo bruto anual menos unos 2.000 €.</div></div>
+      <div class="campo"><label>Alquiler que pagas al mes (€)<input type="text" name="renta" inputmode="decimal"></label></div>
+      <div class="campo"><label><input type="checkbox" name="otraVivienda"> Tengo otra vivienda a menos de 50 km</label></div>
+    </form>
+    <section class="tarjeta" id="r-ded" aria-live="polite"></section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/fiscal.js"></script>
+<script>
+(function () {
+  const n = (v, d = 0) => { const x = KA.leerNumero(v); return Number.isFinite(x) ? x : d; };
+  const vivo = (fid, rid, fn) => { const f = document.getElementById(fid), r = document.getElementById(rid); const go = () => { r.innerHTML = fn(KA.leerForm(f)); }; f.addEventListener('input', go); f.addEventListener('change', go); go(); return f; };
+  const pedir = (t) => `<p style="font-size:1.1rem">👈 ${t}</p>`;
+  vivo('f-permitir', 'r-permitir', (d) => {
+    const ing = n(d.ingresos) - n(d.deudas);
+    if (!(n(d.ingresos) > 0)) return pedir('Escribe cuánto dinero entra en casa al mes.');
+    const ideal = ing * 0.30, max = ing * 0.40, renta = n(d.renta);
+    let s = `<p>Lo recomendable es que el alquiler no pase del <b>30 %</b> de lo que entra en casa.</p>
+      <div class="resumen"><div><b>${KA.eur(ideal)}</b><span>cómodo (30 %)</span></div><div><b>${KA.eur(max)}</b><span>como mucho (40 %)</span></div></div>`;
+    if (renta > 0) {
+      const p = renta / ing * 100;
+      const c = p <= 30 ? 'verde' : p <= 40 ? 'ambar' : 'rojo';
+      s = `<div class="semaforo ${c}"><span class="luz">${c === 'verde' ? '✓' : '!'}</span><div>${{ verde: 'Te lo puedes permitir', ambar: 'Vas justo', rojo: 'Es demasiado caro para ti' }[c]}<small>Ese alquiler es el ${KA.pct(p, 0)} de lo que entra en casa.</small></div></div>` + s;
+    }
+    return s + '<p class="ayuda">Muchos caseros piden que el alquiler no supere el 30-40 % de los ingresos. Si tienes entre 18 y 35 años, mira el Bono Alquiler Joven y las ayudas de tu comunidad.</p>';
+  });
+  vivo('f-entrar', 'r-entrar', (d) => {
+    const r = n(d.renta); if (!(r > 0)) return pedir('Escribe el alquiler al mes.');
+    const fz = d.fianza === '' ? r : n(d.fianza), g = n(d.garantia);
+    const filas = [['Primer mes', r], ['Fianza', fz], ['Garantía extra', g], ['Mudanza', n(d.mudanza)], ['Muebles y cosas', n(d.muebles)], ['Altas de suministros', n(d.altas)]].filter((x) => x[1] > 0);
+    const tot = filas.reduce((s, x) => s + x[1], 0);
+    let avisos = '';
+    if (fz > r + 0.01) avisos += '<div class="aviso mal">La fianza es más de un mes: lo que sobra cuenta como garantía extra, y la suma no debería pasar de 3 meses en total.</div>';
+    if (g > 2 * r + 0.01) avisos += '<div class="aviso mal">La garantía extra no puede pasar de 2 meses de alquiler (1 en temporada).</div>';
+    return `<p class="cifra">${KA.eur(tot)}</p><p class="cifra-sub">para entrar a vivir</p>
+      <table><tbody>${filas.map((x) => `<tr><td>${x[0]}</td><td class="num">${KA.eur(x[1])}</td></tr>`).join('')}</tbody></table>${avisos}
+      <p class="ayuda">✋ No te pueden cobrar agencia ni «gastos de contrato» (art. 20.2 LAU), ni obligarte a un seguro de impago (art. 36.5). La fianza y la garantía se devuelven al acabar.</p>`;
+  });
+  vivo('f-mes', 'r-mes', (d) => {
+    const r = n(d.renta); if (!(r > 0)) return pedir('Escribe el alquiler.');
+    const otros = n(d.comunidad) + n(d.luz) + n(d.agua) + n(d.gas) + n(d.internet) + n(d.seguro);
+    return `<p class="cifra">${KA.eur(r + otros)}</p><p class="cifra-sub">al mes en total (${KA.eur((r + otros) * 12)} al año)</p>
+      <div class="resumen"><div><b>${KA.eur(r)}</b><span>alquiler</span></div><div><b>${KA.eur(otros)}</b><span>gastos y suministros</span></div></div>`;
+  });
+  vivo('f-ded', 'r-ded', (d) => {
+    const b = KA.leerNumero(d.base), r = n(d.renta);
+    if (!Number.isFinite(b) || !(r > 0)) return pedir('Escribe tu base imponible y el alquiler.');
+    if (d.otraVivienda) return '<div class="semaforo rojo"><span class="luz">✕</span><div>No puedes aplicarla<small>Si tienes otra vivienda a menos de 50 km durante más de medio año, no hay deducción (salvo que no puedas usarla por una resolución).</small></div></div>';
+    const D = KA.deduccionInquilino(b, r * 12);
+    if (!D.ok) return `<div class="semaforo rojo"><span class="luz">✕</span><div>No puedes aplicarla<small>${D.motivo}</small></div></div>`;
+    return `<div class="semaforo verde"><span class="luz">✓</span><div>Puedes deducirte unos ${KA.eur(D.deduccion)} al año<small>${D.motivo}</small></div></div>
+      <p class="ayuda">Se aplica en la declaración de la renta. Guarda los justificantes de pago y el contrato. Desde el RDL 29/2026, en vigor el 8/10/2026; consulta en la campaña de la renta cómo se aplica al año 2026. Cálculo orientativo.</p>`;
+  });
+})();
+</script>
+</body>
+</html>

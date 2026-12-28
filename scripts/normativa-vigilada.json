@@ -1,0 +1,25 @@
+{
+    "revisado":  "2026-12-28",
+    "normas":  [
+                   {
+                       "id":  "BOE-A-1994-26003",
+                       "nombre":  "Ley de Arrendamientos Urbanos",
+                       "fecha_actualizacion":  "20261221T080635Z"
+                   },
+                   {
+                       "id":  "BOE-A-2026-20823",
+                       "nombre":  "Real Decreto-ley 29/2026",
+                       "fecha_actualizacion":  "20261113T084620Z"
+                   },
+                   {
+                       "id":  "BOE-A-2023-12203",
+                       "nombre":  "Ley 12/2023 por el derecho a la vivienda",
+                       "fecha_actualizacion":  "20261029T134918Z"
+                   },
+                   {
+                       "id":  "BOE-A-2006-20764",
+                       "nombre":  "Ley 35/2006 del IRPF",
+                       "fecha_actualizacion":  "20261125T115541Z"
+                   }
+               ]
+}

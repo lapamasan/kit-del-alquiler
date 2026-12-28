@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelo de contrato de alquiler 2026 gratis (vivienda, temporada, habitación) | Kit del Alquiler</title>
+<meta name="description" content="Crea un borrador de contrato de alquiler adaptado a la ley vigente tras el RDL 29/2026: vivienda habitual, de temporada o por habitaciones. Rellenado con tus datos, para imprimir o guardar en PDF.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/generador-contrato/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor no-print">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › <a href="../caseros/">Caseros</a> › Borrador de contrato</p>
+  <h1>Borrador de contrato de alquiler</h1>
+  <div class="aviso ojo estrecho"><b>⚠️ Es un borrador para empezar, no un contrato revisado por un abogado.</b> Cada caso es distinto y algunas comunidades autónomas tienen normas propias. Léelo entero y, si puedes, que lo revise un profesional antes de firmar.</div>
+  <div id="selector-vivienda" class="estrecho"></div>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-contrato" autocomplete="off">
+      <h3 style="margin-top:0">1. ¿Qué vas a alquilar?</h3>
+      <div class="campo"><div class="opciones">
+        <label><input type="radio" name="tipo" value="habitual" checked> 🏠 Vivienda para vivir</label>
+        <label><input type="radio" name="tipo" value="temporal"> 🧳 De temporada</label>
+        <label><input type="radio" name="tipo" value="habitacion"> 🛏️ Una habitación</label></div></div>
+      <div class="campo solo-temporal"><label>¿Por qué es temporal? (obligatorio)<input type="text" name="causa" placeholder="Ej.: traslado laboral temporal a la ciudad hasta junio"></label><div class="ayuda">Tiene que ser una causa real y demostrable (estudios, trabajo temporal, tratamiento médico…). Si no, se considera vivienda habitual.</div></div>
+      <div class="campo solo-temporal"><label>Número del Registro Único de Arrendamientos<input type="text" name="registro" placeholder="Si la vivienda lo necesita"></label></div>
+      <div class="campo"><label>Dirección completa<input type="text" name="direccion" placeholder="Calle, número, piso, código postal, ciudad"></label></div>
+      <div class="fila"><div class="campo solo-habitacion"><label>Habitación<input type="text" name="habitacion" placeholder="Ej.: dormitorio exterior nº 2"></label></div>
+        <div class="campo"><label>Referencia catastral<input type="text" name="catastro"></label></div></div>
+      <div class="fila"><div class="campo"><label>Certificado energético (letra)<input type="text" name="energia" maxlength="1" placeholder="A-G"></label></div>
+        <div class="campo"><label>Incluye (garaje, trastero…)<input type="text" name="anejos" placeholder="Nada"></label></div></div>
+      <div class="campo"><label><input type="checkbox" name="amueblada" checked> Se alquila amueblada (con inventario anexo)</label></div>
+
+      <h3>2. Las personas</h3>
+      <div class="fila"><div class="campo"><label>Casero: nombre<input type="text" name="caseroNombre"></label></div><div class="campo"><label>Casero: DNI/NIF<input type="text" name="caseroDni"></label></div></div>
+      <div class="fila"><div class="campo"><label>Casero: domicilio<input type="text" name="caseroDomicilio"></label></div><div class="campo"><label>Casero: email<input type="text" name="caseroEmail"></label></div></div>
+      <div class="campo"><label><input type="checkbox" name="juridica"> El casero es una empresa</label></div>
+      <div class="fila"><div class="campo"><label>Inquilino: nombre<input type="text" name="inquilinoNombre"></label></div><div class="campo"><label>Inquilino: DNI/NIE<input type="text" name="inquilinoDni"></label></div></div>
+      <div class="campo"><label>Inquilino: email<input type="text" name="inquilinoEmail"></label></div>
+
+      <h3>3. Tiempo y dinero</h3>
+      <div class="fila"><div class="campo"><label>Fecha de inicio<input type="date" name="inicio"></label></div>
+        <div class="campo"><label>Duración (meses)<input type="text" name="duracion" inputmode="numeric" value="12"></label></div></div>
+      <div class="fila"><div class="campo"><label>Renta al mes (€)<input type="text" name="renta" inputmode="decimal"></label></div>
+        <div class="campo"><label>Se paga antes del día<input type="text" name="dia" inputmode="numeric" value="7"></label></div></div>
+      <div class="campo"><label>Cuenta (IBAN) del casero para el pago<input type="text" name="iban"></label></div>
+      <div class="campo"><span class="etiqueta">¿Se actualiza la renta cada año?</span><div class="opciones">
+        <label><input type="radio" name="actualizacion" value="irav" checked> Sí, con el IRAV</label><label><input type="radio" name="actualizacion" value="no"> No</label></div></div>
+      <div class="fila"><div class="campo"><label>Fianza (€)<input type="text" name="fianza" inputmode="decimal" placeholder="1 mes de renta"></label></div>
+        <div class="campo"><label>Garantía adicional (€)<input type="text" name="garantia" inputmode="decimal" value="0"></label><div class="ayuda">Máximo 2 meses (1 en temporada).</div></div></div>
+      <div class="campo"><span class="etiqueta">Gastos de comunidad</span><div class="opciones">
+        <label><input type="radio" name="comunidad" value="casero" checked> Los paga el casero</label><label><input type="radio" name="comunidad" value="inquilino"> Los paga el inquilino</label></div></div>
+      <div class="campo solo-comunidad"><label>Importe anual de la comunidad (€)<input type="text" name="comunidadImporte" inputmode="decimal"></label><div class="ayuda">Si los paga el inquilino, la ley exige poner el importe anual por escrito.</div></div>
+      <div class="campo"><span class="etiqueta">Luz, agua, gas e internet</span><div class="opciones">
+        <label><input type="radio" name="suministros" value="inquilino" checked> Según consumo, del inquilino</label><label><input type="radio" name="suministros" value="incluidos"> Incluidos en la renta</label></div></div>
+
+      <h3>4. Otras cosas</h3>
+      <div class="campo"><span class="etiqueta">Mascotas</span><div class="opciones">
+        <label><input type="radio" name="mascotas" value="si"> Se permiten</label><label><input type="radio" name="mascotas" value="permiso" checked> Con permiso por escrito</label><label><input type="radio" name="mascotas" value="no"> No se permiten</label></div></div>
+      <div class="campo solo-habitual"><label><input type="checkbox" name="necesidad"> Incluir que el casero podría necesitar la vivienda para él o su familia (art. 9.3 LAU)</label><div class="ayuda">Solo si el casero es una persona. Si no lo pones ahora, luego no podrá usarlo.</div></div>
+      <div class="campo"><label>Ciudad donde se firma<input type="text" name="lugar"></label></div>
+    </form>
+    <section aria-live="polite">
+      <div class="tarjeta" id="avisos-contrato"></div>
+      <div class="botones" style="margin-bottom:12px"><button class="boton grande" type="button" id="imprimir">🖨️ Imprimir o guardar en PDF</button><button class="boton secundario" type="button" id="copiar">📋 Copiar texto</button></div>
+      <div class="carta tarjeta" id="vista" style="max-height:80vh;overflow:auto"></div>
+    </section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/contrato.js"></script>
+</body>
+</html>

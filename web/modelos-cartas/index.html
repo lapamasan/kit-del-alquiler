@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Modelos de cartas de alquiler gratis: subida, fianza, avería, no renovar (2026) | Kit del Alquiler</title>
+<meta name="description" content="Escribe en un minuto la carta que necesitas para tu alquiler: aviso de subida, reclamar la fianza, avería, dejar el piso, no renovar, requerimiento de pago… Rellenadas con tus datos, en tono amable, firme o formal, y con la ley actualizada.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/modelos-cartas/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor no-print">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Cartas</p>
+  <h1>¿Qué carta necesitas?</h1>
+  <p class="estrecho" style="font-size:1.1rem">Toca la que quieras. Te la rellenamos con tus datos y la puedes imprimir, guardar en PDF o copiar para mandarla por correo o WhatsApp.</p>
+  <div id="selector-vivienda" class="estrecho"></div>
+  <div class="pestanas" role="tablist" id="quien">
+    <button role="tab" type="button" data-q="inquilino" aria-selected="true">🧳 Soy inquilino</button>
+    <button role="tab" type="button" data-q="casero" aria-selected="false">🏠 Soy casero</button>
+  </div>
+  <div class="botones-grandes" id="lista"></div>
+  <div id="editor" style="margin-top:24px"></div>
+  <section class="estrecho" style="margin-top:32px">
+    <h2>¿Cómo la envío para que valga?</h2>
+    <ul class="explica">
+      <li><b>Lo más seguro:</b> burofax con certificación de texto y acuse de recibo (desde Correos, en oficina o por internet). Así puedes demostrar qué enviaste y cuándo.</li>
+      <li><b>También sirve:</b> carta certificada con acuse de recibo, o entregarla en mano con una copia que la otra persona firme con la fecha.</li>
+      <li><b>Por correo electrónico o WhatsApp:</b> vale si el contrato lo permite o si la otra parte contesta. Guarda capturas.</li>
+      <li>Guarda siempre una copia. En <a href="../mi-alquiler/">Mi alquiler</a> puedes apuntar cada comunicación.</li>
+    </ul>
+  </section>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/cartas.js"></script>
+<script>
+(function () {
+  const ICONOS = { 'aviso-subida': '📈', 'corregir-subida': '✋', 'devolucion-fianza': '💸', 'gastos-agencia': '🧾', 'averia': '🔧', 'desistimiento': '🚪', 'mascota-obras': '🐶', 'pedir-recibos': '📄', 'no-renovar-inquilino': '👋', 'prorroga-extraordinaria': '⏳', 'requerimiento-pago': '⚠️', 'aviso-reparacion-casero': '🛠️', 'no-renovar-casero': '👋', 'necesidad-vivienda': '🏠' };
+  const lista = document.getElementById('lista'), editor = document.getElementById('editor');
+  const params = new URLSearchParams(location.search);
+  let vivienda = null, actual = null;
+  let quien = params.get('rol') === 'casero' ? 'casero' : 'inquilino';
+  function pintar() {
+    document.querySelectorAll('#quien [data-q]').forEach((b) => b.setAttribute('aria-selected', b.dataset.q === quien));
+    lista.innerHTML = KA.MODELOS.filter((m) => m.quien === quien).map((m) => `<button type="button" class="opcion-grande" data-id="${m.id}"><span class="opcion-icono" aria-hidden="true">${ICONOS[m.id] || '✉️'}</span><span>${m.titulo}<small>${m.ley}</small></span></button>`).join('');
+    lista.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.id)));
+  }
+  function abrir(id) {
+    lista.querySelectorAll('[data-id]').forEach((b) => b.classList.toggle('elegida', b.dataset.id === id));
+    const m = KA.modelo(id); if (!m) return;
+    actual = id;
+    KA.editorCarta(editor, id, KA.datosCartaDeVivienda(vivienda, m.quien), { scroll: true });
+    history.replaceState(null, '', '?modelo=' + id + (vivienda ? '&vivienda=' + encodeURIComponent(vivienda.id) : ''));
+  }
+  document.querySelectorAll('#quien [data-q]').forEach((b) => b.addEventListener('click', () => { quien = b.dataset.q; actual = null; editor.innerHTML = ''; pintar(); }));
+  const ini = KA.modelo(params.get('modelo'));
+  if (ini) quien = ini.quien;
+  pintar();
+  if (ini) abrir(ini.id);
+  KA.selectorVivienda(document.getElementById('selector-vivienda'), (v) => {
+    vivienda = v;
+    if (v && !params.get('rol') && !actual) { quien = v.rol === 'inquilino' ? 'inquilino' : 'casero'; pintar(); }
+    if (actual) abrir(actual);
+  });
+})();
+</script>
+</body>
+</html>

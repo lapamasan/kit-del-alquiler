@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>IRAV e IPC hoy: último dato del INE para actualizar el alquiler | Kit del Alquiler</title>
+<meta name="description" content="Último IRAV e IPC publicados por el INE, con su evolución mes a mes. Se actualiza solo cada mes. Qué índice se usa para subir el alquiler y por qué la subida no puede pasar del IRAV ni, hasta 2027, del 2 %.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/indices/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<style>
+  .viz-root { --surface-1: #ffffff; --text-primary: #191919; --text-secondary: #666666; --grid: #e7e7e7; --axis: #c2c2c2; --series-1: #257de0; --series-2: #f47230; position: relative; }
+  .viz-root svg text { font-family: system-ui, -apple-system, "Segoe UI", sans-serif; font-variant-numeric: tabular-nums; }
+  .viz-root:focus-visible { outline: 3px solid rgba(79,70,229,.35); outline-offset: 4px; border-radius: 8px; }
+  .tooltip-graf b { font-variant-numeric: tabular-nums; }
+  .tooltip-graf .sw { display: inline-block; width: 10px; height: 3px; border-radius: 2px; vertical-align: middle; margin-right: 6px; }
+</style>
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › IPC e IRAV</p>
+  <h1>IRAV e IPC hoy</h1>
+  <div class="kpis estrecho">
+    <div class="kpi"><span>IRAV · <span data-indice="irav" data-formato="mes"></span></span><b data-indice="irav">—</b></div>
+    <div class="kpi"><span>IPC · <span data-indice="ipc" data-formato="mes"></span></span><b data-indice="ipc">—</b></div>
+    <div class="kpi"><span>Tope sin nuevo pacto (hasta 31/12/2027)</span><b>2 %</b></div>
+  </div>
+  <p class="fuente">Variación anual. Fuente: INE. Actualizado automáticamente el <span id="actualizado">—</span>.</p>
+
+  <section class="tarjeta" style="margin-top:18px">
+    <h2 style="margin-top:0">Cómo han cambiado</h2>
+    <div class="leyenda" aria-hidden="true"><span><i style="background:var(--series-1, #257de0)"></i>IRAV</span><span><i style="background:#f47230"></i>IPC</span><span><i style="background:#9a9a9a;height:0;border-top:2px dashed #9a9a9a"></i>Tope del 2 %</span></div>
+    <div class="viz-root" id="grafico" tabindex="0" role="img" aria-label="Gráfico de líneas con la variación anual del IRAV y del IPC por meses. Usa las flechas para recorrer los meses. Los datos están también en la tabla de abajo."></div>
+    <p class="ayuda">Pasa el dedo o el ratón por el gráfico para ver cada mes. Con el teclado, usa las flechas.</p>
+  </section>
+
+  <div class="estrecho">
+  <section class="prosa seccion">
+    <h2>¿Cuál se usa para subir el alquiler?</h2>
+    <ul class="explica">
+      <li><b>IRAV</b> (Índice de Referencia para la Actualización de Arrendamientos de Vivienda): lo creó la Ley de Vivienda y lo publica el INE. Es el <b>límite máximo</b> de cualquier subida anual de un alquiler de vivienda (art. 18.1 LAU).</li>
+      <li><b>IPC</b> (Índice de Precios de Consumo): mide cuánto suben los precios en general. Si tu contrato dice IPC, se aplica, pero nunca por encima del IRAV.</li>
+      <li><b>Hasta el 31/12/2027</b>, si no hay un nuevo acuerdo, la subida tampoco puede pasar del <b>2 %</b> (RDL 29/2026).</li>
+      <li>Se usa el último índice publicado en la fecha en que se cumple cada año de contrato.</li>
+    </ul>
+    <div class="botones"><a class="boton" href="../subida-alquiler/">📈 Calcular mi subida</a></div>
+  </section>
+
+  <section class="seccion">
+    <h2>Todos los datos</h2>
+    <div class="tabla-scroll"><table id="tabla"><thead><tr><th>Mes</th><th class="num">IRAV</th><th class="num">IPC</th></tr></thead><tbody></tbody></table></div>
+    <p class="fuente">Series del INE: IRAV1 (IRAV, variación anual) e IPC290750 (IPC general, variación anual, base 2025). <a href="https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736177033&menu=ultiDatos&idp=1254735576581" target="_blank" rel="noopener">IRAV en el INE</a> · <a href="https://www.ine.es/dyngs/INEbase/operacion.htm?c=Estadistica_C&cid=1254736176802&menu=ultiDatos&idp=1254735976607" target="_blank" rel="noopener">IPC en el INE</a></p>
+  </section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script>
+(function () {
+  const I = window.INDICES || { irav: {}, ipc: {} };
+  document.getElementById('actualizado').textContent = I.actualizado || '—';
+  const meses = Array.from(new Set(Object.keys(I.irav || {}).concat(Object.keys(I.ipc || {})))).sort();
+  const pct = (v, dec = 2) => (v == null ? '—' : KA.pct(v, dec));
+  const corto = (ym) => { const [y, m] = ym.split('-'); return KA.MESES[+m - 1].slice(0, 3) + ' ' + y.slice(2); };
+  // Tabla (más reciente primero)
+  document.querySelector('#tabla tbody').innerHTML = meses.slice().reverse().map((m) => `<tr><td>${KA.mesTexto(m)}</td><td class="num">${pct(I.irav[m])}</td><td class="num">${pct(I.ipc[m], 1)}</td></tr>`).join('');
+  if (!meses.length) return;
+  // Gráfico de líneas (SVG)
+  const cont = document.getElementById('grafico');
+  const W = 760, H = 320, M = { t: 14, r: 92, b: 34, l: 46 };
+  const series = [
+    { id: 'irav', nombre: 'IRAV', color: '#257de0', datos: I.irav },
+    { id: 'ipc', nombre: 'IPC', color: '#f47230', datos: I.ipc }
+  ];
+  const vals = series.flatMap((s) => meses.map((m) => s.datos[m]).filter((v) => v != null));
+  const yMin = Math.min(0, Math.floor(Math.min(...vals)));
+  const yMax = Math.max(3, Math.ceil(Math.max(...vals) + 0.25));
+  const x = (i) => M.l + (meses.length === 1 ? 0 : (i / (meses.length - 1)) * (W - M.l - M.r));
+  const y = (v) => M.t + (1 - (v - yMin) / (yMax - yMin)) * (H - M.t - M.b);
+  const paso = yMax - yMin > 6 ? 2 : 1;
+  let s = `<svg class="grafico" viewBox="0 0 ${W} ${H}" aria-hidden="true">`;
+  for (let v = yMin; v <= yMax + 1e-9; v += paso) {
+    s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(v)}" y2="${y(v)}" stroke="${v === 0 ? '#c2c2c2' : '#e7e7e7'}" stroke-width="1"/>`;
+    s += `<text x="${M.l - 8}" y="${y(v) + 4}" text-anchor="end" font-size="12" fill="#666666">${KA.num(v)} %</text>`;
+  }
+  const cada = Math.max(1, Math.ceil(meses.length / 8));
+  meses.forEach((m, i) => { if (i % cada === 0 || i === meses.length - 1) s += `<text x="${x(i)}" y="${H - 10}" text-anchor="middle" font-size="12" fill="#666666">${corto(m)}</text>`; });
+  // Tope del 2 %
+  s += `<line x1="${M.l}" x2="${W - M.r}" y1="${y(2)}" y2="${y(2)}" stroke="#9a9a9a" stroke-width="1.5" stroke-dasharray="5 4"/>`;
+  // Líneas
+  const finales = [];
+  series.forEach((se) => {
+    let d = '', abierto = false, ultimo = null;
+    meses.forEach((m, i) => { const v = se.datos[m]; if (v == null) { abierto = false; return; } d += (abierto ? 'L' : 'M') + x(i).toFixed(1) + ' ' + y(v).toFixed(1); abierto = true; ultimo = { i, v }; });
+    s += `<path d="${d}" fill="none" stroke="${se.color}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if (ultimo) finales.push({ se, ...ultimo, yy: y(ultimo.v) });
+  });
+  // Etiquetas directas al final (sin solaparse)
+  finales.sort((a, b) => a.yy - b.yy);
+  for (let k = 1; k < finales.length; k++) if (finales[k].yy - finales[k - 1].yy < 16) finales[k].yy = finales[k - 1].yy + 16;
+  finales.forEach((f) => {
+    s += `<circle cx="${x(f.i)}" cy="${y(f.v)}" r="4" fill="${f.se.color}" stroke="#ffffff" stroke-width="2"/>`;
+    s += `<text x="${x(f.i) + 10}" y="${f.yy + 4}" font-size="12.5" fill="#191919"><tspan font-weight="700">${f.se.nombre}</tspan> ${KA.pct(f.v, f.se.id === 'ipc' ? 1 : 2)}</text>`;
+  });
+  const y2 = y(2), choca = finales.some((f) => Math.abs(f.yy - y2) < 14);
+  s += `<text x="${W - M.r + 10}" y="${(choca ? y2 + 16 : y2 + 4)}" font-size="12" fill="#666666">tope 2 %</text>`;
+  s += `<g id="cruz" style="display:none"><line id="cruz-l" y1="${M.t}" y2="${H - M.b}" stroke="#c2c2c2" stroke-width="1"/>${series.map((se) => `<circle id="cruz-${se.id}" r="5" fill="${se.color}" stroke="#ffffff" stroke-width="2"/>`).join('')}</g>`;
+  s += `<rect id="zona" x="${M.l - 10}" y="0" width="${W - M.l - M.r + 20}" height="${H}" fill="transparent" style="cursor:crosshair"/></svg>`;
+  cont.innerHTML = s + '<div class="tooltip-graf" id="tip" style="display:none"></div>';
+  const svg = cont.querySelector('svg'), tip = document.getElementById('tip'), cruz = document.getElementById('cruz');
+  let actual = -1;
+  function mostrar(i) {
+    actual = Math.max(0, Math.min(meses.length - 1, i));
+    const m = meses[actual], X = x(actual);
+    cruz.style.display = '';
+    document.getElementById('cruz-l').setAttribute('x1', X); document.getElementById('cruz-l').setAttribute('x2', X);
+    series.forEach((se) => { const c = document.getElementById('cruz-' + se.id), v = se.datos[m]; c.style.display = v == null ? 'none' : ''; if (v != null) { c.setAttribute('cx', X); c.setAttribute('cy', y(v)); } });
+    tip.innerHTML = `<div style="margin-bottom:2px">${KA.mesTexto(m)}</div>` + series.map((se) => `<div><span class="sw" style="background:${se.color}"></span>${se.nombre} <b>${pct(se.datos[m], se.id === 'ipc' ? 1 : 2)}</b></div>`).join('');
+    const r = svg.getBoundingClientRect(), k = r.width / W;
+    const vs = series.map((se) => se.datos[m]).filter((v) => v != null);
+    const top = (vs.length ? y(Math.max(...vs)) : M.t) * k;
+    tip.style.display = 'block';
+    tip.style.left = Math.min(Math.max(X * k, 70), r.width - 70) + 'px';
+    tip.style.top = Math.max(top - 8, 46) + 'px';
+  }
+  function ocultar() { cruz.style.display = 'none'; tip.style.display = 'none'; }
+  const indiceDe = (clientX) => { const r = svg.getBoundingClientRect(); const px = (clientX - r.left) * (W / r.width); return Math.round(((px - M.l) / (W - M.l - M.r)) * (meses.length - 1)); };
+  const zona = document.getElementById('zona');
+  zona.addEventListener('pointermove', (ev) => mostrar(indiceDe(ev.clientX)));
+  zona.addEventListener('pointerdown', (ev) => mostrar(indiceDe(ev.clientX)));
+  zona.addEventListener('pointerleave', ocultar);
+  cont.addEventListener('keydown', (ev) => {
+    if (ev.key === 'ArrowRight' || ev.key === 'ArrowLeft') { ev.preventDefault(); mostrar(actual < 0 ? meses.length - 1 : actual + (ev.key === 'ArrowRight' ? 1 : -1)); }
+    else if (ev.key === 'Escape') ocultar();
+  });
+  cont.addEventListener('blur', ocultar);
+})();
+</script>
+</body>
+</html>

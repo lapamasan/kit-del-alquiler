@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Cómo calculamos: fuentes, fórmulas y límites | Kit del Alquiler</title>
+<meta name="description" content="Explicamos de dónde salen los datos (INE y BOE), qué fórmulas usamos para la subida del alquiler, la fianza o la rentabilidad, cada cuánto se actualizan y qué no podemos saber.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/como-calculamos/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Cómo calculamos</p>
+  <h1>Cómo calculamos</h1>
+  <div class="estrecho">
+  <section class="prosa seccion">
+    <h2>De dónde salen los datos</h2>
+    <ul class="explica">
+      <li><b>IRAV e IPC:</b> se descargan directamente de la API oficial del INE (series <code>IRAV1</code> y <code>IPC290750</code>, variación anual) una vez al mes, de forma automática. Última actualización: <b id="act">—</b>. Último IRAV: <b><span data-indice="irav"></span> (<span data-indice="irav" data-formato="mes"></span>)</b>. Último IPC: <b><span data-indice="ipc"></span> (<span data-indice="ipc" data-formato="mes"></span>)</b>.</li>
+      <li><b>Normativa:</b> leída en el texto consolidado del BOE mediante su API de datos abiertos (LAU, Ley 12/2023, RDL 29/2026 y Ley del IRPF). Revisión: <b>28/12/2026</b>.</li>
+      <li><b>Interés legal del dinero 2026:</b> 3,25 %.</li>
+    </ul>
+  </section>
+  <section class="prosa seccion">
+    <h2>La subida del alquiler</h2>
+    <ol class="pasos-num">
+      <li><b>Fecha de actualización:</b> el día en que se cumple cada año de contrato.</li>
+      <li><b>Índice que vale:</b> el último publicado por el INE en esa fecha. El INE publica cada índice hacia mediados del mes siguiente; si la actualización cae antes del día 15, usamos el de hace dos meses, y si cae el 15 o después, el del mes anterior. Si todavía no se ha publicado, hacemos una <b>estimación</b> con el último dato y lo avisamos.</li>
+      <li><b>Lo que dice el contrato:</b> IPC, IRAV, un porcentaje fijo o nada. Sin cláusula no hay subida; con cláusula sin índice se usa el IRAV.</li>
+      <li><b>Límites legales:</b> nunca más que el IRAV (art. 18.1 LAU). Para las anualidades entre el 8/10/2026 y el 31/12/2027: 0 % si la renta supera el índice de referencia, lo nuevo que se pacte (con el tope del IRAV) o, sin nuevo pacto, como máximo un 2 % (DF 6.ª RDL 29/2026).</li>
+      <li><b>Nueva renta</b> = renta actual × (1 + porcentaje ÷ 100), redondeada al céntimo. Se paga desde el mes siguiente al aviso por escrito.</li>
+    </ol>
+  </section>
+  <section class="prosa seccion">
+    <h2>Fechas del contrato</h2>
+    <p>Calculamos los hitos a partir de la fecha de firma (o de entrega de llaves), la duración pactada y si el casero es persona o empresa: prórroga obligatoria de 5 o 7 años (art. 9), preavisos de 4 y 2 meses (art. 10), prórroga tácita de hasta 3 años, desistimiento a los 6 meses (art. 11) y recuperación por necesidad tras el primer año (art. 9.3). No tenemos en cuenta situaciones especiales (por ejemplo, contratos anteriores al 6/03/2019, que tenían otras duraciones).</p>
+  </section>
+  <section class="prosa seccion">
+    <h2>Fianza</h2>
+    <p>Intereses = saldo a devolver × 3,25 % × días de retraso ÷ 365, contando desde un mes después de la entrega de llaves (art. 36.4 LAU).</p>
+  </section>
+  <section class="prosa seccion">
+    <h2>Rentabilidad e IRPF</h2>
+    <p>Rentabilidad neta = (renta × meses ocupados − gastos del año) ÷ (precio + gastos de compra + reforma). La hipoteca se calcula con el sistema francés. Para el IRPF restamos gastos, intereses del primer año y amortización (3 % del valor de construcción), aplicamos la reducción del art. 23.2 LIRPF (redacción del RDL 29/2026) y un tipo marginal aproximado. Es una estimación, no una declaración.</p>
+  </section>
+  <section class="prosa seccion">
+    <h2>Revisor de contratos</h2>
+    <p>Lee el texto en tu propio navegador y busca frases típicas (seguro de impago, honorarios, IBI, penalizaciones, renuncias…) con reglas fijas, no con inteligencia artificial. Puede equivocarse o no ver algo: úsalo como una lista de cosas que revisar, no como una opinión legal. Siempre te enseñamos la frase que ha disparado cada aviso.</p>
+  </section>
+  <section class="prosa seccion">
+    <h2>Lo que no podemos saber</h2>
+    <ul class="explica">
+      <li>Si tu vivienda está en una zona tensionada o por encima del índice de referencia: te lo preguntamos y te enlazamos la fuente oficial.</li>
+      <li>Normas propias de tu comunidad autónoma.</li>
+      <li>Lo que digan otros documentos o acuerdos que no nos enseñes.</li>
+    </ul>
+    <p>Por eso todo lo que ves es <b>información general</b>, no asesoramiento jurídico ni fiscal.</p>
+  </section>
+  <section class="prosa seccion">
+    <h2>Privacidad</h2>
+    <p>Todos los cálculos se hacen en tu dispositivo. Lo que guardas en «Mi alquiler» (datos, fotos, documentos) se queda en tu navegador: no tenemos servidor que lo reciba. Más detalles en la <a href="../privacidad/">política de privacidad</a>.</p>
+  </section>
+  <section class="prosa seccion">
+    <h2>Registro de cambios de la web</h2>
+    <ol class="linea" style="margin-top:12px">
+      <li><span class="fecha">28/12/2026</span><br>Primera versión: calculadora de subida con el RDL 29/2026, Mi alquiler, recibos, fianza, cartas, revisor de contratos, rentabilidad con IRPF, borrador de contrato y guías.</li>
+    </ol>
+    <p class="ayuda">¿Has visto un error? Escríbenos (ver <a href="../aviso-legal/">aviso legal</a>) y lo corregimos.</p>
+  </section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script>document.addEventListener('DOMContentLoaded', () => { document.getElementById('act').textContent = (window.INDICES && window.INDICES.actualizado) || '—'; });</script>
+</body>
+</html>

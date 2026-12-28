@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Recibo de alquiler gratis en PDF: generador online | Kit del Alquiler</title>
+<meta name="description" content="Crea recibos de alquiler de vivienda en PDF gratis, uno o los 12 meses del año de golpe, con el importe en letras y los conceptos separados como exige la ley. Sin registro: tus datos no salen de tu navegador.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/recibo-alquiler/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+<script type="application/ld+json">
+{"@context":"https://schema.org","@type":"FAQPage","mainEntity":[
+{"@type":"Question","name":"¿Es obligatorio dar recibo del alquiler?","acceptedAnswer":{"@type":"Answer","text":"Sí. El artículo 17.4 de la Ley de Arrendamientos Urbanos obliga al casero a entregar recibo del pago, salvo que se haya pactado un medio de pago que lo acredite (como la transferencia). Si no lo entrega, los gastos del inquilino para dejar constancia del pago corren de su cuenta."}},
+{"@type":"Question","name":"¿Qué debe incluir un recibo de alquiler?","acceptedAnswer":{"@type":"Answer","text":"Las cantidades pagadas por cada concepto por separado y, en concreto, la renta en vigor (art. 17.4 LAU). Lo habitual es incluir también los datos de casero e inquilino, la dirección de la vivienda, el mes pagado, la fecha y la firma."}},
+{"@type":"Question","name":"¿El alquiler de vivienda lleva IVA?","acceptedAnswer":{"@type":"Answer","text":"No, el alquiler de vivienda está exento de IVA (art. 20.Uno.23.º de la Ley 37/1992). Desde el 1 de diciembre de 2026 sí tributan los alquileres de viviendas amuebladas con servicios hoteleros o de hasta 30 noches, salvo en la vivienda habitual del casero."}}
+]}
+</script>
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <div class="no-print">
+    <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Recibos de alquiler</p>
+    <h1>Recibos de alquiler en PDF, gratis</h1>
+    <p class="estrecho" style="font-size:1.1rem">Rellena los datos una vez y crea el recibo de un mes o de todo el año. Luego pulsa <b>«Imprimir o guardar en PDF»</b>.</p>
+    <div id="selector-vivienda" class="estrecho"></div>
+  </div>
+
+  <div class="herramienta no-print">
+    <form id="form-recibo" class="tarjeta" autocomplete="off">
+      <h3 style="margin-top:0">1. ¿Quién cobra? (casero)</h3>
+      <div class="fila">
+        <div class="campo"><label>Nombre y apellidos<input type="text" name="caseroNombre"></label></div>
+        <div class="campo"><label>DNI / NIE / NIF<input type="text" name="caseroDni"></label></div>
+      </div>
+      <h3>2. ¿Quién paga? (inquilino)</h3>
+      <div class="fila">
+        <div class="campo"><label>Nombre y apellidos<input type="text" name="inqNombre"></label></div>
+        <div class="campo"><label>DNI / NIE<input type="text" name="inqDni"></label></div>
+      </div>
+      <div class="campo"><label>Dirección de la vivienda<input type="text" name="direccion" placeholder="Calle, número, piso, ciudad"></label></div>
+      <h3>3. ¿Qué se paga?</h3>
+      <div class="fila">
+        <div class="campo"><label>Renta mensual (€)<input type="text" name="renta" inputmode="decimal" placeholder="Ej.: 850"></label></div>
+        <div class="campo"><label>Forma de pago<select name="formaPago">
+          <option>Transferencia bancaria</option><option>Domiciliación bancaria</option><option>Bizum</option><option>Efectivo</option></select></label></div>
+      </div>
+      <div class="campo"><span class="etiqueta">Otros conceptos (opcional)</span>
+        <div class="fila"><input type="text" name="c1" placeholder="Ej.: Gastos de comunidad"><input type="text" name="i1" inputmode="decimal" placeholder="Importe €"></div>
+        <div class="fila" style="margin-top:8px"><input type="text" name="c2" placeholder="Ej.: Agua"><input type="text" name="i2" inputmode="decimal" placeholder="Importe €"></div>
+        <div class="fila" style="margin-top:8px"><input type="text" name="c3" placeholder="Otro concepto"><input type="text" name="i3" inputmode="decimal" placeholder="Importe €"></div>
+      </div>
+      <h3>4. ¿De qué meses?</h3>
+      <div class="fila">
+        <div class="campo"><label>Primer mes<input type="month" name="desde"></label></div>
+        <div class="campo"><label>¿Cuántos recibos?<select name="cuantos">
+          <option value="1">1 mes</option><option value="3">3 meses</option><option value="6">6 meses</option><option value="12">12 meses (todo el año)</option></select></label></div>
+      </div>
+      <div class="fila">
+        <div class="campo"><label>Día de pago de cada mes<input type="number" name="diaPago" min="1" max="31" value="5"></label></div>
+        <div class="campo"><label>Lugar de firma (ciudad)<input type="text" name="lugar"></label></div>
+      </div>
+      <details><summary>Más opciones</summary>
+        <div class="campo" style="margin-top:12px"><label>Prefijo de numeración<input type="text" name="prefijo" placeholder="Ej.: 2027-"></label></div>
+        <div class="campo"><label><input type="checkbox" name="exento" checked> Añadir «Exento de IVA» (alquiler de vivienda)</label></div>
+        <div class="campo"><label>Nota en el recibo (por ejemplo, aviso de subida)<textarea name="nota" rows="3"></textarea></label>
+          <div class="ayuda">La ley admite avisar de la actualización de la renta con una nota en el recibo del mes anterior (art. 18.2 LAU).</div></div>
+        <div class="campo"><label><input type="checkbox" name="recordar" checked> Recordar estos datos en este dispositivo</label></div>
+      </details>
+      <div class="botones">
+        <button type="button" class="boton grande" id="btn-imprimir">🖨️ Imprimir o guardar en PDF</button>
+      </div>
+      <div class="botones" id="zona-marcar"></div>
+    </form>
+    <section>
+      <p class="paso-n" style="margin-top:0">Vista previa</p>
+      <div id="vista"></div>
+    </section>
+  </div>
+
+  <section class="estrecho no-print">
+    <h2>Lo que dice la ley sobre los recibos</h2>
+    <ul class="explica">
+      <li><b>Es obligatorio darlo</b>, salvo que se pague por un medio que ya lo demuestre, como la transferencia (art. 17.4 LAU).</li>
+      <li>Tiene que poner <b>por separado cada concepto</b> y la renta en vigor.</li>
+      <li>Si el casero no da recibo, <b>paga él</b> los gastos del inquilino para demostrar el pago.</li>
+      <li>Desde el RDL 29/2026, el pago se hace <b>por medios electrónicos</b>. En efectivo solo si una parte no tiene cuenta y lo pide (art. 17.3 LAU).</li>
+      <li>El alquiler de vivienda <b>no lleva IVA</b>, salvo pisos amueblados con servicios de hotel o estancias de hasta 30 noches (desde el 1/12/2026).</li>
+    </ul>
+  </section>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/recibo.js"></script>
+</body>
+</html>
