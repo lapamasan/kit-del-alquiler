@@ -212,6 +212,17 @@ summary { cursor: pointer; font-weight: 600; }
 .nunca { background: var(--rojo-claro); border-left: 4px solid var(--rojo); border-radius: 10px; padding: 10px 14px; }
 .semaforo .luz svg { width: 20px; height: 20px; }
 
+/* Enlaces patrocinados (discretos, siempre marcados) */
+.patrocinio { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--borde); border-radius: 14px; background: #fff; padding: 14px 16px; margin: 18px 0 4px; text-align: left; }
+.patrocinio-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-claro); color: var(--verde); }
+.patrocinio-ico svg { width: 22px; height: 22px; }
+.patrocinio p { margin: 2px 0 0; }
+.patrocinio .patrocinio-etq { margin: 0; font-size: .78rem; color: #78716c; letter-spacing: .02em; }
+.patrocinio-tit { font-weight: 600; line-height: 1.35; }
+.patrocinio-txt { font-size: .92rem; color: var(--texto-suave); line-height: 1.5; }
+.patrocinio-enlace { display: inline-flex; align-items: center; gap: 6px; margin-top: 8px; font-weight: 600; font-size: .95rem; }
+.patrocinio-enlace svg { width: 16px; height: 16px; }
+
 /* Recibos (pantalla e impresión) */
 .recibo { background: #fff; border: 1.5px solid #333; border-radius: 4px; padding: 18px 22px; margin-bottom: 18px; color: #111; font-size: 14px; line-height: 1.5; page-break-inside: avoid; break-inside: avoid; }
 .recibo-cab { display: flex; justify-content: space-between; align-items: baseline; border-bottom: 1px solid #333; padding-bottom: 6px; margin-bottom: 10px; gap: 12px; }

@@ -42,6 +42,7 @@ Luego abre http://127.0.0.1:8123 en el navegador. Para pararlo, pulsa `Ctrl + C`
 web/                    ← la web que se publica (todo lo que ve la gente)
   assets/comun.js       ← reglas legales, fechas del contrato, menú y pie (KA.LEY, KA.hitosContrato…)
   assets/indices.js     ← últimos datos del INE (se regenera solo)
+  assets/patrocinios.js ← los enlaces patrocinados (vacíos = cajas ocultas)
   assets/*.js           ← una herramienta por archivo
   data/indices.json     ← los mismos datos del INE, en JSON
 scripts/
@@ -103,6 +104,27 @@ powershell -ExecutionPolicy Bypass -File scripts/vigilar-boe.ps1
    Unos 3–5 €/mes para caseros con varias viviendas.
 4. **Lo que no hay que hacer nunca**: anuncios de agencias, recomendar dejar de pagar, vender datos,
    o pedir registro para usar lo básico.
+
+### Enlaces patrocinados: cómo activarlos
+
+Todos están en **`web/assets/patrocinios.js`**. Cada caja tiene un `enlace`; mientras esté vacío, la caja
+no aparece. Para activar una, pega el enlace de afiliado (empieza por `https://`) entre las comillas y,
+si quieres, el nombre de la empresa en `empresa`. Después sube el archivo a GitHub (en la web del
+repositorio: abre el archivo → icono del lápiz → pega → «Commit changes»). En un par de minutos está publicada.
+
+| Caja | Dónde sale | Qué ofrecer |
+|---|---|---|
+| `burofax` | Debajo de cualquier carta (cartas, fianza, subida) | Burofax online |
+| `mudanza` | Debajo de la carta del inquilino para irse o no renovar | Mudanzas |
+| `suministros` | «¿Cuánto necesito para entrar?» | Comparador de luz e internet |
+| `seguroHogar` | Debajo del informe del revisor de contratos | Seguro de hogar para inquilinos (voluntario) |
+| `gestoria` | Resultado del IRPF en «Para propietarios» | Gestoría online para la renta |
+| `certificado` | Debajo del borrador de contrato | Certificado energético |
+| `seguroImpago` | Resultado de «Rentabilidad» | Seguro de impago, solo para el propietario |
+
+La web añade sola la palabra «Patrocinado», abre el enlace en otra pestaña con `rel="sponsored"` y no
+envía ningún dato del usuario. Las páginas «No puedo pagar», «Me quieren echar» y «¿Es una estafa?» no
+tienen caja a propósito.
 
 ## Mantenimiento
 

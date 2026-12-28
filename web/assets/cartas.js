@@ -199,6 +199,7 @@
         <button type="button" class="boton secundario" data-acc="copiar">Copiar texto</button>
       </div>
       <p class="ayuda">Los huecos en amarillo son datos que faltan. Nada de lo que escribes sale de tu navegador.</p>
+      ${KA.patrocinio(m.quien === 'inquilino' && (id === 'desistimiento' || id === 'no-renovar-inquilino') ? 'mudanza' : 'burofax')}
     </div>`;
     const form = cont.querySelector('form');
     const vista = cont.querySelector('.vista-carta');

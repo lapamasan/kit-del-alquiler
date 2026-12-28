@@ -72,6 +72,7 @@
 </main>
 <div id="pie"></div>
 <script src="../assets/indices.js"></script>
+<script src="../assets/patrocinios.js"></script>
 <script src="../assets/comun.js" data-raiz="../"></script>
 <script src="../assets/fiscal.js"></script>
 <script>
@@ -102,7 +103,7 @@
     if (g > 2 * r + 0.01) avisos += '<div class="aviso mal">La garantía extra no puede pasar de 2 meses de alquiler (1 en temporada).</div>';
     return `<p class="cifra">${KA.eur(tot)}</p><p class="cifra-sub">para entrar a vivir</p>
       <table><tbody>${filas.map((x) => `<tr><td>${x[0]}</td><td class="num">${KA.eur(x[1])}</td></tr>`).join('')}</tbody></table>${avisos}
-      <p class="ayuda">No te pueden cobrar agencia ni «gastos de contrato» (art. 20.2 LAU), ni obligarte a un seguro de impago (art. 36.5). La fianza y la garantía se devuelven al acabar.</p>`;
+      <p class="ayuda">No te pueden cobrar agencia ni «gastos de contrato» (art. 20.2 LAU), ni obligarte a un seguro de impago (art. 36.5). La fianza y la garantía se devuelven al acabar.</p>${KA.patrocinio('suministros')}`;
   });
   vivo('f-mes', 'r-mes', (d) => {
     const r = n(d.renta); if (!(r > 0)) return pedir('Escribe el alquiler.');

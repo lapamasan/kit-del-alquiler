@@ -58,6 +58,7 @@
 </main>
 <div id="pie"></div>
 <script src="../assets/indices.js"></script>
+<script src="../assets/patrocinios.js"></script>
 <script src="../assets/comun.js" data-raiz="../"></script>
 <script src="../assets/analizador.js"></script>
 <script>
@@ -69,7 +70,7 @@
     if (!t || t.trim().length < 80) { inf.innerHTML = '<div class="aviso ojo">Pega el texto completo del contrato (al menos unas líneas).</div>'; return; }
     const R = KA.analizarContrato(t);
     KA.pintarInforme(inf, R);
-    guardar.innerHTML = `<div class="aviso info" style="margin-top:14px">¿Vas a firmar? Guarda estos datos en <a href="../mi-alquiler/#nueva">Mi alquiler</a> para tener tus fechas, pagos y avisos. <a href="../modelos-cartas/?rol=inquilino">Ver cartas para inquilinos</a></div>`;
+    guardar.innerHTML = `<div class="aviso info" style="margin-top:14px">¿Vas a firmar? Guarda estos datos en <a href="../mi-alquiler/#nueva">Mi alquiler</a> para tener tus fechas, pagos y avisos. <a href="../modelos-cartas/?rol=inquilino">Ver cartas para inquilinos</a></div>${KA.patrocinio('seguroHogar')}`;
     inf.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   document.getElementById('analizar').addEventListener('click', () => analizar(txt.value));

@@ -454,11 +454,28 @@
     camara: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
     salvavidas: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>',
     mano: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L2.8 15a1.5 1.5 0 0 1 2.4-1.8L8 16"/>',
-    adios: '<path d="M10 4H5v16h5"/><path d="m15 8 4 4-4 4M19 12H9"/>'
+    adios: '<path d="M10 4H5v16h5"/><path d="m15 8 4 4-4 4M19 12H9"/>',
+    rayo: '<path d="M13 3 5 13.5h6.5L11 21l8-10.5h-6.5z"/>',
+    externo: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
   };
   KA.svg = (nombre, tam) => (ICO[nombre] ? `<svg class="ico" viewBox="0 0 24 24" width="${tam || 24}" height="${tam || 24}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[nombre]}</svg>` : '');
   KA.pintarIconos = (raiz) => (raiz || document).querySelectorAll('[data-ico]').forEach((el) => { if (!el.firstElementChild) el.innerHTML = KA.svg(el.dataset.ico, el.dataset.tam); });
   KA.pintarIconos();
+
+  /* ---------- Enlaces patrocinados (se configuran en assets/patrocinios.js) ----------
+     Si el enlace está vacío o no empieza por https://, no se muestra nada. */
+  KA.patrocinio = function (clave) {
+    const p = (window.KA_PATROCINIOS || {})[clave];
+    const enlace = p && String(p.enlace || '').trim();
+    if (!enlace || !/^https:\/\/[^\s"'<>]+$/i.test(enlace) || !p.titulo) return '';
+    return `<aside class="patrocinio no-print" aria-label="Contenido patrocinado">
+      <span class="patrocinio-ico">${KA.svg(p.icono) || KA.svg('carta')}</span>
+      <div><p class="patrocinio-etq">Patrocinado${p.empresa ? ' · ' + KA.esc(p.empresa) : ''}</p>
+      <p class="patrocinio-tit">${KA.esc(p.titulo)}</p>${p.texto ? `<p class="patrocinio-txt">${KA.esc(p.texto)}</p>` : ''}
+      <a class="patrocinio-enlace" href="${KA.esc(enlace)}" target="_blank" rel="sponsored noopener">Ver el servicio${KA.svg('externo', 16)}</a></div>
+    </aside>`;
+  };
+  KA.pintarPatrocinios = (raiz) => (raiz || document).querySelectorAll('[data-patrocinio]').forEach((el) => { el.innerHTML = KA.patrocinio(el.dataset.patrocinio); });
 
   /* ---------- Cabecera y pie comunes ---------- */
   const MENU = [
@@ -511,5 +528,5 @@
       else el.textContent = KA.pct(u.v, el.dataset.indice === 'ipc' ? 1 : 2);
     });
   };
-  document.addEventListener('DOMContentLoaded', () => { pintarCabecera(); pintarPie(); KA.pintarIndicesVivos(); KA.pintarIconos(); });
+  document.addEventListener('DOMContentLoaded', () => { pintarCabecera(); pintarPie(); KA.pintarIndicesVivos(); KA.pintarIconos(); KA.pintarPatrocinios(); });
 })();

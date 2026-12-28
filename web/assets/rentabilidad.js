@@ -55,7 +55,7 @@
         ${red.pct < 100 && !d.granTenedor ? '<p class="ayuda">Si la renta estuviera por debajo del índice de referencia, la reducción podría llegar al 100 %.</p>' : ''}
         ${d.tensionada ? '<p class="ayuda">En zona tensionada, si el contrato incumple los límites de renta del art. 17.6 LAU no hay reducción.</p>' : ''}`
         : '<div class="aviso ojo">A los contratos firmados antes del 8/10/2026 se les puede seguir aplicando la reducción anterior (por ejemplo, el 60 % en contratos previos al 26/05/2023, o la de la Ley 12/2023). Pregunta a tu gestor cuál te toca.</div>'}
-      <p class="fuente">Estimación orientativa, no es asesoramiento fiscal. Fuente: art. 23.2 LIRPF (redacción del RDL 29/2026).</p>`;
+      <p class="fuente">Estimación orientativa, no es asesoramiento fiscal. Fuente: art. 23.2 LIRPF (redacción del RDL 29/2026).</p>${KA.patrocinio('seguroImpago')}`;
   }
 
   KA.selectorVivienda(document.getElementById('selector-vivienda'), (v) => {
