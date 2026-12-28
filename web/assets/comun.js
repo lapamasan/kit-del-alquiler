@@ -460,7 +460,7 @@
     if (!pie) return;
     const ui = KA.ultimo('irav');
     pie.outerHTML = `<footer class="pie no-print"><div class="contenedor">
-      <div><b style="color:#fff">Kit del Alquiler</b><br>Herramientas gratuitas para caseros e inquilinos en España.<br>
+      <div><b style="color:#fff">Kit del Alquiler</b><br>Herramientas gratuitas para propietarios e inquilinos en España.<br>
       Normativa revisada el ${KA.REVISION_LEGAL}. Índices del INE actualizados el ${KA.esc(I.actualizado || '—')}${ui ? ` (último IRAV: ${KA.mesTexto(ui.ym)})` : ''}.<br>
       <small>Información general, no es asesoramiento jurídico. Ante dudas, consulta con un profesional.</small></div>
       ${PIE.map(([t, l]) => `<div><b style="color:#fff">${t}</b><br>${l.map(([h, x]) => `<a href="${KA.RAIZ}${h}">${x}</a>`).join('<br>')}</div>`).join('')}
