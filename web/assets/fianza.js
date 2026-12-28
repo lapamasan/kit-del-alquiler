@@ -43,7 +43,7 @@
         asis.classList.add('oculto'); res.classList.remove('oculto');
         res.innerHTML = `
           <div class="semaforo ${color}"><span class="luz">${color === 'verde' ? '✓' : '!'}</span><div>${tit}</div></div>
-          <ul class="lista-check">${l.map((x) => `<li><span class="luz-mini ${x.t}"></span><div>${x.m} <span class="etiqueta-ley">${KA.esc(x.ley)}</span></div></li>`).join('')}</ul>
+          <ul class="lista-check">${l.map((x) => `<li><span class="luz-mini ${x.t}"></span><div>${x.m} <span class="etiqueta-ley">${KA.esc(x.ley)}</span>${KA.explicacion(x.f)}</div></li>`).join('')}</ul>
           <div class="aviso info">Para entrar te piden en total unos <b>${KA.eur(entrar)}</b> (fianza, garantías y ${d.adelantoMeses > 1 ? d.adelantoMeses + ' meses de renta' : 'el primer mes'}).</div>
           ${d.honorariosAgencia ? '<div class="botones"><button class="boton" type="button" data-carta="gastos-agencia">Carta para reclamar los gastos de agencia</button></div>' : ''}
           <p class="ayuda">Si algo no es legal, puedes decirlo antes de firmar. Si ya has pagado, puedes reclamarlo por escrito y, si no te hacen caso, acudir a consumo de tu comunidad autónoma.</p>

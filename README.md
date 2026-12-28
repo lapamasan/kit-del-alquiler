@@ -23,7 +23,7 @@ ni base de datos. **Los datos de cada persona se quedan en su navegador**: no se
 | `/indices/` | Los dos | Gráfico y tabla del IRAV y el IPC |
 | `/caseros/`, `/inquilinos/` | Cada uno | Portadas por perfil (con el asistente de IRPF y las obligaciones del casero) |
 | `/como-calculamos/` | Todos | Fuentes, fórmulas y límites |
-| `/aviso-legal/`, `/privacidad/` | Todos | Textos legales (**tienes que rellenar los `[ ]`**) |
+| `/aviso-legal/`, `/condiciones/`, `/privacidad/` | Todos | Textos legales (**tienes que rellenar los `[ ]`**) |
 
 ## Probarla en tu ordenador
 
@@ -80,8 +80,11 @@ powershell -ExecutionPolicy Bypass -File scripts/vigilar-boe.ps1
 
 ## Lo que queda por hacer
 
-1. **Rellenar tus datos** en `web/aviso-legal/index.html` y `web/privacidad/index.html`
+1. **Rellenar tus datos** en `web/aviso-legal/index.html`, `web/condiciones/index.html` y `web/privacidad/index.html`
    (todo lo que está entre `[ ]`). La ley (LSSI) exige un aviso legal con el titular de la web.
+   Los textos legales (aviso legal, condiciones de uso, privacidad y la nota «Información orientativa»
+   del pie de cada página) son un modelo razonable, pero **no los ha revisado un abogado**: antes de ganar
+   dinero con la web conviene que un profesional les eche un vistazo.
 2. **Dominio (opcional, unos 10 €/año: esto lo pagas tú si quieres).** `kitdelalquiler.es` parecía
    libre el 28/12/2026 (compruébalo en el registrador). Si lo compras, en Settings → Pages → Custom domain
    escribe el dominio y sigue las instrucciones de DNS. Después cambia `https://lapamasan.github.io/kit-del-alquiler/`

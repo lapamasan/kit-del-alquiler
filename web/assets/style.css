@@ -212,6 +212,24 @@ summary { cursor: pointer; font-weight: 600; }
 .nunca { background: var(--rojo-claro); border-left: 4px solid var(--rojo); border-radius: 10px; padding: 10px 14px; }
 .semaforo .luz svg { width: 20px; height: 20px; }
 
+/* «¿Qué quiere decir?»: explicación sencilla desplegable */
+details.facil { border: 0; padding: 0; margin: 8px 0 2px; background: none; }
+details.facil > summary { display: inline-flex; align-items: center; gap: 8px; list-style: none; cursor: pointer; font-size: .92rem; font-weight: 600; color: var(--verde); padding: 2px 0; }
+details.facil > summary::-webkit-details-marker { display: none; }
+details.facil > summary::before { content: ""; width: 6px; height: 6px; border-right: 2px solid currentColor; border-bottom: 2px solid currentColor; transform: rotate(-45deg); transition: transform .15s; }
+details.facil[open] > summary::before { transform: rotate(45deg); }
+details.facil > summary:hover { text-decoration: underline; }
+.facil-cuerpo { margin-top: 8px; background: var(--fondo); border: 1px solid var(--borde); border-radius: 10px; padding: 12px 14px; font-size: .95rem; font-weight: 400; color: var(--texto); }
+.facil-cuerpo p { margin: 0 0 8px; }
+.facil-cuerpo p:last-child { margin-bottom: 0; }
+.facil-cuerpo a { white-space: nowrap; }
+.facil-cuerpo .ico { display: inline-block; width: 14px; height: 14px; vertical-align: -2px; margin-left: 3px; }
+@media (prefers-reduced-motion: reduce) { details.facil > summary::before { transition: none; } }
+
+/* Nota legal al final de cada página */
+.nota-legal { max-width: 820px; margin: 48px auto 0; padding: 14px 18px; border: 1px solid var(--borde); border-radius: 12px; background: #fff; font-size: .88rem; color: var(--texto-suave); line-height: 1.55; }
+.nota-legal b { color: var(--texto); }
+
 /* Enlaces patrocinados (discretos, siempre marcados) */
 .patrocinio { display: flex; gap: 14px; align-items: flex-start; border: 1px solid var(--borde); border-radius: 14px; background: #fff; padding: 14px 16px; margin: 18px 0 4px; text-align: left; }
 .patrocinio-ico { flex: 0 0 auto; width: 40px; height: 40px; border-radius: 10px; display: grid; place-items: center; background: var(--verde-claro); color: var(--verde); }

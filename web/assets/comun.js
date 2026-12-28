@@ -205,32 +205,79 @@
   /** d = { tipo:'habitual'|'temporal'|'otro', renta, fianza, garantia, duracionAnios, juridica, seguroImpagoObligatorio, honorariosAgencia, ibiInquilino, adelantoMeses, efectivo, penalizacionDesistimiento } */
   KA.comprobarCondiciones = function (d) {
     const out = [];
-    const ok = (m, ley) => out.push({ t: 'ok', m, ley });
-    const mal = (m, ley) => out.push({ t: 'mal', m, ley });
-    const ojo = (m, ley) => out.push({ t: 'ojo', m, ley });
+    const ok = (m, ley, f) => out.push({ t: 'ok', m, ley, f });
+    const mal = (m, ley, f) => out.push({ t: 'mal', m, ley, f });
+    const ojo = (m, ley, f) => out.push({ t: 'ojo', m, ley, f });
     const R = d.renta;
     if (R > 0 && Number.isFinite(d.fianza)) {
       const legal = d.tipo === 'otro' ? 2 * R : R;
-      if (Math.abs(d.fianza - legal) < 0.01) ok(`Fianza de ${KA.eur(d.fianza)}: correcta (${d.tipo === 'otro' ? 'dos mensualidades' : 'una mensualidad'}).`, 'art. 36.1 LAU');
-      else if (d.fianza > legal) mal(`La fianza legal es ${d.tipo === 'otro' ? 'de dos mensualidades' : 'de una mensualidad'} (${KA.eur(legal)}). Te piden ${KA.eur(d.fianza)}: lo que exceda solo puede ser «garantía adicional», con sus propios límites.`, 'art. 36.1 y 36.5 LAU');
-      else ojo(`La fianza (${KA.eur(d.fianza)}) es menor de la obligatoria (${KA.eur(legal)}). La ley obliga a exigirla y prestarla en esa cuantía.`, 'art. 36.1 LAU');
+      if (Math.abs(d.fianza - legal) < 0.01) ok(`Fianza de ${KA.eur(d.fianza)}: correcta (${d.tipo === 'otro' ? 'dos mensualidades' : 'una mensualidad'}).`, 'art. 36.1 LAU', 'fianza');
+      else if (d.fianza > legal) mal(`La fianza legal es ${d.tipo === 'otro' ? 'de dos mensualidades' : 'de una mensualidad'} (${KA.eur(legal)}). Te piden ${KA.eur(d.fianza)}: lo que exceda solo puede ser «garantía adicional», con sus propios límites.`, 'art. 36.1 y 36.5 LAU', 'fianzaExceso');
+      else ojo(`La fianza (${KA.eur(d.fianza)}) es menor de la obligatoria (${KA.eur(legal)}). La ley obliga a exigirla y prestarla en esa cuantía.`, 'art. 36.1 LAU', 'fianza');
     }
     if (R > 0 && Number.isFinite(d.garantia) && d.garantia > 0) {
       let max = null;
       if (d.tipo === 'temporal') max = R;
       else if (d.tipo === 'habitual' && (d.duracionAnios || 0) <= (d.juridica ? 7 : 5)) max = 2 * R;
       if (max != null) {
-        if (d.garantia > max + 0.01) mal(`Garantía adicional de ${KA.eur(d.garantia)}: supera el máximo legal de ${KA.eur(max)} (${d.tipo === 'temporal' ? 'una mensualidad en temporales' : 'dos mensualidades'}).`, 'art. 36.5 LAU');
-        else ok(`Garantía adicional de ${KA.eur(d.garantia)}: dentro del máximo (${KA.eur(max)}).`, 'art. 36.5 LAU');
-      } else ojo('En contratos de más de 5 años (7 si el casero es empresa) la ley no fija un máximo para la garantía adicional.', 'art. 36.5 LAU');
+        if (d.garantia > max + 0.01) mal(`Garantía adicional de ${KA.eur(d.garantia)}: supera el máximo legal de ${KA.eur(max)} (${d.tipo === 'temporal' ? 'una mensualidad en temporales' : 'dos mensualidades'}).`, 'art. 36.5 LAU', 'garantia');
+        else ok(`Garantía adicional de ${KA.eur(d.garantia)}: dentro del máximo (${KA.eur(max)}).`, 'art. 36.5 LAU', 'garantia');
+      } else ojo('En contratos de más de 5 años (7 si el casero es empresa) la ley no fija un máximo para la garantía adicional.', 'art. 36.5 LAU', 'garantiaSinMax');
     }
-    if (d.seguroImpagoObligatorio) mal('No se puede obligar al inquilino a contratar un seguro de impago ni coberturas parecidas.', 'art. 36.5 LAU');
-    if (d.honorariosAgencia) mal('Los gastos de agencia y de formalización del contrato no se pueden repercutir al inquilino de ninguna forma.', 'art. 20.2 LAU');
-    if (d.ibiInquilino) mal('Los impuestos de la vivienda (como el IBI) no se pueden imponer al inquilino, salvo que él sea el obligado tributario.', 'art. 20.1 LAU');
-    if (Number.isFinite(d.adelantoMeses) && d.adelantoMeses > 1) mal(`Te piden ${d.adelantoMeses} meses por adelantado: el casero no puede exigir el pago anticipado de más de una mensualidad.`, 'art. 17.2 LAU');
-    if (d.efectivo) ojo('El pago debe hacerse por medios electrónicos. Solo se admite en metálico si una de las partes no tiene cuenta o medios electrónicos y lo pide.', 'art. 17.3 LAU');
-    if (d.penalizacionDesistimiento) mal('Desde el RDL 29/2026, irse del piso (desistir) respetando los plazos no genera indemnización para el casero: esa cláusula no se puede aplicar.', 'art. 11.3 LAU');
+    if (d.seguroImpagoObligatorio) mal('No se puede obligar al inquilino a contratar un seguro de impago ni coberturas parecidas.', 'art. 36.5 LAU', 'seguroImpago');
+    if (d.honorariosAgencia) mal('Los gastos de agencia y de formalización del contrato no se pueden repercutir al inquilino de ninguna forma.', 'art. 20.2 LAU', 'agencia');
+    if (d.ibiInquilino) mal('Los impuestos de la vivienda (como el IBI) no se pueden imponer al inquilino, salvo que él sea el obligado tributario.', 'art. 20.1 LAU', 'ibi');
+    if (Number.isFinite(d.adelantoMeses) && d.adelantoMeses > 1) mal(`Te piden ${d.adelantoMeses} meses por adelantado: el casero no puede exigir el pago anticipado de más de una mensualidad.`, 'art. 17.2 LAU', 'adelanto');
+    if (d.efectivo) ojo('El pago debe hacerse por medios electrónicos. Solo se admite en metálico si una de las partes no tiene cuenta o medios electrónicos y lo pide.', 'art. 17.3 LAU', 'efectivo');
+    if (d.penalizacionDesistimiento) mal('Desde el RDL 29/2026, irse del piso (desistir) respetando los plazos no genera indemnización para el casero: esa cláusula no se puede aplicar.', 'art. 11.3 LAU', 'desistimiento');
     return out;
+  };
+
+  /* ---------- Explicaciones sencillas («¿Qué quiere decir?») ----------
+     Cada entrada: [explicación fácil, norma, artículo]. Las normas enlazan al texto consolidado del BOE. */
+  const NORMAS = {
+    LAU: ['la Ley de Arrendamientos Urbanos', 'BOE-A-1994-26003'],
+    LBRL: ['la Ley de Bases del Régimen Local', 'BOE-A-1985-5392']
+  };
+  KA.FACIL = {
+    fianza: ['La fianza es el dinero que el inquilino entrega al firmar, para cubrir posibles daños o deudas al final. En una vivienda es exactamente un mes de alquiler (en un local, dos meses). No es para el casero: en la mayoría de comunidades autónomas tiene que depositarla en un organismo oficial, y al terminar el contrato debe devolverla si todo está bien.', 'LAU', '36'],
+    fianzaExceso: ['La fianza de una vivienda es siempre un mes de alquiler, ni más ni menos. Si piden más dinero, lo que pasa de ese mes ya no es fianza: es una «garantía adicional», y esa tiene su propio tope (como mucho 2 meses en contratos de hasta 5 años, o de hasta 7 si el casero es una empresa).', 'LAU', '36'],
+    garantia: ['Además de la fianza, el casero puede pedir otra garantía: un aval del banco o más dinero en depósito. En contratos de hasta 5 años (7 si el casero es una empresa) no puede pasar de 2 meses de alquiler, y en los de temporada, de 1 mes. Así, al entrar, como mucho te pueden pedir el primer mes, la fianza y 2 meses de garantía.', 'LAU', '36'],
+    garantiaSinMax: ['Cuando el contrato dura más de 5 años (7 si el casero es una empresa), la ley no pone un límite a esa garantía extra: vale la que acuerden las dos partes. Aun así, se puede negociar.', 'LAU', '36'],
+    seguroImpago: ['El seguro de impago protege al casero por si el inquilino deja de pagar. Es un seguro del casero: si lo quiere, lo contrata y lo paga él. No puede obligar al inquilino a contratarlo ni a pagarlo, ni a nada parecido.', 'LAU', '36'],
+    agencia: ['Si el casero usa una inmobiliaria, la comisión de la agencia y los gastos de preparar el contrato los paga el casero. No se pueden cobrar al inquilino, tampoco con otro nombre («gastos de gestión», «de estudio»…).', 'LAU', '20'],
+    ibi: ['El IBI es un impuesto que el dueño de una vivienda paga cada año al ayuntamiento. Como la casa es suya, el impuesto también: no se le puede pasar al inquilino. Solo sería distinto en el caso raro de que la ley obligue a pagarlo al propio inquilino.', 'LAU', '20'],
+    adelanto: ['Al empezar el contrato, el casero solo puede pedir por adelantado el alquiler de un mes. No puede exigir que se paguen varios meses de golpe. La fianza y la garantía son aparte, y tienen sus propios límites.', 'LAU', '17'],
+    efectivo: ['Lo normal es pagar el alquiler por transferencia, domiciliación u otro medio electrónico, porque así queda prueba de cada pago. En efectivo solo se puede pagar si una de las dos partes no tiene cuenta bancaria y lo pide. Si se paga en efectivo, hay que pedir siempre un recibo firmado.', 'LAU', '17'],
+    desistimiento: ['Desistir es irse del piso antes de que acabe el contrato. El inquilino puede hacerlo cuando lleve 6 meses (1 mes en un contrato de temporada), avisando con 30 días de antelación (10 en temporada); mejor por escrito, para tener prueba. Si cumple esos plazos, no tiene que pagar ninguna penalización, diga lo que diga el contrato.', 'LAU', '11'],
+    temporal: ['Un contrato de temporada es para estancias cortas con un motivo concreto: estudios, un trabajo de unos meses, una obra en la casa propia… Desde 2026 ese motivo tiene que ser real y poder demostrarse, y en general no puede durar más de un año. Si en realidad es la casa donde se vive, cuenta como alquiler de vivienda normal, con todos sus derechos (5 años, límite de subidas…).', 'LAU', '9 bis'],
+    temporalEncadenar: ['Con el mismo inquilino no se pueden firmar más de dos contratos de temporada seguidos. Si hace falta más tiempo, lo correcto es un contrato de vivienda normal.', 'LAU', '9 bis'],
+    usoDistinto: ['Si lo que se alquila es un local, una oficina o un piso que no es para vivir, la ley protege menos: casi todo (duración, subidas, fianza…) depende de lo que se firme. Por eso conviene leer cada cláusula con calma.', 'LAU', '3'],
+    habitacion: ['Si se alquila solo una habitación dentro de un piso, el inquilino tiene la protección de un alquiler de vivienda. Además, sumando todas las habitaciones, el casero no puede cobrar más de lo que costaría alquilar el piso entero.', 'LAU', '2'],
+    empresa: ['Si el dueño del piso es una empresa (una S.L., una S.A.…), el inquilino puede quedarse al menos 7 años, en vez de 5, aunque el contrato diga menos tiempo.', 'LAU', '9'],
+    duracion: ['Aunque el contrato diga un año, si es la vivienda donde se vive, el inquilino puede renovarlo cada año hasta llegar a 5 años (7 si el casero es una empresa). El casero no puede negarse, salvo en casos muy concretos. El inquilino, en cambio, puede irse al final de cada año avisando con 30 días.', 'LAU', '9'],
+    necesidad: ['El casero puede recuperar la vivienda para vivir en ella él o un familiar cercano, pero solo si es una persona (no una empresa), si lo pone en el contrato, a partir del primer año y avisando con al menos dos meses.', 'LAU', '9'],
+    actualizacion: ['Cada año, el casero solo puede subir el alquiler si el contrato lo dice, y nunca más que el IRAV, un índice que publica el INE cada mes. Además, para las subidas entre el 8 de octubre de 2026 y el 31 de diciembre de 2027, si no se firma un pacto nuevo, el tope es un 2 %.', 'LAU', '18', 'subida'],
+    mercado: ['«Precio de mercado» quiere decir subir el alquiler a lo que se cobra ahora por pisos parecidos. Mientras dura el contrato eso no se puede hacer: la renta solo se actualiza una vez al año y con el límite del IRAV.', 'LAU', '18', 'subida'],
+    tensionada: ['En las zonas declaradas tensionadas, la renta de un contrato nuevo tiene límites: en general no puede pasar de la del contrato anterior y, en algunos casos, tampoco del índice de referencia del Ministerio de Vivienda.', 'LAU', '17'],
+    renuncia: ['La ley da al inquilino algunos derechos que no se pueden quitar aunque firme que renuncia a ellos, como quedarse hasta 5 años. Si el contrato dice que renuncia a algo así, esa parte no vale. Hay pocas excepciones: por ejemplo, en contratos de más de 5 años se puede renunciar a tener preferencia para comprar la vivienda si se vende.', 'LAU', '6'],
+    empadronamiento: ['Empadronarse es apuntarse en el ayuntamiento como vecino del lugar donde se vive. Es obligatorio, y hace falta para el médico, el colegio o muchas ayudas. El casero no puede prohibirlo.', 'LBRL', '15'],
+    mascotas: ['Que no se permitan mascotas es una norma válida si está en el contrato. Si quieres tener una, lo mejor es pedir permiso por escrito antes y guardar ese papel.'],
+    subarriendo: ['Subarrendar es alquilar a otra persona una parte del piso; ceder es pasarle el contrato entero. Las dos cosas solo se pueden hacer si el casero da su permiso por escrito.', 'LAU', '8'],
+    comunidad: ['Los gastos de comunidad (limpieza de la escalera, ascensor…) son del dueño, salvo que el contrato diga que los paga el inquilino. Para que ese pacto valga, el contrato tiene que poner cuánto suman al año. Si no lo pone, hay que pedirlo antes de firmar.', 'LAU', '20'],
+    certificado: ['El certificado de eficiencia energética dice cuánta energía gasta la vivienda, con una letra de la A (gasta poco) a la G (gasta mucho). Es obligatorio tenerlo para anunciar y alquilar, y hay que dar una copia al inquilino.']
+  };
+  KA.explicacion = function (clave) {
+    const f = KA.FACIL[clave];
+    if (!f) return '';
+    const [texto, norma, art, extra] = f;
+    let fuente = '';
+    if (norma && NORMAS[norma]) {
+      const ancla = art ? '#a' + String(art).replace(' bis', '-2') : '';
+      fuente = `<p class="fuente">Lo dice el artículo ${KA.esc(art)} de ${NORMAS[norma][0]}. <a href="https://www.boe.es/buscar/act.php?id=${NORMAS[norma][1]}${ancla}" target="_blank" rel="noopener">Leerlo en el BOE${KA.svg('externo', 14)}</a></p>`;
+    }
+    if (extra === 'subida') fuente += `<p class="fuente">El IRAV de cada mes está en <a href="${KA.RAIZ}indices/">IPC e IRAV hoy</a>, y puedes calcular tu caso en <a href="${KA.RAIZ}subida-alquiler/">la calculadora de la subida</a>.</p>`;
+    return `<details class="facil"><summary>¿Qué quiere decir?</summary><div class="facil-cuerpo"><p>${texto}</p>${fuente}</div></details>`;
   };
 
   /* ---------- Número a letras (para recibos) ---------- */
@@ -488,7 +535,7 @@
   const PIE = [
     ['Para inquilinos', [['inquilinos/', 'Todo para inquilinos'], ['antes-de-firmar/', 'Revisar un contrato'], ['coste-alquiler/', 'Cuánto cuesta alquilar'], ['fianza/', 'Fianza y garantías'], ['subida-alquiler/?rol=inquilino', '¿Me pueden subir?']]],
     ['Para propietarios', [['caseros/', 'Todo para propietarios'], ['mi-alquiler/', 'Mi alquiler'], ['recibo-alquiler/', 'Recibos'], ['rentabilidad-alquiler/', 'Rentabilidad'], ['generador-contrato/', 'Borrador de contrato']]],
-    ['Información', [['guia/', 'Guía legal 2026'], ['indices/', 'IPC e IRAV hoy'], ['como-calculamos/', 'Cómo calculamos'], ['aviso-legal/', 'Aviso legal'], ['privacidad/', 'Privacidad']]]
+    ['Información', [['guia/', 'Guía legal 2026'], ['indices/', 'IPC e IRAV hoy'], ['como-calculamos/', 'Cómo calculamos'], ['aviso-legal/', 'Aviso legal'], ['condiciones/', 'Condiciones de uso'], ['privacidad/', 'Privacidad']]]
   ];
   function pintarCabecera() {
     const cab = document.getElementById('cabecera');
@@ -513,7 +560,8 @@
     const pie = document.getElementById('pie');
     if (!pie) return;
     const ui = KA.ultimo('irav');
-    pie.outerHTML = `<footer class="pie no-print"><div class="contenedor">
+    pie.outerHTML = `<div class="contenedor no-print"><aside class="nota-legal" aria-label="Aviso legal"><b>Información orientativa.</b> Kit del Alquiler ofrece información general sobre el alquiler en España (normativa estatal revisada el ${KA.REVISION_LEGAL}). No es un despacho de abogados ni presta asesoramiento jurídico, fiscal ni financiero. Antes de firmar, pagar o reclamar, revisa tu caso con un profesional. <a href="${KA.RAIZ}condiciones/">Condiciones de uso</a> · <a href="${KA.RAIZ}aviso-legal/">Aviso legal</a></aside></div>
+    <footer class="pie no-print"><div class="contenedor">
       <div><b style="color:#fff">Kit del Alquiler</b><br>Herramientas gratuitas para propietarios e inquilinos en España.<br>
       Normativa revisada el ${KA.REVISION_LEGAL}. Índices del INE actualizados el ${KA.esc(I.actualizado || '—')}${ui ? ` (último IRAV: ${KA.mesTexto(ui.ym)})` : ''}.<br>
       <small>Información general, no es asesoramiento jurídico. Ante dudas, consulta con un profesional.</small></div>

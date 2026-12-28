@@ -99,8 +99,8 @@
     const filas = [['Primer mes', r], ['Fianza', fz], ['Garantía extra', g], ['Mudanza', n(d.mudanza)], ['Muebles y cosas', n(d.muebles)], ['Altas de suministros', n(d.altas)]].filter((x) => x[1] > 0);
     const tot = filas.reduce((s, x) => s + x[1], 0);
     let avisos = '';
-    if (fz > r + 0.01) avisos += '<div class="aviso mal">La fianza es más de un mes: lo que sobra cuenta como garantía extra, y la suma no debería pasar de 3 meses en total.</div>';
-    if (g > 2 * r + 0.01) avisos += '<div class="aviso mal">La garantía extra no puede pasar de 2 meses de alquiler (1 en temporada).</div>';
+    if (fz > r + 0.01) avisos += '<div class="aviso mal">La fianza es más de un mes: lo que sobra cuenta como garantía extra, y la suma no debería pasar de 3 meses en total.' + KA.explicacion('fianzaExceso') + '</div>';
+    if (g > 2 * r + 0.01) avisos += '<div class="aviso mal">La garantía extra no puede pasar de 2 meses de alquiler (1 en temporada).' + KA.explicacion('garantia') + '</div>';
     return `<p class="cifra">${KA.eur(tot)}</p><p class="cifra-sub">para entrar a vivir</p>
       <table><tbody>${filas.map((x) => `<tr><td>${x[0]}</td><td class="num">${KA.eur(x[1])}</td></tr>`).join('')}</tbody></table>${avisos}
       <p class="ayuda">No te pueden cobrar agencia ni «gastos de contrato» (art. 20.2 LAU), ni obligarte a un seguro de impago (art. 36.5). La fianza y la garantía se devuelven al acabar.</p>${KA.patrocinio('suministros')}`;

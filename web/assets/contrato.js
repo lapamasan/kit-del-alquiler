@@ -57,28 +57,29 @@
       <p><b>CLÁUSULAS</b></p>${c.join('')}
       <p style="margin-top:18px">Y en prueba de conformidad firman dos copias en el lugar y fecha indicados.</p>
       <div style="display:flex;justify-content:space-between;margin-top:56px;gap:20px"><div style="border-top:1px solid #333;padding-top:4px;flex:1">El arrendador</div><div style="border-top:1px solid #333;padding-top:4px;flex:1">El arrendatario</div></div>
-      <p style="margin-top:24px;font-size:12px"><b>Anexos:</b> 1. Acta de entrada e inventario con fotografías. 2. Certificado de eficiencia energética. 3. Copia de los DNI. ${temporal ? '4. Documento que acredita la causa de la temporalidad.' : ''}</p>`;
+      <p style="margin-top:24px;font-size:12px"><b>Anexos:</b> 1. Acta de entrada e inventario con fotografías. 2. Certificado de eficiencia energética. 3. Copia de los DNI. ${temporal ? '4. Documento que acredita la causa de la temporalidad.' : ''}</p>
+      <p style="margin-top:18px;font-size:11px;color:#777">Borrador orientativo generado con Kit del Alquiler (normativa estatal revisada el ${KA.REVISION_LEGAL}). No es asesoramiento jurídico: revísalo y adáptalo a tu caso, y a las normas de tu comunidad autónoma, con un profesional antes de firmar.</p>`;
   }
 
   function comprobar(d) {
     const l = [];
     const renta = n(d.renta), fianza = n(d.fianza), garantia = n(d.garantia) || 0, meses = n(d.duracion) || 12;
-    const mal = (m) => l.push(['mal', m]), ojo = (m) => l.push(['ojo', m]), ok = (m) => l.push(['ok', m]);
+    const mal = (m, f) => l.push(['mal', m, f]), ojo = (m, f) => l.push(['ojo', m, f]), ok = (m, f) => l.push(['ok', m, f]);
     if (d.tipo === 'temporal') {
-      if (!d.causa) mal('Falta la causa de la temporalidad. Sin ella, el contrato se considera de vivienda habitual.');
-      if (meses > 12) mal('Un contrato temporal no debería durar más de 12 meses.');
-      ok('Contrato temporal: recuerda que no se pueden encadenar más de 2 contratos temporales con el mismo inquilino.');
+      if (!d.causa) mal('Falta la causa de la temporalidad. Sin ella, el contrato se considera de vivienda habitual.', 'temporal');
+      if (meses > 12) mal('Un contrato temporal no debería durar más de 12 meses.', 'temporal');
+      ok('Contrato temporal: recuerda que no se pueden encadenar más de 2 contratos temporales con el mismo inquilino.', 'temporalEncadenar');
     }
-    if (renta > 0 && Number.isFinite(fianza) && Math.abs(fianza - renta) > 0.01) mal(`La fianza debe ser una mensualidad (${KA.eur(renta)}).`);
-    if (renta > 0 && garantia > (d.tipo === 'temporal' ? 1 : 2) * renta + 0.01) mal(`La garantía adicional supera el máximo (${d.tipo === 'temporal' ? 'una mensualidad' : 'dos mensualidades'}).`);
-    if (d.comunidad === 'inquilino' && !(n(d.comunidadImporte) > 0)) mal('Si la comunidad la paga el inquilino, hay que poner el importe anual.');
-    if (d.necesidad && d.juridica) ojo('La recuperación por necesidad solo la puede usar un casero que sea persona física.');
-    if (!d.energia) ojo('Falta la letra del certificado energético: es obligatorio para alquilar.');
+    if (renta > 0 && Number.isFinite(fianza) && Math.abs(fianza - renta) > 0.01) mal(`La fianza debe ser una mensualidad (${KA.eur(renta)}).`, 'fianza');
+    if (renta > 0 && garantia > (d.tipo === 'temporal' ? 1 : 2) * renta + 0.01) mal(`La garantía adicional supera el máximo (${d.tipo === 'temporal' ? 'una mensualidad' : 'dos mensualidades'}).`, 'garantia');
+    if (d.comunidad === 'inquilino' && !(n(d.comunidadImporte) > 0)) mal('Si la comunidad la paga el inquilino, hay que poner el importe anual.', 'comunidad');
+    if (d.necesidad && d.juridica) ojo('La recuperación por necesidad solo la puede usar un casero que sea persona física.', 'necesidad');
+    if (!d.energia) ojo('Falta la letra del certificado energético: es obligatorio para alquilar.', 'certificado');
     ok('No incluye seguro de impago obligatorio, ni honorarios de agencia, ni IBI a cargo del inquilino.');
-    ok('Si la vivienda está en zona tensionada, revisa los límites de renta del art. 17.6 y 17.7 LAU.');
+    ok('Si la vivienda está en zona tensionada, revisa los límites de renta del art. 17.6 y 17.7 LAU.', 'tensionada');
     const color = l.some((x) => x[0] === 'mal') ? 'rojo' : l.some((x) => x[0] === 'ojo') ? 'ambar' : 'verde';
     return `<div class="semaforo ${color}"><span class="luz">${color === 'verde' ? '✓' : '!'}</span><div>${{ verde: 'Todo cumple la ley', ambar: 'Revisa estos puntos', rojo: 'Hay cosas que corregir' }[color]}</div></div>
-      <ul class="lista-check">${l.map(([t, m]) => `<li><span class="luz-mini ${t}"></span><div>${m}</div></li>`).join('')}</ul>`;
+      <ul class="lista-check">${l.map(([t, m, f]) => `<li><span class="luz-mini ${t}"></span><div>${m}${KA.explicacion(f)}</div></li>`).join('')}</ul>`;
   }
 
   function pintar() {
