@@ -67,7 +67,7 @@
     KA.rellenarForm(form, datos);
     pintar();
     const zm = document.getElementById('zona-marcar');
-    zm.innerHTML = '<button type="button" class="boton secundario" id="btn-marcar">✓ Marcar estos meses como cobrados en Mi alquiler</button>';
+    zm.innerHTML = '<button type="button" class="boton secundario" id="btn-marcar">Marcar estos meses como cobrados en Mi alquiler</button>';
     document.getElementById('btn-marcar').addEventListener('click', () => {
       const d = KA.leerForm(form);
       const vv = KA.vivienda(viviendaActual.id); if (!vv) return;

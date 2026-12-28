@@ -6,7 +6,7 @@
 <title>Modelos de cartas de alquiler gratis: subida, fianza, avería, no renovar (2026) | Kit del Alquiler</title>
 <meta name="description" content="Escribe en un minuto la carta que necesitas para tu alquiler: aviso de subida, reclamar la fianza, avería, dejar el piso, no renovar, requerimiento de pago… Rellenadas con tus datos, en tono amable, firme o formal, y con la ley actualizada.">
 <link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/modelos-cartas/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -17,8 +17,8 @@
   <p class="estrecho" style="font-size:1.1rem">Toca la que quieras. Te la rellenamos con tus datos y la puedes imprimir, guardar en PDF o copiar para mandarla por correo o WhatsApp.</p>
   <div id="selector-vivienda" class="estrecho"></div>
   <div class="pestanas" role="tablist" id="quien">
-    <button role="tab" type="button" data-q="inquilino" aria-selected="true">🧳 Soy inquilino</button>
-    <button role="tab" type="button" data-q="casero" aria-selected="false">🏠 Soy casero</button>
+    <button role="tab" type="button" data-q="inquilino" aria-selected="true">Soy inquilino</button>
+    <button role="tab" type="button" data-q="casero" aria-selected="false">Soy propietario</button>
   </div>
   <div class="botones-grandes" id="lista"></div>
   <div id="editor" style="margin-top:24px"></div>
@@ -38,14 +38,14 @@
 <script src="../assets/cartas.js"></script>
 <script>
 (function () {
-  const ICONOS = { 'aviso-subida': '📈', 'corregir-subida': '✋', 'devolucion-fianza': '💸', 'gastos-agencia': '🧾', 'averia': '🔧', 'desistimiento': '🚪', 'mascota-obras': '🐶', 'pedir-recibos': '📄', 'no-renovar-inquilino': '👋', 'prorroga-extraordinaria': '⏳', 'requerimiento-pago': '⚠️', 'aviso-reparacion-casero': '🛠️', 'no-renovar-casero': '👋', 'necesidad-vivienda': '🏠' };
+  const ICONOS = { 'aviso-subida': 'subida', 'corregir-subida': 'mano', 'devolucion-fianza': 'cartera', 'gastos-agencia': 'recibo', 'averia': 'herramienta', 'desistimiento': 'adios', 'mascota-obras': 'casa', 'pedir-recibos': 'recibo', 'no-renovar-inquilino': 'calendario', 'prorroga-extraordinaria': 'reloj', 'requerimiento-pago': 'alerta', 'aviso-reparacion-casero': 'herramienta', 'no-renovar-casero': 'calendario', 'necesidad-vivienda': 'casa' };
   const lista = document.getElementById('lista'), editor = document.getElementById('editor');
   const params = new URLSearchParams(location.search);
   let vivienda = null, actual = null;
   let quien = params.get('rol') === 'casero' ? 'casero' : 'inquilino';
   function pintar() {
     document.querySelectorAll('#quien [data-q]').forEach((b) => b.setAttribute('aria-selected', b.dataset.q === quien));
-    lista.innerHTML = KA.MODELOS.filter((m) => m.quien === quien).map((m) => `<button type="button" class="opcion-grande" data-id="${m.id}"><span class="opcion-icono" aria-hidden="true">${ICONOS[m.id] || '✉️'}</span><span>${m.titulo}<small>${m.ley}</small></span></button>`).join('');
+    lista.innerHTML = KA.MODELOS.filter((m) => m.quien === quien).map((m) => `<button type="button" class="opcion-grande" data-id="${m.id}"><span class="opcion-icono" aria-hidden="true">${KA.svg(ICONOS[m.id] || 'carta')}</span><span>${m.titulo}<small>${m.ley}</small></span></button>`).join('');
     lista.querySelectorAll('[data-id]').forEach((b) => b.addEventListener('click', () => abrir(b.dataset.id)));
   }
   function abrir(id) {

@@ -85,17 +85,17 @@
       app.innerHTML = `
         <h1>Mi alquiler</h1>
         <div class="tarjeta" style="text-align:center;padding:36px 22px">
-          <div style="font-size:3rem">🏡</div>
+          <div class="icono-grande">${KA.svg('casa', 48)}</div>
           <h2 style="margin-top:8px">Guarda aquí todo sobre tu alquiler</h2>
           <p class="estrecho" style="margin:0 auto 18px">Pagos, recibos, fechas importantes, fotos del piso, documentos y avisos. Tanto si eres el <b>casero</b> como si eres el <b>inquilino</b>. Gratis y sin registrarte.</p>
-          <a class="boton grande" href="#nueva">➕ Añadir mi vivienda</a>
+          <a class="boton grande" href="#nueva">Añadir mi vivienda</a>
           <div class="botones" style="justify-content:center"><label class="boton-texto" style="cursor:pointer">o restaurar una copia de seguridad<input type="file" accept=".json,application/json" id="imp" hidden></label></div>
         </div>
         <div class="rejilla" style="margin-top:20px">
-          <div class="tarjeta"><div class="icono">🚦</div><h3>Semáforo</h3><p>Te dice en un vistazo si todo está en orden y qué hacer ahora.</p></div>
-          <div class="tarjeta"><div class="icono">📅</div><h3>Fechas y avisos</h3><p>Subidas, prórrogas, preavisos, seguro, caldera… y añádelos a tu calendario.</p></div>
-          <div class="tarjeta"><div class="icono">💶</div><h3>Pagos y gastos</h3><p>Marca cada mes, crea recibos y descarga los gastos para la gestoría.</p></div>
-          <div class="tarjeta"><div class="icono">📸</div><h3>Inventario y actas</h3><p>Fotos y estado del piso al entrar y al salir: la mejor prueba para la fianza.</p></div>
+          <div class="tarjeta"><div class="icono">${KA.svg('panel')}</div><h3>Semáforo</h3><p>Te dice en un vistazo si todo está en orden y qué hacer ahora.</p></div>
+          <div class="tarjeta"><div class="icono">${KA.svg('calendario')}</div><h3>Fechas y avisos</h3><p>Subidas, prórrogas, preavisos, seguro, caldera… y añádelos a tu calendario.</p></div>
+          <div class="tarjeta"><div class="icono">${KA.svg('euro')}</div><h3>Pagos y gastos</h3><p>Marca cada mes, crea recibos y descarga los gastos para la gestoría.</p></div>
+          <div class="tarjeta"><div class="icono">${KA.svg('camara')}</div><h3>Inventario y actas</h3><p>Fotos y estado del piso al entrar y al salir: la mejor prueba para la fianza.</p></div>
         </div>`;
       enlazarImportar();
       return;
@@ -113,7 +113,7 @@
     if (rent.length) kpis.push(['Rentabilidad neta media', KA.pct(rent.reduce((a, b) => a + b, 0) / rent.length, 1), '#1d2522']);
     if (inq.length) kpis.push(['Pagas de alquiler al mes', KA.eur(inq.reduce((s, v) => s + rentaTotal(v), 0)), '#1d2522']);
     app.innerHTML = `
-      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin-bottom:0">Mi alquiler</h1><a class="boton" href="#nueva">➕ Añadir vivienda</a></div>
+      <div style="display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap"><h1 style="margin-bottom:0">Mi alquiler</h1><a class="boton" href="#nueva">Añadir vivienda</a></div>
       <p class="fuente">${l.length} vivienda(s) guardada(s) en este dispositivo.</p>
       <div class="kpis">${kpis.map((k) => `<div class="kpi"><span>${k[0]}</span><b style="color:${k[2]}">${k[1]}</b></div>`).join('')}</div>
       <h2>Próximos avisos</h2>
@@ -123,16 +123,16 @@
         const r = riesgo(v); const pm = pagadoMes(v);
         return `<a class="tarjeta" href="#v=${e(v.id)}">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0">${e(KA.nombreVivienda(v))}</h3>${chipColor[r.color]}</div>
-          <p class="fuente" style="margin:4px 0 10px">${esCasero(v) ? '🏠 Soy el casero' : '🧳 Soy el inquilino'}${v.direccion ? ' · ' + e(v.direccion) : ''}</p>
+          <p class="fuente" style="margin:4px 0 10px">${esCasero(v) ? 'Soy el casero' : 'Soy el inquilino'}${v.direccion ? ' · ' + e(v.direccion) : ''}</p>
           <b style="font-size:1.3rem">${KA.eur(rentaTotal(v))}</b> <span class="fuente">al mes</span><br>
           <span class="chip ${pm ? 'verde' : 'ambar'}" style="margin-top:8px">${pm ? (esCasero(v) ? 'Cobrado' : 'Pagado') : 'Pendiente'} ${KA.MESES[hoy.getMonth()]}</span>
         </a>`;
       }).join('')}</div>
       <h2>Copia de seguridad y calendario</h2>
       <div class="botones">
-        <button class="boton secundario" type="button" id="exp">💾 Descargar copia de seguridad</button>
-        <label class="boton secundario" style="cursor:pointer">📂 Restaurar una copia<input type="file" accept=".json,application/json" id="imp" hidden></label>
-        <button class="boton secundario" type="button" id="ics-todo">📅 Añadir todas las fechas a mi calendario</button>
+        <button class="boton secundario" type="button" id="exp">Descargar copia de seguridad</button>
+        <label class="boton secundario" style="cursor:pointer">Restaurar una copia<input type="file" accept=".json,application/json" id="imp" hidden></label>
+        <button class="boton secundario" type="button" id="ics-todo">Añadir todas las fechas a mi calendario</button>
       </div>
       <p class="ayuda">La copia incluye fotos y documentos. Guárdala en tu nube o en un pendrive. Puedes abrirla en otro móvil u ordenador con «Restaurar».</p>`;
     document.getElementById('exp').addEventListener('click', exportar);
@@ -164,25 +164,25 @@
     app.innerHTML = `<p><a href="#">← Volver</a></p><h1>Añadir una vivienda</h1><section class="tarjeta" id="asis"></section>`;
     KA.asistente(document.getElementById('asis'), {
       pasos: [
-        { id: 'rol', pregunta: '¿Quién eres en este alquiler?', tipo: 'opciones', opciones: [{ v: 'casero', t: 'Soy el casero', sub: 'Alquilo mi vivienda', icono: '🏠' }, { v: 'inquilino', t: 'Soy el inquilino', sub: 'Vivo de alquiler', icono: '🧳' }] },
+        { id: 'rol', pregunta: '¿Quién eres en este alquiler?', tipo: 'opciones', opciones: [{ v: 'casero', t: 'Soy el casero', sub: 'Alquilo mi vivienda' }, { v: 'inquilino', t: 'Soy el inquilino', sub: 'Vivo de alquiler' }] },
         { id: 'alias', pregunta: '¿Cómo quieres llamar a esta vivienda?', ayuda: 'Un nombre corto para reconocerla. Por ejemplo: «Piso de la calle Mayor».', tipo: 'texto', placeholder: 'Piso de la calle Mayor' },
         { id: 'tipo', pregunta: '¿Qué tipo de alquiler es?', tipo: 'opciones', opciones: [
-          { v: 'habitual', t: 'Vivienda para vivir', sub: 'El caso normal', icono: '🏠' },
-          { v: 'temporal', t: 'De temporada', sub: 'Por estudios, trabajo temporal…', icono: '🧳' },
-          { v: 'habitacion', t: 'Una habitación', icono: '🛏️' },
-          { v: 'otro', t: 'Local, oficina u otro uso', icono: '🏪' }] },
+          { v: 'habitual', t: 'Vivienda para vivir', sub: 'El caso normal' },
+          { v: 'temporal', t: 'De temporada', sub: 'Por estudios, trabajo temporal…' },
+          { v: 'habitacion', t: 'Una habitación' },
+          { v: 'otro', t: 'Local, oficina u otro uso' }] },
         { id: 'renta', pregunta: '¿Cuánto es el alquiler al mes?', ayuda: 'Solo la renta, sin comunidad ni suministros.', tipo: 'numero', placeholder: 'Ej.: 850', validar: KA.validarNumero(1) },
         { id: 'firma', pregunta: '¿Qué día se firmó el contrato?', tipo: 'fecha', validar: KA.validarFecha },
         { id: 'duracion', pregunta: '¿Cuánto dura el contrato?', ayuda: 'Lo que pone el contrato, aunque luego se pueda prorrogar.', tipo: 'opciones', opciones: [
-          { v: '6', t: '6 meses', icono: '🗓️' }, { v: '12', t: '1 año', icono: '🗓️' }, { v: '36', t: '3 años', icono: '🗓️' }, { v: '60', t: '5 años', icono: '🗓️' }, { v: '84', t: '7 años', icono: '🗓️' }, { v: 'otra', t: 'Otra duración', icono: '✏️' }] },
+          { v: '6', t: '6 meses' }, { v: '12', t: '1 año' }, { v: '36', t: '3 años' }, { v: '60', t: '5 años' }, { v: '84', t: '7 años' }, { v: 'otra', t: 'Otra duración' }] },
         { id: 'duracionMeses', si: (r) => r.duracion === 'otra', pregunta: '¿Cuántos meses dura?', tipo: 'numero', placeholder: 'Ej.: 24', validar: KA.validarNumero(1) },
         { id: 'clausula', pregunta: '¿Qué dice el contrato sobre subir el alquiler cada año?', ayuda: 'Busca «actualización», «IPC» o «IRAV». Si no lo sabes, luego puedes pegar el texto del contrato y lo miramos.', tipo: 'opciones', opciones: [
-          { v: 'ipc', t: 'Que sube con el IPC', icono: '📈' }, { v: 'irav', t: 'Que sube con el IRAV', icono: '📊' }, { v: 'generica', t: 'Que sube, pero no dice cuánto', icono: '❔' },
-          { v: 'fijo', t: 'Un % fijo cada año', icono: '🔢' }, { v: 'ninguna', t: 'No dice nada de subir', icono: '🚫' }, { v: 'nose', t: 'No lo sé', icono: '🤷' }] },
+          { v: 'ipc', t: 'Que sube con el IPC' }, { v: 'irav', t: 'Que sube con el IRAV' }, { v: 'generica', t: 'Que sube, pero no dice cuánto' },
+          { v: 'fijo', t: 'Un % fijo cada año' }, { v: 'ninguna', t: 'No dice nada de subir' }, { v: 'nose', t: 'No lo sé' }] },
         { id: 'fijo', si: (r) => r.clausula === 'fijo', pregunta: '¿Qué porcentaje fijo?', tipo: 'numero', placeholder: 'Ej.: 3', validar: KA.validarNumero(0) },
         { id: 'fianza', pregunta: '¿Cuánto se dejó de fianza?', ayuda: 'En vivienda la ley dice una mensualidad. Escribe lo que se pagó realmente.', tipo: 'numero', defecto: (r) => r.renta, validar: KA.validarNumero(0) },
-        { id: 'juridica', pregunta: '¿El casero es una empresa?', ayuda: 'Por ejemplo, una sociedad (S.L., S.A.) o un fondo. Cambia la duración mínima del contrato.', tipo: 'opciones', opciones: [{ v: 'no', t: 'No, es una persona', icono: '🙂' }, { v: 'si', t: 'Sí, es una empresa', icono: '🏢' }] },
-        { id: 'tensionada', pregunta: '¿La vivienda está en una zona tensionada?', ayuda: 'Son zonas con alquileres muy caros declaradas oficialmente (sobre todo en Cataluña, País Vasco, Navarra y algunos municipios de Asturias y Galicia).', tipo: 'opciones', opciones: [{ v: 'si', t: 'Sí', icono: '📍' }, { v: 'no', t: 'No', icono: '🗺️' }, { v: 'nose', t: 'No lo sé', icono: '🤷' }] },
+        { id: 'juridica', pregunta: '¿El casero es una empresa?', ayuda: 'Por ejemplo, una sociedad (S.L., S.A.) o un fondo. Cambia la duración mínima del contrato.', tipo: 'opciones', opciones: [{ v: 'no', t: 'No, es una persona' }, { v: 'si', t: 'Sí, es una empresa' }] },
+        { id: 'tensionada', pregunta: '¿La vivienda está en una zona tensionada?', ayuda: 'Son zonas con alquileres muy caros declaradas oficialmente (sobre todo en Cataluña, País Vasco, Navarra y algunos municipios de Asturias y Galicia).', tipo: 'opciones', opciones: [{ v: 'si', t: 'Sí' }, { v: 'no', t: 'No' }, { v: 'nose', t: 'No lo sé' }] },
         { id: 'otroNombre', opcional: true, pregunta: '', tipo: 'texto', placeholder: 'Nombre y apellidos' }
       ].map((p) => (p.id === 'otroNombre' ? Object.assign(p, { pregunta: '¿Cómo se llama la otra persona? (opcional)', ayuda: 'El inquilino si eres el casero, o el casero si eres el inquilino. Sirve para rellenar recibos y cartas.' }) : p)),
       alTerminar: (r) => {
@@ -201,13 +201,13 @@
   }
 
   /* ---------- FICHA DE VIVIENDA ---------- */
-  const PESTANAS = [['resumen', '🚦 Resumen'], ['fechas', '📅 Fechas'], ['pagos', '💶 Pagos'], ['gastos', '🧾 Gastos'], ['inventario', '📸 Inventario'], ['docs', '📁 Documentos'], ['datos', '✏️ Datos']];
+  const PESTANAS = [['resumen', 'Resumen'], ['fechas', 'Fechas'], ['pagos', 'Pagos'], ['gastos', 'Gastos'], ['inventario', 'Inventario'], ['docs', 'Documentos'], ['datos', 'Datos']];
   function vistaVivienda(v, tab) {
     const r = riesgo(v);
     app.innerHTML = `
       <p><a href="#">← Todas mis viviendas</a></p>
       <div style="display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap;align-items:center">
-        <div><h1 style="margin-bottom:0">${e(KA.nombreVivienda(v))}</h1><p class="fuente" style="margin:4px 0">${esCasero(v) ? '🏠 Soy el casero' : '🧳 Soy el inquilino'}${v.direccion ? ' · ' + e(v.direccion) : ''}</p></div>
+        <div><h1 style="margin-bottom:0">${e(KA.nombreVivienda(v))}</h1><p class="fuente" style="margin:4px 0">${esCasero(v) ? 'Soy el casero' : 'Soy el inquilino'}${v.direccion ? ' · ' + e(v.direccion) : ''}</p></div>
         ${chipColor[r.color]}
       </div>
       <div class="pestanas" role="tablist">${PESTANAS.map(([id, t]) => `<button role="tab" type="button" data-tab="${id}" aria-selected="${id === tab}">${t}</button>`).join('')}</div>
@@ -225,15 +225,15 @@
     const titulo = { verde: 'Todo en orden', ambar: 'Hay cosas que revisar', rojo: 'Necesita atención' }[r.color];
     const raiz = KA.RAIZ; const qv = `?vivienda=${encodeURIComponent(v.id)}`;
     const acciones = [
-      ['📈', 'Calcular la subida', `${raiz}subida-alquiler/${qv}`],
-      ['🧾', esCasero(v) ? 'Crear recibos' : 'Ver recibos', `${raiz}recibo-alquiler/${qv}`],
-      ['✉️', 'Escribir una carta', `${raiz}modelos-cartas/${qv}`],
-      ['🔐', 'Fianza y garantías', `${raiz}fianza/${qv}`]
+      ['subida', 'Calcular la subida', `${raiz}subida-alquiler/${qv}`],
+      ['recibo', esCasero(v) ? 'Crear recibos' : 'Ver recibos', `${raiz}recibo-alquiler/${qv}`],
+      ['carta', 'Escribir una carta', `${raiz}modelos-cartas/${qv}`],
+      ['cartera', 'Fianza y garantías', `${raiz}fianza/${qv}`]
     ];
-    if (esCasero(v)) acciones.push(['📊', 'Rentabilidad', `${raiz}rentabilidad-alquiler/${qv}`]);
-    acciones.push(['🆘', '¿Tienes un problema?', `${raiz}que-hacer/`]);
+    if (esCasero(v)) acciones.push(['barras', 'Rentabilidad', `${raiz}rentabilidad-alquiler/${qv}`]);
+    acciones.push(['salvavidas', '¿Tienes un problema?', `${raiz}que-hacer/`]);
     c.innerHTML = `
-      ${nueva ? '<div class="aviso info">✅ <b>Vivienda guardada.</b> Para sacarle todo el partido, completa los datos o pega el texto del contrato en la pestaña <a href="#v=' + e(v.id) + '&t=datos">✏️ Datos</a>.</div>' : ''}
+      ${nueva ? '<div class="aviso info"><b>Vivienda guardada.</b> Para sacarle todo el partido, completa los datos o pega el texto del contrato en la pestaña <a href="#v=' + e(v.id) + '&t=datos">Datos</a>.</div>' : ''}
       <div class="semaforo ${r.color}"><span class="luz">${{ verde: '✓', ambar: '!', rojo: '!' }[r.color]}</span><div>${titulo}<small>${r.items.length ? r.items.length + ' cosa(s) que mirar' : 'No hay nada pendiente.'}</small></div></div>
       ${r.items.length ? `<h2>Qué hacer ahora</h2><ul class="lista-check tarjeta" style="padding:6px 18px">${r.items.map((x) => `<li><span class="luz-mini ${x.n === 'rojo' ? 'mal' : 'ojo'}"></span><div>${x.txt}<br><a href="${x.acc.href}">${x.acc.txt} →</a>${x.guia ? ` · <a href="${raiz}que-hacer/#${x.guia}">Guía paso a paso</a>` : ''}</div></li>`).join('')}</ul>` : ''}
       <h2>Lo más importante</h2>
@@ -244,15 +244,15 @@
         <div class="kpi"><span>${v.tipo === 'temporal' ? 'Fin del contrato' : 'Fin de la duración mínima'}</span><b style="font-size:1.1rem">${finOb ? KA.fechaCorta(finOb.fecha) : '—'}</b></div>
       </div>
       <h2>Herramientas para esta vivienda</h2>
-      <div class="botones-grandes">${acciones.map((a) => `<a class="opcion-grande" style="text-decoration:none" href="${a[2]}"><span class="opcion-icono">${a[0]}</span><span>${a[1]}</span></a>`).join('')}</div>`;
+      <div class="botones-grandes">${acciones.map((a) => `<a class="opcion-grande" style="text-decoration:none" href="${a[2]}"><span class="opcion-icono">${KA.svg(a[0])}</span><span>${a[1]}</span></a>`).join('')}</div>`;
   }
 
   function tabFechas(v, c) {
     const hs = hitos(v);
-    if (!hs.length) { c.innerHTML = `<div class="aviso ojo">Añade la fecha del contrato en <a href="#v=${e(v.id)}&t=datos">✏️ Datos</a> para ver todas las fechas importantes.</div>`; return; }
+    if (!hs.length) { c.innerHTML = `<div class="aviso ojo">Añade la fecha del contrato en <a href="#v=${e(v.id)}&t=datos">Datos</a> para ver todas las fechas importantes.</div>`; return; }
     const prox = hs.find((h) => h.fecha >= hoy);
     c.innerHTML = `
-      <div class="botones" style="margin-bottom:16px"><button class="boton" type="button" id="ics">📅 Añadir las próximas fechas a mi calendario</button></div>
+      <div class="botones" style="margin-bottom:16px"><button class="boton" type="button" id="ics">Añadir las próximas fechas a mi calendario</button></div>
       <p class="ayuda">Descarga un archivo que se abre con el calendario del móvil o del ordenador (Google, Apple, Outlook). Te avisará una semana antes de cada fecha.</p>
       <ol class="linea tarjeta" style="padding-top:16px">${hs.map((h) => `<li class="${h.fecha < hoy ? 'pasado' : h === prox ? 'proximo' : ''}"><span class="fecha">${KA.fechaTexto(h.fecha)}</span>${h === prox ? ' <span class="chip ambar">Lo próximo</span>' : ''}<br><b>${e(h.titulo)}</b><br><span class="fuente">${h.texto}</span></li>`).join('')}</ol>
       <p class="fuente">Fechas calculadas con la LAU vigente (revisión ${KA.REVISION_LEGAL}). Para contratos firmados antes del 6/03/2019 las duraciones mínimas eran distintas (3 años).</p>`;
@@ -274,7 +274,7 @@
     c.innerHTML = `
       <div class="kpis"><div class="kpi"><span>${cas ? 'Cobrado' : 'Pagado'} en ${anio}</span><b>${KA.eur(cobradoAnio)}</b></div>
         <div class="kpi"><span>Meses anteriores sin ${cas ? 'cobrar' : 'pagar'}</span><b style="color:${debe > 0 ? 'var(--rojo)' : 'inherit'}">${KA.eur(debe)}</b></div></div>
-      <div class="botones"><button class="boton secundario" type="button" id="todos-pagados">✓ Marcar todos los meses anteriores como ${cas ? 'cobrados' : 'pagados'}</button></div>
+      <div class="botones"><button class="boton secundario" type="button" id="todos-pagados">Marcar todos los meses anteriores como ${cas ? 'cobrados' : 'pagados'}</button></div>
       <p class="ayuda" style="margin-top:8px">Toca el estado de cada mes. Se guarda solo.</p>
       <div class="tabla-scroll"><table><thead><tr><th>Mes</th><th>Estado</th><th class="num">Importe</th><th></th></tr></thead><tbody>
       ${meses.map((m) => { const p = st(m); const color = { pagado: 'verde', pendiente: 'gris', parcial: 'ambar', atrasado: 'rojo' }[p.estado || 'pendiente']; return `<tr>
@@ -318,12 +318,12 @@
         <div class="campo"><label>Tipo<select name="categoria">${CATEGORIAS.map((x) => `<option>${x}</option>`).join('')}</select></label></div></div>
         <div class="fila"><div class="campo"><label>Concepto<input type="text" name="concepto" placeholder="Ej.: Fontanero baño"></label></div>
         <div class="campo"><label>Importe (€)<input type="text" name="importe" inputmode="decimal" required></label></div></div>
-        <button class="boton" type="submit">➕ Apuntar</button></form>
+        <button class="boton" type="submit">Apuntar</button></form>
       ${g.lista.length ? `<div class="tabla-scroll"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th class="num">Importe</th><th></th></tr></thead><tbody>
-        ${g.lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).map((m) => `<tr><td>${KA.fechaCorta(KA.parseFecha(m.fecha))}</td><td>${e(m.categoria)}</td><td>${e(m.concepto)}</td><td class="num">${KA.eur(+m.importe)}</td><td><button class="boton-texto" data-borrar="${e(m.id)}" aria-label="Borrar">🗑️</button></td></tr>`).join('')}
+        ${g.lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).map((m) => `<tr><td>${KA.fechaCorta(KA.parseFecha(m.fecha))}</td><td>${e(m.categoria)}</td><td>${e(m.concepto)}</td><td class="num">${KA.eur(+m.importe)}</td><td><button class="boton-texto" data-borrar="${e(m.id)}" aria-label="Borrar">${KA.svg('papelera', 20)}</button></td></tr>`).join('')}
         </tbody></table></div>
         <h3>Resumen por tipo</h3><table><tbody>${Object.keys(g.porCat).map((k) => `<tr><td>${e(k)}</td><td class="num">${KA.eur(g.porCat[k])}</td></tr>`).join('')}</tbody></table>` : '<p class="fuente">Todavía no hay gastos apuntados este año.</p>'}
-      <div class="botones"><button class="boton secundario" type="button" id="csv">⬇️ Descargar para la gestoría (Excel/CSV)</button></div>
+      <div class="botones"><button class="boton secundario" type="button" id="csv">Descargar para la gestoría (Excel/CSV)</button></div>
       ${cas ? '<p class="ayuda">En la declaración de la renta, los gastos de la vivienda alquilada (IBI, comunidad, seguro, reparaciones, intereses…) se pueden deducir de los ingresos, y también la amortización (en general, el 3 % anual del valor de construcción). Las reducciones por alquiler de vivienda cambiaron con el RDL 29/2026: mira la <a href="' + KA.RAIZ + 'caseros/#irpf">calculadora de reducción del IRPF</a>.</p>' : ''}`;
     document.getElementById('anio').addEventListener('change', (ev) => { KA.guardar('anio-gastos', +ev.target.value); vistaVivienda(KA.vivienda(v.id), 'gastos'); });
     document.getElementById('f-gasto').addEventListener('submit', (ev) => {
@@ -361,15 +361,15 @@
           <select name="estado-${i}" aria-label="Estado"><option value="">Estado…</option>${ESTADOS.map(([k, t]) => `<option value="${k}"${s.estado === k ? ' selected' : ''}>${t}</option>`).join('')}</select>
           <input type="text" name="notas-${i}" value="${e(s.notas)}" placeholder="Notas: arañazo en la puerta…" aria-label="Notas">
           <button type="button" class="boton-texto" data-quitar="${i}" aria-label="Quitar">✕</button></div>`).join('')}</div>
-        <button type="button" class="boton-texto" id="mas-estancia">➕ Añadir estancia</button>
+        <button type="button" class="boton-texto" id="mas-estancia">Añadir estancia</button>
         <h3>Contadores y llaves</h3>
         <div class="fila"><div class="campo"><label>Luz (kWh)<input type="text" name="luz" value="${e(inv.contadores.luz || '')}"></label></div><div class="campo"><label>Agua (m³)<input type="text" name="agua" value="${e(inv.contadores.agua || '')}"></label></div></div>
         <div class="fila"><div class="campo"><label>Gas (m³)<input type="text" name="gas" value="${e(inv.contadores.gas || '')}"></label></div><div class="campo"><label>Nº de llaves y mandos<input type="text" name="llaves" value="${e(inv.llaves || '')}" placeholder="Ej.: 2 llaves portal, 2 piso, 1 mando garaje"></label></div></div>
         <div class="campo"><label>Muebles y electrodomésticos incluidos<textarea name="muebles" rows="3">${e(inv.muebles || '')}</textarea></label></div>
-        <button class="boton" type="submit">💾 Guardar inventario</button> <span id="ok-inv" class="fuente"></span>
+        <button class="boton" type="submit">Guardar inventario</button> <span id="ok-inv" class="fuente"></span>
       </form>
       <h3>Fotos</h3>
-      <div class="tarjeta"><label class="boton secundario" style="cursor:pointer">📸 Añadir fotos<input type="file" accept="image/*" multiple id="fotos" hidden></label>
+      <div class="tarjeta"><label class="boton secundario" style="cursor:pointer">Añadir fotos<input type="file" accept="image/*" multiple id="fotos" hidden></label>
         <span class="ayuda">Se guardan en este dispositivo, reducidas para ocupar poco.</span>
         <div id="galeria" style="display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:10px;margin-top:14px"></div></div>
       <h3>Actas para imprimir y firmar</h3>
@@ -379,7 +379,7 @@
           <div class="campo"><label>Cantidad a descontar de la fianza (€)<input type="text" name="descuento" inputmode="decimal" value="${e((v.salida && v.salida.descuento) || '')}"></label></div></div>
           <div class="campo"><label>Desperfectos encontrados (o «ninguno»)<textarea name="desperfectos" rows="3">${e((v.salida && v.salida.desperfectos) || '')}</textarea></label></div>
         </form></details>
-      <div class="botones"><button class="boton" type="button" data-acta="entrada">🖨️ Acta de entrada</button><button class="boton" type="button" data-acta="salida">🖨️ Acta de salida (documento de finalización)</button></div>
+      <div class="botones"><button class="boton" type="button" data-acta="entrada">Acta de entrada</button><button class="boton" type="button" data-acta="salida">Acta de salida (documento de finalización)</button></div>
       <p class="ayuda">Desde el RDL 29/2026, al terminar el contrato hay que firmar un documento de finalización con el estado de la vivienda. Si no se firma o no recoge desperfectos, se presume que se devolvió en buen estado (art. 36.7 LAU).</p>`;
     const form = document.getElementById('f-inv');
     const leerInv = () => {
@@ -397,7 +397,7 @@
     const pintarFotos = async () => {
       let fotos = [];
       try { fotos = (await KA.archivos.listar(v.id)).filter((a) => a.categoria === 'foto'); } catch (err) { gal.innerHTML = `<p class="aviso ojo">${e(err.message)}</p>`; return; }
-      gal.innerHTML = fotos.length ? fotos.map((f) => `<figure style="margin:0"><img src="${URL.createObjectURL(f.blob)}" alt="${e(f.nombre)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"><figcaption class="fuente">${KA.fechaCorta(new Date(f.fecha))} <button class="boton-texto" data-borrar-foto="${e(f.id)}" aria-label="Borrar foto">🗑️</button></figcaption></figure>`).join('') : '<p class="fuente">Aún no hay fotos.</p>';
+      gal.innerHTML = fotos.length ? fotos.map((f) => `<figure style="margin:0"><img src="${URL.createObjectURL(f.blob)}" alt="${e(f.nombre)}" style="width:100%;aspect-ratio:1;object-fit:cover;border-radius:8px"><figcaption class="fuente">${KA.fechaCorta(new Date(f.fecha))} <button class="boton-texto" data-borrar-foto="${e(f.id)}" aria-label="Borrar foto">${KA.svg('papelera', 20)}</button></figcaption></figure>`).join('') : '<p class="fuente">Aún no hay fotos.</p>';
       gal.querySelectorAll('[data-borrar-foto]').forEach((b) => b.addEventListener('click', async () => { if (confirm('¿Borrar esta foto?')) { await KA.archivos.borrar(b.dataset.borrarFoto); pintarFotos(); } }));
       return fotos;
     };
@@ -448,7 +448,7 @@
       <h3 style="margin-top:0">Documentos</h3>
       <div class="tarjeta"><div class="fila">
         <div class="campo"><label>Tipo<select id="cat-doc"><option>Contrato</option><option>Seguro</option><option>Certificado energético</option><option>Depósito de la fianza</option><option>Justificante de pago</option><option>Factura</option><option>Otro</option></select></label></div>
-        <div class="campo"><span class="etiqueta">Archivo</span><label class="boton secundario" style="cursor:pointer">📎 Elegir archivo<input type="file" id="doc" hidden></label></div></div>
+        <div class="campo"><span class="etiqueta">Archivo</span><label class="boton secundario" style="cursor:pointer">Elegir archivo<input type="file" id="doc" hidden></label></div></div>
         <div id="lista-docs"></div></div>
       <h3>Comunicaciones</h3>
       <form id="f-com" class="tarjeta"><div class="fila">
@@ -456,7 +456,7 @@
         <div class="campo"><label>Medio<select name="tipo">${TIPOS_C.map((t) => `<option>${t}</option>`).join('')}</select></label></div></div>
         <div class="campo"><label>¿Qué se dijo o pidió?<input type="text" name="resumen" required placeholder="Ej.: Aviso de subida del 2 % desde febrero"></label></div>
         <label><input type="checkbox" name="pendiente"> Está pendiente de respuesta</label>
-        <div class="botones"><button class="boton" type="submit">➕ Apuntar</button><a class="boton secundario" href="${KA.RAIZ}modelos-cartas/?vivienda=${encodeURIComponent(v.id)}">✉️ Escribir una carta</a></div></form>
+        <div class="botones"><button class="boton" type="submit">Apuntar</button><a class="boton secundario" href="${KA.RAIZ}modelos-cartas/?vivienda=${encodeURIComponent(v.id)}">Escribir una carta</a></div></form>
       ${lista(v.comunicaciones, (x) => `${KA.fechaCorta(KA.parseFecha(x.fecha))} · ${e(x.tipo)} — ${e(x.resumen)} ${x.pendiente ? '<span class="chip ambar">pendiente</span>' : ''}`, 'comunicaciones', (x) => (x.pendiente ? 'Marcar respondida' : ''))}
       <h3>Reparaciones</h3>
       <form id="f-rep" class="tarjeta"><div class="fila">
@@ -464,14 +464,14 @@
         <div class="campo"><label>Coste (€, opcional)<input type="text" name="coste" inputmode="decimal"></label></div></div>
         <div class="campo"><label>¿Qué pasa?<input type="text" name="descripcion" required placeholder="Ej.: Gotera en el baño"></label></div>
         <label><input type="checkbox" name="urgente"> Es urgente</label>
-        <div class="botones"><button class="boton" type="submit">➕ Apuntar</button></div></form>
+        <div class="botones"><button class="boton" type="submit">Apuntar</button></div></form>
       ${lista(v.reparaciones, (x) => `${KA.fechaCorta(KA.parseFecha(x.fecha))} — ${e(x.descripcion)} ${x.urgente && x.estado !== 'hecha' ? '<span class="chip rojo">urgente</span>' : ''} ${x.estado === 'hecha' ? '<span class="chip verde">hecha</span>' : '<span class="chip ambar">pendiente</span>'}${x.coste ? ' · ' + KA.eur(+x.coste) : ''}`, 'reparaciones', (x) => (x.estado !== 'hecha' ? 'Marcar hecha' : ''))}
       <h3>Notas</h3>
       <textarea id="notas" rows="4" placeholder="Cualquier cosa que quieras recordar">${e(v.notas || '')}</textarea>`;
     function lista(arr, fila, clave, txtBoton) {
       arr = arr || [];
       if (!arr.length) return '<p class="fuente">Nada apuntado todavía.</p>';
-      return `<ul class="lista-check">${arr.slice().reverse().map((x) => `<li><div style="flex:1">${fila(x)}</div><div>${txtBoton(x) ? `<button class="boton-texto" data-hecho="${clave}:${e(x.id)}">${txtBoton(x)}</button>` : ''}<button class="boton-texto" data-quitar-item="${clave}:${e(x.id)}" aria-label="Borrar">🗑️</button></div></li>`).join('')}</ul>`;
+      return `<ul class="lista-check">${arr.slice().reverse().map((x) => `<li><div style="flex:1">${fila(x)}</div><div>${txtBoton(x) ? `<button class="boton-texto" data-hecho="${clave}:${e(x.id)}">${txtBoton(x)}</button>` : ''}<button class="boton-texto" data-quitar-item="${clave}:${e(x.id)}" aria-label="Borrar">${KA.svg('papelera', 20)}</button></div></li>`).join('')}</ul>`;
     }
     const recargar = () => vistaVivienda(KA.vivienda(v.id), 'docs');
     document.getElementById('f-com').addEventListener('submit', (ev) => { ev.preventDefault(); const d = KA.leerForm(ev.target); const vv = KA.vivienda(v.id); (vv.comunicaciones = vv.comunicaciones || []).push({ id: uid(), fecha: d.fecha, tipo: d.tipo, resumen: d.resumen, pendiente: d.pendiente }); KA.guardarVivienda(vv); recargar(); });
@@ -483,7 +483,7 @@
     const pintarDocs = async () => {
       let docs = [];
       try { docs = (await KA.archivos.listar(v.id)).filter((a) => a.categoria !== 'foto'); } catch (err) { ld.innerHTML = `<p class="aviso ojo">${e(err.message)}</p>`; return; }
-      ld.innerHTML = docs.length ? `<ul class="lista-check">${docs.map((d) => `<li><div style="flex:1">📄 <b>${e(d.categoria)}</b> — ${e(d.nombre)} <span class="fuente">(${KA.fechaCorta(new Date(d.fecha))})</span></div><div><button class="boton-texto" data-abrir="${e(d.id)}">Abrir</button><button class="boton-texto" data-borrar-doc="${e(d.id)}" aria-label="Borrar">🗑️</button></div></li>`).join('')}</ul>` : '<p class="fuente">Guarda aquí el contrato, el seguro, el certificado energético, el justificante del depósito de la fianza…</p>';
+      ld.innerHTML = docs.length ? `<ul class="lista-check">${docs.map((d) => `<li><div style="flex:1"><b>${e(d.categoria)}</b> — ${e(d.nombre)} <span class="fuente">(${KA.fechaCorta(new Date(d.fecha))})</span></div><div><button class="boton-texto" data-abrir="${e(d.id)}">Abrir</button><button class="boton-texto" data-borrar-doc="${e(d.id)}" aria-label="Borrar">${KA.svg('papelera', 20)}</button></div></li>`).join('')}</ul>` : '<p class="fuente">Guarda aquí el contrato, el seguro, el certificado energético, el justificante del depósito de la fianza…</p>';
       ld.querySelectorAll('[data-abrir]').forEach((b) => b.addEventListener('click', async () => { const a = await KA.archivos.obtener(b.dataset.abrir); KA.descargar(a.blob, a.nombre); }));
       ld.querySelectorAll('[data-borrar-doc]').forEach((b) => b.addEventListener('click', async () => { if (confirm('¿Borrar este documento?')) { await KA.archivos.borrar(b.dataset.borrarDoc); pintarDocs(); } }));
     };
@@ -504,10 +504,10 @@
     const fecha = (n, l) => `<div class="campo"><label>${l}<input type="date" name="${n}"></label></div>`;
     const check = (n, l) => `<div class="campo"><label><input type="checkbox" name="${n}"> ${l}</label></div>`;
     c.innerHTML = `
-      <details class="tarjeta" open><summary>📄 Rellenar automáticamente con el texto del contrato</summary>
+      <details class="tarjeta" open><summary>Rellenar automáticamente con el texto del contrato</summary>
         <p class="ayuda" style="margin-top:10px">Pega el texto del contrato o elige el PDF. Lo leemos <b>en tu navegador</b> (no se envía a ningún sitio) y te enseñamos lo que encontramos antes de guardar nada.</p>
         <textarea id="txt-contrato" rows="6" placeholder="Pega aquí el texto del contrato…"></textarea>
-        <div class="botones"><button class="boton" type="button" id="analizar">🔎 Analizar texto</button><label class="boton secundario" style="cursor:pointer">📎 Elegir PDF<input type="file" accept="application/pdf" id="pdf" hidden></label></div>
+        <div class="botones"><button class="boton" type="button" id="analizar">Analizar texto</button><label class="boton secundario" style="cursor:pointer">Elegir PDF<input type="file" accept="application/pdf" id="pdf" hidden></label></div>
         <div id="informe" style="margin-top:14px"></div></details>
       <form id="f-datos" class="tarjeta" style="margin-top:16px" autocomplete="off">
         <h3 style="margin-top:0">La vivienda</h3>
@@ -545,9 +545,9 @@
         <h3>Compra (para calcular la rentabilidad)</h3>
         <div class="fila">${campo('compra.precio', 'Precio de compra (€)', 'inputmode="decimal"')}${campo('compra.gastos', 'Gastos de compra: impuestos, notaría… (€)', 'inputmode="decimal"')}</div>
         <div class="fila">${campo('compra.reforma', 'Reforma y muebles (€)', 'inputmode="decimal"')}${campo('compra.cuotaHipoteca', 'Cuota mensual de hipoteca (€)', 'inputmode="decimal"')}</div>
-        <div class="botones"><button class="boton grande" type="submit">💾 Guardar cambios</button><span id="ok-datos" class="fuente" style="align-self:center"></span></div>
+        <div class="botones"><button class="boton grande" type="submit">Guardar cambios</button><span id="ok-datos" class="fuente" style="align-self:center"></span></div>
       </form>
-      <div class="botones" style="margin-top:28px"><button class="boton-texto" type="button" id="borrar" style="color:var(--rojo)">🗑️ Borrar esta vivienda y todos sus datos</button></div>`;
+      <div class="botones" style="margin-top:28px"><button class="boton-texto" type="button" id="borrar" style="color:var(--rojo)">Borrar esta vivienda y todos sus datos</button></div>`;
     const form = document.getElementById('f-datos');
     KA.rellenarForm(form, plano);
     form.addEventListener('submit', (ev) => {
@@ -576,7 +576,7 @@
       const R = KA.analizarContrato(texto);
       if (!R.dinero.length && !R.fechas.length && !R.alertas.length) { inf.innerHTML = '<div class="aviso ojo">No hemos encontrado datos. Si el PDF es un escaneo (una foto), no tiene texto que leer: copia el texto a mano o rellena los datos abajo.</div>'; return; }
       KA.pintarInforme(inf, R);
-      inf.insertAdjacentHTML('afterbegin', '<div class="botones" style="margin-bottom:10px"><button class="boton acento" type="button" id="aplicar">✅ Usar estos datos en la ficha</button></div>');
+      inf.insertAdjacentHTML('afterbegin', '<div class="botones" style="margin-bottom:10px"><button class="boton acento" type="button" id="aplicar">Usar estos datos en la ficha</button></div>');
       document.getElementById('aplicar').addEventListener('click', () => {
         const C = R.campos; const m = {};
         if (C.firma) m['contrato.firma'] = C.firma;

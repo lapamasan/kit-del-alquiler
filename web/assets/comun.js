@@ -366,7 +366,7 @@
       const prog = Math.round((idx / vis.length) * 100);
       let cuerpo;
       if (p.tipo === 'opciones') {
-        cuerpo = `<div class="botones-grandes">${p.opciones.map((o) => `<button type="button" class="opcion-grande${resp[p.id] === o.v ? ' elegida' : ''}" data-v="${KA.esc(o.v)}"><span class="opcion-icono" aria-hidden="true">${o.icono || ''}</span><span>${o.t}${o.sub ? `<small>${o.sub}</small>` : ''}</span></button>`).join('')}</div>`;
+        cuerpo = `<div class="botones-grandes">${p.opciones.map((o) => `<button type="button" class="opcion-grande${resp[p.id] === o.v ? ' elegida' : ''}" data-v="${KA.esc(o.v)}">${o.icono ? `<span class="opcion-icono" aria-hidden="true">${KA.svg(o.icono)}</span>` : ''}<span>${o.t}${o.sub ? `<small>${o.sub}</small>` : ''}</span></button>`).join('')}</div>`;
       } else {
         const val = resp[p.id] != null && resp[p.id] !== '' ? resp[p.id] : (p.defecto ? p.defecto(resp) || '' : '');
         const tipo = p.tipo === 'fecha' ? 'date' : 'text';
@@ -423,6 +423,43 @@
     setTimeout(() => { document.title = t; }, 500);
   };
 
+  /* ---------- Iconos de línea (la web no usa emoticonos) ---------- */
+  const ICO = {
+    calculadora: '<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 12h.01M12 12h.01M16 12h.01M8 16h.01M12 16h.01M16 16h.01"/>',
+    contrato: '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/>',
+    cartera: '<rect x="3" y="6" width="18" height="14" rx="2"/><path d="M3 10h18M16 15h2M7 6V5a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v1"/>',
+    recibo: '<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>',
+    carta: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/>',
+    libro: '<path d="M4 4.5A1.5 1.5 0 0 1 5.5 3H20v15H5.5A1.5 1.5 0 0 0 4 19.5z"/><path d="M4 19.5A1.5 1.5 0 0 0 5.5 21H20v-3"/>',
+    casa: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
+    subida: '<path d="m3 17 6-6 4 4 8-8"/><path d="M15 7h6v6"/>',
+    barras: '<path d="M3 21h18M6 17v-5M11 17V7M16 17v-8M21 17V4"/>',
+    lupa: '<circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/>',
+    escudo: '<path d="M12 3 5 6v5c0 4.5 3 8.3 7 10 4-1.7 7-5.5 7-10V6z"/><path d="m9 12 2 2 4-4"/>',
+    llave: '<circle cx="8" cy="15" r="4.5"/><path d="m11.2 11.8 8.8-8.8M16.5 6.5l3 3M14.5 8.5l2 2"/>',
+    euro: '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.6A4.3 4.3 0 1 0 15.5 15.4M7.5 10.8h6M7.5 13.2h5"/>',
+    monedero: '<path d="M18 7V5a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h14a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H5a2 2 0 0 1-2-2V6"/><path d="M16 13.5h.01"/>',
+    puerta: '<path d="M4 21h16"/><path d="M6 21V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v17"/><path d="M14.5 12h.01"/>',
+    calendario: '<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M3 10h18M8 3v4M16 3v4"/>',
+    lapiz: '<path d="M4 20h4L19 9l-4-4L4 16z"/><path d="m13.5 6.5 4 4"/>',
+    herramienta: '<path d="M14.7 6.3a4 4 0 0 0-5.4 5.2L3 17.8V21h3.2l6.3-6.3a4 4 0 0 0 5.2-5.4l-2.6 2.6-2.4-.6-.6-2.4z"/>',
+    alerta: '<path d="M10.3 4.2 2.6 17.5A2 2 0 0 0 4.3 20.5h15.4a2 2 0 0 0 1.7-3L13.7 4.2a2 2 0 0 0-3.4 0z"/><path d="M12 9.5v4M12 17h.01"/>',
+    personas: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20a6.5 6.5 0 0 1 13 0"/><path d="M16 4.6a3.5 3.5 0 0 1 0 6.8M18 14a6.5 6.5 0 0 1 3.5 6"/>',
+    balanza: '<path d="M12 3v18M8 21h8M5 7h14"/><path d="m5 7-3 6a3 3 0 0 0 6 0zM19 7l-3 6a3 3 0 0 0 6 0z"/>',
+    check: '<circle cx="12" cy="12" r="9"/><path d="m8 12.2 2.8 2.8L16 9.5"/>',
+    candado: '<rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/>',
+    papelera: '<path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/>',
+    reloj: '<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+    panel: '<rect x="3" y="3" width="7" height="9" rx="1.5"/><rect x="14" y="3" width="7" height="5" rx="1.5"/><rect x="14" y="12" width="7" height="9" rx="1.5"/><rect x="3" y="16" width="7" height="5" rx="1.5"/>',
+    camara: '<path d="M4 8h3l2-3h6l2 3h3a1 1 0 0 1 1 1v10a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1V9a1 1 0 0 1 1-1z"/><circle cx="12" cy="13.5" r="3.5"/>',
+    salvavidas: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="3.5"/><path d="m5.6 5.6 3.9 3.9M14.5 14.5l3.9 3.9M18.4 5.6l-3.9 3.9M9.5 14.5l-3.9 3.9"/>',
+    mano: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L2.8 15a1.5 1.5 0 0 1 2.4-1.8L8 16"/>',
+    adios: '<path d="M10 4H5v16h5"/><path d="m15 8 4 4-4 4M19 12H9"/>'
+  };
+  KA.svg = (nombre, tam) => (ICO[nombre] ? `<svg class="ico" viewBox="0 0 24 24" width="${tam || 24}" height="${tam || 24}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[nombre]}</svg>` : '');
+  KA.pintarIconos = (raiz) => (raiz || document).querySelectorAll('[data-ico]').forEach((el) => { if (!el.firstElementChild) el.innerHTML = KA.svg(el.dataset.ico, el.dataset.tam); });
+  KA.pintarIconos();
+
   /* ---------- Cabecera y pie comunes ---------- */
   const MENU = [
     ['caseros/', 'Propietarios'],
@@ -474,5 +511,5 @@
       else el.textContent = KA.pct(u.v, el.dataset.indice === 'ipc' ? 1 : 2);
     });
   };
-  document.addEventListener('DOMContentLoaded', () => { pintarCabecera(); pintarPie(); KA.pintarIndicesVivos(); });
+  document.addEventListener('DOMContentLoaded', () => { pintarCabecera(); pintarPie(); KA.pintarIndicesVivos(); KA.pintarIconos(); });
 })();

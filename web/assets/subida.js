@@ -68,14 +68,14 @@
     }
     const avisos = r.avisos.map((a) => `<div class="aviso ${a.t}">${a.m}</div>`).join('');
     const botones = inq
-      ? `<button class="boton grande" type="button" data-carta="corregir-subida">✉️ Carta para pedir que lo corrijan</button>`
-      : `<button class="boton grande" type="button" data-carta="aviso-subida">✉️ Crear la carta de aviso</button>
-         <button class="boton secundario grande" type="button" id="btn-nota">🧾 Ponerlo en el próximo recibo</button>`;
+      ? `<button class="boton grande" type="button" data-carta="corregir-subida">Carta para pedir que lo corrijan</button>`
+      : `<button class="boton grande" type="button" data-carta="aviso-subida">Crear la carta de aviso</button>
+         <button class="boton secundario grande" type="button" id="btn-nota">Ponerlo en el próximo recibo</button>`;
     mostrar(`
       <p class="paso-n">Resultado</p>
       <p class="frase-resultado">${frase}</p>
       ${semaforo}${avisos}
-      <div class="aviso info">📅 <b>Desde cuándo:</b> la nueva renta se cobra desde el mes siguiente a avisar por escrito.</div>
+      <div class="aviso info"><b>Desde cuándo:</b> la nueva renta se cobra desde el mes siguiente a avisar por escrito.</div>
       <div class="botones">${botones}</div>
       <details style="margin-top:16px"><summary>¿Por qué? Ver la explicación detallada</summary>
         <div class="resumen">
@@ -131,25 +131,25 @@
   /* ----- Asistente: una pregunta cada vez ----- */
   const PASOS = [
     { id: 'rol', pregunta: '¿Quién eres?', tipo: 'opciones', opciones: [
-      { v: 'casero', t: 'Soy el casero', sub: 'Alquilo mi piso a otra persona', icono: '🏠' },
-      { v: 'inquilino', t: 'Soy el inquilino', sub: 'Vivo de alquiler', icono: '🧳' }] },
+      { v: 'casero', t: 'Soy el casero', sub: 'Alquilo mi piso a otra persona' },
+      { v: 'inquilino', t: 'Soy el inquilino', sub: 'Vivo de alquiler' }] },
     { id: 'renta', pregunta: '¿Cuánto se paga ahora de alquiler al mes?', ayuda: 'Solo la renta, sin gastos de comunidad ni luz.', tipo: 'numero', placeholder: 'Ej.: 850', validar: KA.validarNumero(1) },
     { id: 'firma', pregunta: '¿Qué día se firmó el contrato?', ayuda: 'Suele aparecer al principio o al final del contrato.', tipo: 'fecha', validar: KA.validarFecha },
     { id: 'clausula', pregunta: '¿Qué dice el contrato sobre subir el alquiler cada año?', ayuda: 'Busca palabras como «actualización», «IPC» o «IRAV».', tipo: 'opciones', opciones: [
-      { v: 'ipc', t: 'Que sube con el IPC', icono: '📈' },
-      { v: 'irav', t: 'Que sube con el IRAV', icono: '📊' },
-      { v: 'generica', t: 'Que sube, pero no dice cuánto', icono: '❔' },
-      { v: 'fijo', t: 'Que sube un % fijo', sub: 'Por ejemplo, un 3 % cada año', icono: '🔢' },
-      { v: 'ninguna', t: 'No dice nada de subir', icono: '🚫' },
-      { v: 'nose', t: 'No lo sé', icono: '🤷' }] },
+      { v: 'ipc', t: 'Que sube con el IPC' },
+      { v: 'irav', t: 'Que sube con el IRAV' },
+      { v: 'generica', t: 'Que sube, pero no dice cuánto' },
+      { v: 'fijo', t: 'Que sube un % fijo', sub: 'Por ejemplo, un 3 % cada año' },
+      { v: 'ninguna', t: 'No dice nada de subir' },
+      { v: 'nose', t: 'No lo sé' }] },
     { id: 'fijo', si: (r) => r.clausula === 'fijo', pregunta: '¿Qué porcentaje fijo dice el contrato?', tipo: 'numero', placeholder: 'Ej.: 3', validar: KA.validarNumero(0) },
     { id: 'porEncima', si: (r) => r.clausula !== 'ninguna', pregunta: '¿El alquiler es más caro que el precio de referencia del Gobierno?', ayuda: 'Si no lo sabes, elige «No lo sé». Se puede mirar gratis en <a href="https://serpavi.mivau.gob.es/" target="_blank" rel="noopener">SERPAVI</a> con la dirección o la referencia catastral.', tipo: 'opciones', opciones: [
-      { v: 'no', t: 'No, es igual o más barato', icono: '👍' },
-      { v: 'si', t: 'Sí, es más caro', icono: '💶' },
-      { v: 'nose', t: 'No lo sé', icono: '🤷' }] },
+      { v: 'no', t: 'No, es igual o más barato' },
+      { v: 'si', t: 'Sí, es más caro' },
+      { v: 'nose', t: 'No lo sé' }] },
     { id: 'pacto', pregunta: '¿Habéis firmado este año un acuerdo para subir una cantidad distinta?', tipo: 'opciones', opciones: [
-      { v: 'no', t: 'No', icono: '✋' },
-      { v: 'si', t: 'Sí, hemos firmado un acuerdo', icono: '🤝' }] },
+      { v: 'no', t: 'No' },
+      { v: 'si', t: 'Sí, hemos firmado un acuerdo' }] },
     { id: 'pactoPct', si: (r) => r.pacto === 'si', pregunta: '¿Qué subida habéis acordado (en %)?', tipo: 'numero', placeholder: 'Ej.: 2,5', validar: KA.validarNumero(0) },
     { id: 'pedido', si: (r) => r.rol === 'inquilino', opcional: true, pregunta: '¿Cuánto te piden pagar a partir de ahora?', ayuda: 'Escribe la nueva renta que te pide el casero y te decimos si es correcta. Si aún no te ha dicho nada, salta esta pregunta.', tipo: 'numero', placeholder: 'Ej.: 880' }
   ];

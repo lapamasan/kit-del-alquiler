@@ -8,19 +8,19 @@
   const resDev = document.getElementById('res-dev');
   const zonaCarta = document.getElementById('zona-carta');
   let vivienda = null;
-  const SI_NO = [{ v: 'no', t: 'No', icono: '✋' }, { v: 'si', t: 'Sí', icono: '☝️' }];
+  const SI_NO = [{ v: 'no', t: 'No' }, { v: 'si', t: 'Sí' }];
 
   const PASOS = [
     { id: 'tipo', pregunta: '¿Qué tipo de alquiler es?', tipo: 'opciones', opciones: [
-      { v: 'habitual', t: 'Vivienda para vivir', icono: '🏠' }, { v: 'temporal', t: 'De temporada', sub: 'Estudios, trabajo temporal…', icono: '🧳' }, { v: 'otro', t: 'Local u oficina', icono: '🏪' }] },
+      { v: 'habitual', t: 'Vivienda para vivir' }, { v: 'temporal', t: 'De temporada', sub: 'Estudios, trabajo temporal…' }, { v: 'otro', t: 'Local u oficina' }] },
     { id: 'renta', pregunta: '¿Cuánto es el alquiler al mes?', tipo: 'numero', placeholder: 'Ej.: 900', validar: KA.validarNumero(1) },
     { id: 'fianza', pregunta: '¿Cuánto te piden de fianza?', ayuda: 'Solo la fianza. Si además te piden aval o depósito, te lo preguntamos ahora.', tipo: 'numero', placeholder: 'Ej.: 900', validar: KA.validarNumero(0) },
     { id: 'garantia', pregunta: '¿Te piden algo más como garantía?', ayuda: 'Un aval bancario, un depósito extra, «otra fianza»… Escribe el total en euros, o 0 si no.', tipo: 'numero', placeholder: '0', validar: KA.validarNumero(0) },
     { id: 'duracion', si: (r) => r.tipo === 'habitual', pregunta: '¿Cuánto dura el contrato?', tipo: 'opciones', opciones: [
-      { v: '1', t: 'Hasta 5 años', icono: '🗓️' }, { v: '6', t: 'Entre 5 y 7 años', icono: '🗓️' }, { v: '8', t: 'Más de 7 años', icono: '🗓️' }] },
-    { id: 'juridica', si: (r) => r.tipo === 'habitual' && r.duracion === '6', pregunta: '¿El casero es una empresa?', tipo: 'opciones', opciones: [{ v: 'no', t: 'No, es una persona', icono: '🙂' }, { v: 'si', t: 'Sí, es una empresa', icono: '🏢' }] },
+      { v: '1', t: 'Hasta 5 años' }, { v: '6', t: 'Entre 5 y 7 años' }, { v: '8', t: 'Más de 7 años' }] },
+    { id: 'juridica', si: (r) => r.tipo === 'habitual' && r.duracion === '6', pregunta: '¿El casero es una empresa?', tipo: 'opciones', opciones: [{ v: 'no', t: 'No, es una persona' }, { v: 'si', t: 'Sí, es una empresa' }] },
     { id: 'adelanto', pregunta: '¿Cuántos meses de alquiler te piden pagar por adelantado?', ayuda: 'Sin contar la fianza.', tipo: 'opciones', opciones: [
-      { v: '0', t: 'Ninguno', icono: '0️⃣' }, { v: '1', t: '1 mes', icono: '1️⃣' }, { v: '2', t: '2 meses', icono: '2️⃣' }, { v: '3', t: '3 o más', icono: '➕' }] },
+      { v: '0', t: 'Ninguno' }, { v: '1', t: '1 mes' }, { v: '2', t: '2 meses' }, { v: '3', t: '3 o más' }] },
     { id: 'agencia', pregunta: '¿Te cobran honorarios de agencia o «gastos de contrato»?', tipo: 'opciones', opciones: SI_NO },
     { id: 'seguro', pregunta: '¿Te obligan a contratar un seguro de impago?', tipo: 'opciones', opciones: SI_NO },
     { id: 'ibi', pregunta: '¿Quieren que pagues el IBI u otros impuestos del piso?', tipo: 'opciones', opciones: SI_NO },
@@ -44,8 +44,8 @@
         res.innerHTML = `
           <div class="semaforo ${color}"><span class="luz">${color === 'verde' ? '✓' : '!'}</span><div>${tit}</div></div>
           <ul class="lista-check">${l.map((x) => `<li><span class="luz-mini ${x.t}"></span><div>${x.m} <span class="etiqueta-ley">${KA.esc(x.ley)}</span></div></li>`).join('')}</ul>
-          <div class="aviso info">💶 Para entrar te piden en total unos <b>${KA.eur(entrar)}</b> (fianza, garantías y ${d.adelantoMeses > 1 ? d.adelantoMeses + ' meses de renta' : 'el primer mes'}).</div>
-          ${d.honorariosAgencia ? '<div class="botones"><button class="boton" type="button" data-carta="gastos-agencia">✉️ Carta para reclamar los gastos de agencia</button></div>' : ''}
+          <div class="aviso info">Para entrar te piden en total unos <b>${KA.eur(entrar)}</b> (fianza, garantías y ${d.adelantoMeses > 1 ? d.adelantoMeses + ' meses de renta' : 'el primer mes'}).</div>
+          ${d.honorariosAgencia ? '<div class="botones"><button class="boton" type="button" data-carta="gastos-agencia">Carta para reclamar los gastos de agencia</button></div>' : ''}
           <p class="ayuda">Si algo no es legal, puedes decirlo antes de firmar. Si ya has pagado, puedes reclamarlo por escrito y, si no te hacen caso, acudir a consumo de tu comunidad autónoma.</p>
           <div class="botones"><button class="boton-texto" type="button" id="otra">↺ Volver a empezar</button></div>`;
         document.getElementById('otra').addEventListener('click', () => iniciar());
@@ -67,11 +67,11 @@
     const interes = KA.redondear(saldo * (KA.LEY.interesLegal / 100) * (dias / 365), 2);
     let html;
     if (d.devuelta === 'si' && dias === 0) html = `<div class="semaforo verde"><span class="luz">✓</span><div>Te la devolvieron dentro del plazo de un mes.<small>No corresponden intereses.</small></div></div>`;
-    else if (dias === 0) html = `<div class="semaforo ambar"><span class="luz">⏳</span><div>Aún está dentro del plazo.<small>Tiene hasta el <b>${KA.fechaTexto(limite)}</b> para devolverte ${KA.eur(saldo)} sin intereses.</small></div></div>`;
+    else if (dias === 0) html = `<div class="semaforo ambar"><span class="luz">${KA.svg('reloj')}</span><div>Aún está dentro del plazo.<small>Tiene hasta el <b>${KA.fechaTexto(limite)}</b> para devolverte ${KA.eur(saldo)} sin intereses.</small></div></div>`;
     else html = `<div class="semaforo rojo"><span class="luz">!</span><div>${d.devuelta === 'si' ? 'Te la devolvieron tarde' : 'Ya ha pasado el plazo'}: ${dias} días de retraso.<small>El plazo acabó el ${KA.fechaTexto(limite)}.</small></div></div>
       <div class="resumen"><div><b>${KA.eur(saldo)}</b><span>fianza a devolver</span></div><div><b>${KA.eur(interes)}</b><span>intereses (${KA.pct(KA.LEY.interesLegal)} anual)</span></div></div>`;
     if (desc > 0) html += `<div class="aviso ojo">Te descuentan ${KA.eur(desc)}. Pide por escrito el detalle y los justificantes. El desgaste por el uso normal no se puede cobrar.</div>`;
-    html += `<div class="botones"><button class="boton" type="button" id="carta-fianza">✉️ Carta para reclamar la fianza</button></div>
+    html += `<div class="botones"><button class="boton" type="button" id="carta-fianza">Carta para reclamar la fianza</button></div>
       <p class="fuente">Interés legal del dinero de 2026: ${KA.pct(KA.LEY.interesLegal)} (art. 36.4 LAU). Cálculo orientativo por días.</p>`;
     resDev.innerHTML = html;
     document.getElementById('carta-fianza').addEventListener('click', () => {

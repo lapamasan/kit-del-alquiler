@@ -11,7 +11,7 @@
     document.getElementById('c-comparacion').classList.toggle('oculto', d.primeraVez !== 'no');
     document.getElementById('preguntas-irpf').classList.toggle('oculto', d.regimen !== 'nuevo');
     const precio = n(d.precio), renta = n(d.renta);
-    if (!(precio > 0) || !(renta > 0)) { res.innerHTML = '<p style="font-size:1.1rem">👈 Escribe al menos el <b>precio de compra</b> y el <b>alquiler al mes</b>.</p>'; return; }
+    if (!(precio > 0) || !(renta > 0)) { res.innerHTML = '<p style="font-size:1.1rem">Escribe al menos el <b>precio de compra</b> y el <b>alquiler al mes</b>.</p>'; return; }
     const gastosCompra = d.gastosCompra === '' ? precio * 0.10 : n(d.gastosCompra);
     const inversion = precio + gastosCompra + n(d.reforma);
     const vacio = Math.min(12, Math.max(0, n(d.vacio)));
@@ -52,7 +52,7 @@
       ${d.regimen === 'nuevo' ? `
         <p>Rendimiento neto para Hacienda: <b>${KA.eur(rendimiento)}</b> <span class="fuente">(ingresos − gastos − ${KA.eur(H.intereses1)} de intereses − ${KA.eur(amort)} de amortización)</span>.</p>
         <div class="aviso ${red.pct >= 50 ? 'info' : 'ojo'}"><b>Reducción del ${red.pct} %.</b> ${red.motivo}</div>
-        ${red.pct < 100 && !d.granTenedor ? '<p class="ayuda">💡 Si la renta estuviera por debajo del índice de referencia, la reducción podría llegar al 100 %.</p>' : ''}
+        ${red.pct < 100 && !d.granTenedor ? '<p class="ayuda">Si la renta estuviera por debajo del índice de referencia, la reducción podría llegar al 100 %.</p>' : ''}
         ${d.tensionada ? '<p class="ayuda">En zona tensionada, si el contrato incumple los límites de renta del art. 17.6 LAU no hay reducción.</p>' : ''}`
         : '<div class="aviso ojo">A los contratos firmados antes del 8/10/2026 se les puede seguir aplicando la reducción anterior (por ejemplo, el 60 % en contratos previos al 26/05/2023, o la de la Ley 12/2023). Pregunta a tu gestor cuál te toca.</div>'}
       <p class="fuente">Estimación orientativa, no es asesoramiento fiscal. Fuente: art. 23.2 LIRPF (redacción del RDL 29/2026).</p>`;

@@ -6,7 +6,7 @@
 <title>Revisar un contrato de alquiler antes de firmar (gratis y privado) | Kit del Alquiler</title>
 <meta name="description" content="Pega tu contrato de alquiler o sube el PDF y te decimos qué cláusulas pueden ser ilegales con la ley de 2026: seguro de impago, agencia, IBI, penalizaciones, fianza de más… Se analiza en tu navegador, sin enviarlo a ningún sitio.">
 <link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/antes-de-firmar/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -15,11 +15,11 @@
   <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Antes de firmar</p>
   <h1>Antes de firmar: ¿es legal tu contrato?</h1>
   <p class="estrecho" style="font-size:1.1rem">Pega el texto del contrato o elige el PDF. Te marcamos en <b style="color:var(--rojo)">rojo</b> lo que puede ser ilegal y en <b style="color:#8a5a00">ámbar</b> lo que conviene revisar.</p>
-  <div class="aviso info estrecho">🔒 <b>Tu contrato no sale de tu dispositivo.</b> Lo leemos aquí mismo, en tu navegador. No lo enviamos ni lo guardamos en ningún servidor.</div>
+  <div class="aviso info estrecho"><b>Tu contrato no sale de tu dispositivo.</b> Lo leemos aquí mismo, en tu navegador. No lo enviamos ni lo guardamos en ningún servidor.</div>
   <section class="tarjeta estrecho">
     <textarea id="texto" rows="9" placeholder="Pega aquí el texto del contrato…"></textarea>
-    <div class="botones"><button class="boton grande" type="button" id="analizar">🔎 Revisar mi contrato</button>
-      <label class="boton secundario grande" style="cursor:pointer">📎 Elegir PDF<input type="file" accept="application/pdf" id="pdf" hidden></label></div>
+    <div class="botones"><button class="boton grande" type="button" id="analizar">Revisar mi contrato</button>
+      <label class="boton secundario grande" style="cursor:pointer">Elegir PDF<input type="file" accept="application/pdf" id="pdf" hidden></label></div>
     <p class="ayuda">Si tu contrato es una foto o un escaneo, no tiene texto que leer. Puedes usar la opción «copiar texto de la imagen» de tu móvil y pegarlo aquí.</p>
   </section>
   <section id="informe" class="estrecho" style="margin-top:18px" aria-live="polite"></section>
@@ -27,14 +27,14 @@
 
   <div class="estrecho">
   <section class="prosa seccion" id="checklist">
-    <h2>✅ Lista rápida antes de pagar nada</h2>
+    <h2>Lista rápida antes de pagar nada</h2>
     <p class="ayuda">Marca lo que ya tengas. Se guarda en este dispositivo.</p>
     <ul class="lista-check" id="lista"></ul>
     <div id="semaforo-lista"></div>
   </section>
 
   <section class="prosa seccion" id="documentos">
-    <h2>📁 Lo que te tiene que dar el casero</h2>
+    <h2>Lo que te tiene que dar el casero</h2>
     <ul class="explica">
       <li><b>El contrato por escrito</b>, firmado por los dos, con una copia para ti.</li>
       <li><b>El certificado de eficiencia energética</b> (con la etiqueta de la letra).</li>
@@ -47,11 +47,11 @@
   </section>
 
   <section class="prosa seccion">
-    <h2>🧮 Otras comprobaciones</h2>
+    <h2>Otras comprobaciones</h2>
     <div class="botones-grandes">
-      <a class="opcion-grande" style="text-decoration:none" href="../fianza/"><span class="opcion-icono">🔐</span><span>¿Es legal la fianza que me piden?</span></a>
-      <a class="opcion-grande" style="text-decoration:none" href="../coste-alquiler/"><span class="opcion-icono">💶</span><span>¿Cuánto me costará entrar y vivir?</span></a>
-      <a class="opcion-grande" style="text-decoration:none" href="../que-hacer/#estafa"><span class="opcion-icono">🕵️</span><span>¿Puede ser una estafa?</span></a>
+      <a class="opcion-grande" style="text-decoration:none" href="../fianza/"><span class="opcion-icono" data-ico="cartera"></span><span>¿Es legal la fianza que me piden?</span></a>
+      <a class="opcion-grande" style="text-decoration:none" href="../coste-alquiler/"><span class="opcion-icono" data-ico="euro"></span><span>¿Cuánto me costará entrar y vivir?</span></a>
+      <a class="opcion-grande" style="text-decoration:none" href="../que-hacer/#estafa"><span class="opcion-icono" data-ico="escudo"></span><span>¿Puede ser una estafa?</span></a>
     </div>
   </section>
   </div>
@@ -69,7 +69,7 @@
     if (!t || t.trim().length < 80) { inf.innerHTML = '<div class="aviso ojo">Pega el texto completo del contrato (al menos unas líneas).</div>'; return; }
     const R = KA.analizarContrato(t);
     KA.pintarInforme(inf, R);
-    guardar.innerHTML = `<div class="aviso info" style="margin-top:14px">💾 ¿Vas a firmar? Guarda estos datos en <a href="../mi-alquiler/#nueva">Mi alquiler</a> para tener tus fechas, pagos y avisos. <a href="../modelos-cartas/?rol=inquilino">Ver cartas para inquilinos</a></div>`;
+    guardar.innerHTML = `<div class="aviso info" style="margin-top:14px">¿Vas a firmar? Guarda estos datos en <a href="../mi-alquiler/#nueva">Mi alquiler</a> para tener tus fechas, pagos y avisos. <a href="../modelos-cartas/?rol=inquilino">Ver cartas para inquilinos</a></div>`;
     inf.scrollIntoView({ behavior: 'smooth', block: 'start' });
   }
   document.getElementById('analizar').addEventListener('click', () => analizar(txt.value));

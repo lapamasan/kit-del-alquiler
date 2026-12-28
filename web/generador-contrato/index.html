@@ -6,7 +6,7 @@
 <title>Modelo de contrato de alquiler 2026 gratis (vivienda, temporada, habitación) | Kit del Alquiler</title>
 <meta name="description" content="Crea un borrador de contrato de alquiler adaptado a la ley vigente tras el RDL 29/2026: vivienda habitual, de temporada o por habitaciones. Rellenado con tus datos, para imprimir o guardar en PDF.">
 <link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/generador-contrato/">
-<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🔑</text></svg>">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
 </head>
 <body>
@@ -14,15 +14,15 @@
 <main class="contenedor no-print">
   <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › <a href="../caseros/">Caseros</a> › Borrador de contrato</p>
   <h1>Borrador de contrato de alquiler</h1>
-  <div class="aviso ojo estrecho"><b>⚠️ Es un borrador para empezar, no un contrato revisado por un abogado.</b> Cada caso es distinto y algunas comunidades autónomas tienen normas propias. Léelo entero y, si puedes, que lo revise un profesional antes de firmar.</div>
+  <div class="aviso ojo estrecho"><b>Es un borrador para empezar, no un contrato revisado por un abogado.</b> Cada caso es distinto y algunas comunidades autónomas tienen normas propias. Léelo entero y, si puedes, que lo revise un profesional antes de firmar.</div>
   <div id="selector-vivienda" class="estrecho"></div>
   <div class="herramienta">
     <form class="tarjeta" id="f-contrato" autocomplete="off">
       <h3 style="margin-top:0">1. ¿Qué vas a alquilar?</h3>
       <div class="campo"><div class="opciones">
-        <label><input type="radio" name="tipo" value="habitual" checked> 🏠 Vivienda para vivir</label>
-        <label><input type="radio" name="tipo" value="temporal"> 🧳 De temporada</label>
-        <label><input type="radio" name="tipo" value="habitacion"> 🛏️ Una habitación</label></div></div>
+        <label><input type="radio" name="tipo" value="habitual" checked> Vivienda para vivir</label>
+        <label><input type="radio" name="tipo" value="temporal"> De temporada</label>
+        <label><input type="radio" name="tipo" value="habitacion"> Una habitación</label></div></div>
       <div class="campo solo-temporal"><label>¿Por qué es temporal? (obligatorio)<input type="text" name="causa" placeholder="Ej.: traslado laboral temporal a la ciudad hasta junio"></label><div class="ayuda">Tiene que ser una causa real y demostrable (estudios, trabajo temporal, tratamiento médico…). Si no, se considera vivienda habitual.</div></div>
       <div class="campo solo-temporal"><label>Número del Registro Único de Arrendamientos<input type="text" name="registro" placeholder="Si la vivienda lo necesita"></label></div>
       <div class="campo"><label>Dirección completa<input type="text" name="direccion" placeholder="Calle, número, piso, código postal, ciudad"></label></div>
@@ -63,7 +63,7 @@
     </form>
     <section aria-live="polite">
       <div class="tarjeta" id="avisos-contrato"></div>
-      <div class="botones" style="margin-bottom:12px"><button class="boton grande" type="button" id="imprimir">🖨️ Imprimir o guardar en PDF</button><button class="boton secundario" type="button" id="copiar">📋 Copiar texto</button></div>
+      <div class="botones" style="margin-bottom:12px"><button class="boton grande" type="button" id="imprimir">Imprimir o guardar en PDF</button><button class="boton secundario" type="button" id="copiar">Copiar texto</button></div>
       <div class="carta tarjeta" id="vista" style="max-height:80vh;overflow:auto"></div>
     </section>
   </div>
