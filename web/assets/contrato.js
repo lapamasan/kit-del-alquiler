@@ -18,8 +18,127 @@
     return l;
   };
 
+  const eurTxtG = (x) => (Number.isFinite(x) && x > 0 ? `${KA.eur(x)} (${KA.eurosEnLetras(x)})` : '<mark>[importe]</mark>');
+  const letrasG = (x) => `${KA.enLetras(x)} (${x})`;
+  const firmaCaja = (t) => `<div style="border-top:1px solid #333;padding-top:4px;flex:1 1 40%">${t}</div>`;
+  const textoArrendador = (d) => (d.juridica
+    ? `<b>${hueco(d.caseroNombre, 'razón social del arrendador')}</b>, con NIF ${hueco(d.caseroDni, 'NIF')} y domicilio social en ${hueco(d.caseroDomicilio, 'domicilio social')}, representada en este acto por D./D.ª ${hueco(d.caseroRepresentante, 'nombre y cargo del representante')}, con facultades suficientes para otorgar este contrato`
+    : `D./D.ª <b>${hueco(d.caseroNombre, 'nombre del arrendador')}</b>, mayor de edad, con DNI/NIE ${hueco(d.caseroDni, 'DNI/NIE')} y domicilio en ${hueco(d.caseroDomicilio, 'domicilio')}, que interviene en su propio nombre y derecho`);
+
+  /* ---------- Alquiler vacacional (vivienda de uso turístico, art. 5.e LAU) ---------- */
+  function datosVac(d) {
+    const ent = KA.parseFecha(d.llegada), sal = KA.parseFecha(d.salidaVac);
+    const noches = ent && sal ? Math.max(0, KA.diasEntre(ent, sal)) : 0;
+    const pn = n(d.precioNoche) || 0, limp = n(d.limpiezaVac) || 0, tasa = n(d.tasaVac) || 0;
+    const tipoIva = d.ivaVac === '10' ? 10 : d.ivaVac === '0' ? 0 : (d.serviciosHotel || noches === 0 || noches <= 30 ? 10 : 0);
+    const base = KA.redondear(pn * noches + limp, 2), cuota = KA.redondear(base * tipoIva / 100, 2), total = KA.redondear(base + cuota + tasa, 2);
+    const senal = Math.min(n(d.senal) || 0, total || Infinity);
+    return { ent, sal, noches, pn, limp, tasa, tipoIva, base, cuota, total, senal, resto: Math.max(0, KA.redondear(total - senal, 2)),
+      deposito: n(d.depositoVac) || 0, devol: Math.max(1, parseInt(d.devolucionDias, 10) || 7), cancel: Math.max(0, parseInt(d.cancelDias, 10) || 0), max: parseInt(d.maxHuespedes, 10) || 0 };
+  }
+  function contratoVacacional(d) {
+    const v = datosVac(d), inqs = inquilinos(d), varios = inqs.length > 1;
+    const c = [];
+    const cl = (tit, txt) => c.push(`<h4 style="margin:16px 0 4px;color:#111">${ORD[c.length]}. ${tit}</h4>${txt}`);
+    const fLleg = v.ent ? KA.fechaTexto(v.ent) : '<mark>[día de llegada]</mark>';
+    const fSal = v.sal ? KA.fechaTexto(v.sal) : '<mark>[día de salida]</mark>';
+    const nochesTxt = v.noches ? `${letrasG(v.noches)} ${v.noches === 1 ? 'noche' : 'noches'}` : '<mark>[número de noches]</mark>';
+    const anejos = d.anejos && d.anejos.trim() && !/^nada$/i.test(d.anejos.trim()) ? e(d.anejos.trim()) : '';
+    const huesped = varios
+      ? `<p>De otra parte, como <b>ARRENDATARIOS</b>, las siguientes personas, mayores de edad, que intervienen en su propio nombre y derecho y de forma conjunta y solidaria:</p><ol>${inqs.map((x, i) => `<li>D./D.ª <b>${hueco(x.nombre, 'nombre del huésped ' + (i + 1))}</b>, con documento de identidad o pasaporte n.º ${hueco(x.dni, 'documento')}${i === 0 && d.inquilinoDomicilio ? ` y domicilio en ${e(d.inquilinoDomicilio)}` : ''}.</li>`).join('')}</ol><p>En adelante, todas ellas conjuntamente, «el huésped».</p>`
+      : `<p>De otra parte, como <b>ARRENDATARIO</b>, D./D.ª <b>${hueco(d.inquilinoNombre, 'nombre del huésped')}</b>, mayor de edad, con documento de identidad o pasaporte n.º ${hueco(d.inquilinoDni, 'documento')} y domicilio en ${hueco(d.inquilinoDomicilio, 'domicilio del huésped')}, que interviene en su propio nombre y derecho. En adelante, «el huésped».</p>`;
+    const ivaTxt = v.tipoIva ? `que incluye el Impuesto sobre el Valor Añadido al tipo del 10 % (arts. 20.Uno.23.º e') y 91.Uno.2.2.º de la Ley 37/1992, del IVA)` : 'operación exenta del Impuesto sobre el Valor Añadido (art. 20.Uno.23.º de la Ley 37/1992, del IVA)';
+    const filas = [];
+    if (v.pn > 0) filas.push([`Alojamiento: ${v.noches || '<mark>[n]</mark>'} noche(s) × ${KA.eur(v.pn)}`, KA.redondear(v.pn * v.noches, 2)]);
+    if (v.limp > 0) filas.push(['Limpieza final', v.limp]);
+    const tabla = `<table style="width:100%;border-collapse:collapse;margin:8px 0;font-size:.95em"><tbody>
+      ${filas.map(([t, x]) => `<tr><td style="padding:3px 0">${t}</td><td style="text-align:right">${KA.eur(x)}</td></tr>`).join('')}
+      <tr><td style="padding:3px 0">Base imponible</td><td style="text-align:right">${KA.eur(v.base)}</td></tr>
+      <tr><td style="padding:3px 0">IVA ${v.tipoIva ? '(10 %)' : '(exento)'}</td><td style="text-align:right">${KA.eur(v.cuota)}</td></tr>
+      ${v.tasa > 0 ? `<tr><td style="padding:3px 0">Tasa o impuesto turístico</td><td style="text-align:right">${KA.eur(v.tasa)}</td></tr>` : ''}
+      <tr><td style="padding:3px 0;border-top:1px solid #999"><b>Total de la estancia</b></td><td style="text-align:right;border-top:1px solid #999"><b>${KA.eur(v.total)}</b></td></tr></tbody></table>`;
+
+    const ex = [];
+    ex.push(`Que el arrendador es propietario, o titular de un derecho que le faculta para cederla, de la vivienda situada en <b>${hueco(d.direccion, 'dirección completa')}</b>${d.catastro ? `, con referencia catastral ${e(d.catastro)}` : ''}${n(d.superficie) > 0 ? `, de ${KA.num(n(d.superficie))} m² útiles aproximadamente` : ''}${anejos ? `, con ${anejos}` : ''}, amueblada y equipada en condiciones de uso inmediato (en adelante, «la vivienda»).`);
+    ex.push(`Que la vivienda está inscrita como vivienda de uso turístico en el registro de la comunidad autónoma con el número <b>${hueco(d.registroTuristico, 'número de licencia o registro turístico')}</b>, y que el arrendador declara cumplir los requisitos exigidos para ejercer esta actividad, incluida, cuando proceda, la aprobación de la comunidad de propietarios (arts. 7.3 y 17.12 de la Ley de Propiedad Horizontal).`);
+    ex.push('Que el huésped desea ocupar la vivienda de forma temporal con fines vacacionales o turísticos, sin que constituya su vivienda habitual ni permanente.');
+    ex.push('Que esta cesión de uso está excluida de la Ley de Arrendamientos Urbanos por su art. 5.e) y se rige por la normativa turística de la comunidad autónoma, por lo pactado en este contrato y, supletoriamente, por el Código Civil. Y que, habiendo llegado a un acuerdo, las partes otorgan el presente contrato, que se regirá por las siguientes');
+
+    cl('Objeto', `<p>El arrendador cede al huésped, que acepta, el uso temporal de la totalidad de la vivienda descrita, con el mobiliario, el menaje y el equipamiento que constan en el inventario que se une como anexo, para su uso exclusivamente vacacional o turístico durante la estancia pactada.</p>
+      <p>El huésped no podrá destinar la vivienda a residencia habitual, ni a otra actividad distinta, ni celebrar en ella fiestas o eventos.</p>`);
+    cl('Duración de la estancia', `<p>La estancia será de <b>${nochesTxt}</b>: el huésped podrá ocupar la vivienda desde el <b>${fLleg}, a partir de las ${hueco(d.horaLlegada, 'hora')}</b>, y deberá dejarla libre el <b>${fSal}, no más tarde de las ${hueco(d.horaSalida, 'hora')}</b>.</p>
+      <p>La estancia termina en esa fecha sin necesidad de aviso. Solo podrá ampliarse por acuerdo escrito de las partes y, en ningún caso, superará los treinta y un días (art. 5.e LAU).</p>
+      <p>Si el huésped no deja la vivienda a la hora pactada sin acuerdo con el arrendador, pagará el precio de una noche adicional por cada día o fracción de retraso, y responderá además de los perjuicios que cause.</p>`);
+    cl('Ocupación', `<p>La vivienda podrá ser ocupada como máximo por <b>${v.max ? letrasG(v.max) : '<mark>[número]</mark>'} ${v.max === 1 ? 'persona' : 'personas'}</b>, incluidos los menores. No podrán pernoctar en ella otras personas distintas de las comunicadas al arrendador.</p>`);
+    cl('Precio y forma de pago', `<p>El precio total de la estancia es de <b>${eurTxtG(v.total)}</b>, ${ivaTxt}, con el siguiente desglose:</p>${tabla}
+      <p>${v.senal > 0 ? `El huésped pagó al reservar ${eurTxtG(v.senal)} a cuenta del precio. El resto, ${eurTxtG(v.resto)}, se pagará` : 'El precio se pagará'} antes de la llegada mediante transferencia bancaria a la cuenta ${hueco(d.iban, 'IBAN del arrendador')}, o por el medio que acuerden las partes y que deje constancia del pago.</p>
+      <p>El arrendador entregará al huésped ${v.tipoIva ? 'la factura correspondiente' : 'el recibo o la factura correspondiente'}.</p>`);
+    cl('Cancelación', `<p>Si el huésped cancela la reserva al menos <b>${v.cancel ? letrasG(v.cancel) : '<mark>[número]</mark>'} días</b> antes de la fecha de llegada, el arrendador le devolverá todo lo pagado en un plazo máximo de catorce días.</p>
+      <p>Si cancela más tarde o no se presenta, el arrendador podrá quedarse con lo pagado al reservar${v.senal > 0 ? ` (${KA.eur(v.senal)})` : ''} como indemnización pactada, y devolverá el resto.</p>
+      <p>Si es el arrendador quien cancela o no puede entregar la vivienda en las condiciones pactadas, devolverá todo lo pagado, sin perjuicio de la indemnización de los daños y perjuicios que procedan.</p>`);
+    cl('Depósito de garantía', v.deposito > 0
+      ? `<p>El huésped entrega ${eurTxtG(v.deposito)} como depósito para responder de los daños que cause en la vivienda, de los objetos que falten y de los gastos extraordinarios que ocasione el incumplimiento de este contrato. Este depósito no forma parte del precio.</p>
+        <p>El arrendador lo devolverá en un plazo máximo de <b>${letrasG(v.devol)} días</b> desde la salida, y solo podrá descontar las cantidades justificadas, explicándolas por escrito. No podrá descontar el desgaste por el uso normal.</p>`
+      : '<p>No se exige depósito de garantía.</p>');
+    cl('Entrega, estado de la vivienda y llaves', `<p>El arrendador entregará ${d.llaves ? `<b>${e(d.llaves)}</b> juegos de llaves` : 'las llaves'} o el medio de acceso a la vivienda a la llegada del huésped. La vivienda se entrega limpia, en buen estado y con el equipamiento del inventario. El huésped comunicará al arrendador, dentro de las veinticuatro horas siguientes a su llegada, cualquier desperfecto o falta que observe.</p>
+      <p>Al salir, el huésped dejará la vivienda en el mismo estado en que la recibió, salvo el desgaste por el uso normal, y devolverá las llaves en la forma acordada.</p>`);
+    cl('Servicios incluidos', `<p>El precio incluye los suministros de electricidad, agua, gas o calefacción e internet, que el huésped usará de forma razonable, así como la ropa de cama y las toallas${v.limp > 0 ? '. La limpieza final se cobra como se indica en el desglose del precio' : ' y la limpieza final'}.${d.serviciosHotel ? ' Incluye además la limpieza periódica de la vivienda durante la estancia y el cambio de ropa de cama y toallas, en los días y horas que acuerden las partes.' : ''}</p>`);
+    cl('Normas de uso y convivencia', `<p>El huésped y sus acompañantes respetarán el descanso de los vecinos, en especial en el horario de descanso que fijen la normativa municipal y la comunidad de propietarios, y cumplirán las normas de la comunidad. No está permitido celebrar fiestas o eventos, ni fumar en el interior de la vivienda.</p>
+      ${{ si: '<p>Se admiten animales de compañía, siempre que no causen molestias ni daños, de los que responderá el huésped.</p>', permiso: '<p>Solo se admiten animales de compañía con autorización previa y por escrito del arrendador.</p>', no: '<p>No se admiten animales de compañía, salvo los perros de asistencia, que se admitirán en todo caso.</p>' }[d.mascotas || 'permiso']}
+      ${(d.normasVac || '').trim() ? `<p>Además, el huésped cumplirá estas normas de la casa: ${e(d.normasVac.trim())}</p>` : ''}
+      <p>El incumplimiento grave de estas normas, como alojar a más personas de las permitidas, causar molestias graves a los vecinos o realizar actividades ilícitas, permitirá al arrendador resolver el contrato conforme al art. 1124 del Código Civil, con la indemnización de los daños y perjuicios que procedan.</p>`);
+    cl('Acceso a la vivienda', `<p>Durante la estancia, el arrendador no entrará en la vivienda sin el consentimiento del huésped${d.serviciosHotel ? ', salvo para prestar los servicios de limpieza en el horario acordado,' : ''} salvo en caso de urgencia, como una avería grave o un riesgo para las personas o la vivienda, y avisará antes siempre que sea posible.</p>`);
+    cl('Averías e incidencias', `<p>El huésped comunicará al arrendador cualquier avería o incidencia lo antes posible, y el arrendador la reparará con la mayor rapidez. Si, por una causa que no sea imputable al huésped, la vivienda dejara de poder usarse y no se solucionara en un plazo razonable, el huésped podrá dar por terminado el contrato y recuperar la parte del precio que corresponda a las noches no disfrutadas, sin perjuicio de los demás derechos que le reconozca la ley.</p>`);
+    cl('Responsabilidad por daños', `<p>El huésped responderá de los daños que causen en la vivienda, en su equipamiento o en los elementos comunes del edificio él mismo, sus acompañantes o las personas que lo visiten, salvo el desgaste por el uso normal.</p>`);
+    cl('Cesión y subarriendo', '<p>El huésped no podrá ceder este contrato ni subarrendar la vivienda, en todo o en parte.</p>');
+    cl('Registro de viajeros', `<p>El huésped facilitará al arrendador, antes de su llegada o en el momento de ella, los datos y el documento de identidad de todas las personas que se alojen, que el arrendador está obligado a registrar y comunicar al Ministerio del Interior conforme al Real Decreto 933/2021, de 26 de octubre.</p>`);
+    cl('Protección de datos', `<p>El arrendador tratará los datos personales del huésped y de sus acompañantes únicamente para gestionar la reserva y la estancia, emitir la factura o el recibo y cumplir sus obligaciones legales, como el registro de viajeros y las obligaciones tributarias (art. 6.1.b y 6.1.c del Reglamento General de Protección de Datos). Los conservará solo durante el tiempo que exija la ley y no los comunicará a terceros salvo obligación legal. El huésped podrá ejercer sus derechos de acceso, rectificación, supresión, oposición, limitación y portabilidad en el domicilio o el correo electrónico del arrendador.</p>`);
+    cl('Hojas de reclamaciones e información', '<p>El arrendador pondrá a disposición del huésped las hojas de reclamaciones y la información que exija la normativa turística de la comunidad autónoma.</p>');
+    cl('Notificaciones', `<p>Las comunicaciones entre las partes se harán por escrito, por cualquier medio que deje constancia, a estas direcciones:</p>
+      <p>Arrendador: ${hueco(d.caseroDomicilio, 'domicilio del arrendador')}; correo electrónico: ${hueco(d.caseroEmail, 'email del arrendador')}.<br>Huésped: ${d.inquilinoDomicilio ? e(d.inquilinoDomicilio) + '; ' : ''}correo electrónico: ${hueco(d.inquilinoEmail, 'email del huésped')}.</p>`);
+    cl('Legislación aplicable y jurisdicción', `<p>Este contrato se rige por lo pactado en él, por la normativa turística de la comunidad autónoma en la que se encuentra la vivienda y, supletoriamente, por el Código Civil (arts. 1542 y siguientes). Cuando el huésped actúe como consumidor, se aplicará además la normativa de protección de los consumidores y usuarios.</p>
+      <p>Para cualquier controversia serán competentes los juzgados y tribunales que correspondan conforme a la ley.</p>`);
+
+    const ejemplares = varios ? inqs.length + 1 : 2;
+    const anexos = ['Inventario del mobiliario, el menaje y el equipamiento de la vivienda.', 'Normas de la casa e instrucciones de uso, si las hay.'];
+    if (v.senal > 0) anexos.push('Justificante del pago realizado al reservar.');
+    return `<p style="text-align:center"><b style="font-size:1.15rem;color:#111">CONTRATO DE CESIÓN TEMPORAL DE USO DE VIVIENDA DE USO TURÍSTICO</b></p>
+      <p style="text-align:right">En ${hueco(d.lugar, 'ciudad')}, a ${KA.fechaTexto(KA.hoy())}.</p>
+      <p style="text-align:center"><b>REUNIDOS</b></p>
+      <p>De una parte, como <b>ARRENDADOR</b>, ${textoArrendador(d)}. En adelante, «el arrendador».</p>
+      ${huesped}
+      <p>Las partes se reconocen mutuamente la capacidad legal necesaria para otorgar el presente contrato y, a tal efecto,</p>
+      <p style="text-align:center"><b>EXPONEN</b></p>
+      ${ex.map((t, i) => `<p><b>${ROM[i]}.</b> ${t}</p>`).join('')}
+      <p style="text-align:center"><b>CLÁUSULAS</b></p>${c.join('')}
+      <p style="margin-top:18px">Y, en prueba de conformidad, las partes firman el presente contrato por ${ejemplares === 2 ? 'duplicado' : letrasG(ejemplares) + ' ejemplares'}, en el lugar y la fecha indicados en el encabezamiento.</p>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:56px;gap:48px 20px">${firmaCaja('El arrendador' + (d.caseroNombre ? ': ' + e(d.caseroNombre) : ''))}${(varios ? inqs : [{ nombre: d.inquilinoNombre }]).map((x, i) => firmaCaja((varios ? `Huésped ${i + 1}` : 'El huésped') + (x.nombre ? ': ' + e(x.nombre) : ''))).join('')}</div>
+      <p style="margin-top:24px;font-size:12px"><b>ANEXOS</b></p><ol style="font-size:12px">${anexos.map((a) => `<li>${a}</li>`).join('')}</ol>
+      <p style="margin-top:12px;font-size:12px">Importes: total de la estancia ${eurTxtG(v.total)}${v.senal > 0 ? `; pagado al reservar ${eurTxtG(v.senal)}; pendiente ${eurTxtG(v.resto)}` : ''}${v.deposito > 0 ? `; depósito de garantía ${eurTxtG(v.deposito)}` : ''}.</p>
+      <p style="margin-top:18px;font-size:11px;color:#777">Borrador orientativo generado con Kit del Alquiler (normativa estatal revisada el ${KA.REVISION_LEGAL}). No es asesoramiento jurídico: cada comunidad autónoma tiene su propia normativa turística. Revísalo y adáptalo a tu caso con un profesional antes de firmar.</p>`;
+  }
+  function comprobarVacacional(d) {
+    const v = datosVac(d), l = [];
+    const mal = (m, f) => l.push(['mal', m, f]), ojo = (m, f) => l.push(['ojo', m, f]), ok = (m, f) => l.push(['ok', m, f]);
+    if (!(d.registroTuristico || '').trim()) mal('Falta el número de licencia o registro turístico. Sin él no se puede alquilar a turistas, y tiene que salir también en los anuncios.', 'vacacional');
+    if (!v.ent || !v.sal) ojo('Pon el día de llegada y el de salida.');
+    else if (v.noches === 0) mal('El día de salida tiene que ser posterior al de llegada.');
+    if (v.noches > 31) mal(`Son ${v.noches} noches: una estancia turística no puede pasar de 31 días (art. 5.e LAU). Si es por estudios o trabajo, usa el contrato «De temporada».`, 'temporal');
+    if (!(v.pn > 0)) ojo('Escribe el precio por noche.');
+    if (v.tipoIva) ok(`Lleva IVA del 10 %${v.cuota > 0 ? ` (${KA.eur(v.cuota)})` : ''}. El contrato ya lo suma. Tendrás que hacer factura y presentar el IVA cada trimestre.`, 'iva');
+    else if (v.noches > 0 && v.noches <= 30) ojo('Has elegido «sin IVA» para una estancia de 30 noches o menos. Solo es correcto si es la casa donde vives y no das servicios de hotel.', 'iva');
+    else ok('Sin IVA: más de 30 noches y sin servicios de hotel.', 'iva');
+    if (!v.max) ojo('Pon el número máximo de huéspedes: lo fija tu licencia y sirve para el registro de viajeros.');
+    if (v.deposito > 0) ok('El depósito no es la fianza de un alquiler de vivienda: es lo que pactéis, y hay que devolverlo explicando lo que se descuente.');
+    ok('Registro de viajeros: tienes que comunicar los datos de los huéspedes a la Policía o a la Guardia Civil.');
+    ok('En un edificio, para empezar a alquilar a turistas hace falta la aprobación de la comunidad de propietarios (desde el 3/4/2025).');
+    const color = l.some((x) => x[0] === 'mal') ? 'rojo' : l.some((x) => x[0] === 'ojo') ? 'ambar' : 'verde';
+    return `<div class="semaforo ${color}"><span class="luz">${color === 'verde' ? '✓' : '!'}</span><div>${{ verde: 'Todo en orden', ambar: 'Revisa estos puntos', rojo: 'Hay cosas que corregir' }[color]}${v.total > 0 ? `<small>Total de la estancia: ${KA.eur(v.total)}${v.noches ? ` por ${v.noches} ${v.noches === 1 ? 'noche' : 'noches'}` : ''}.</small>` : ''}</div></div>
+      <ul class="lista-check">${l.map(([t, m, f]) => `<li><span class="luz-mini ${t}"></span><div>${m}${f ? KA.explicacion(f) : ''}</div></li>`).join('')}</ul>`;
+  }
+
   function contrato(d) {
-    if (d.tipo === 'vacacional') return '<p><b>El alquiler vacacional no usa un contrato de arrendamiento de vivienda.</b></p><p>Las estancias turísticas se rigen por la normativa de turismo de tu comunidad autónoma (licencia o registro, hojas de reclamaciones, registro de viajeros…) y, desde el 1 de diciembre de 2026, las de 30 noches o menos llevan IVA del 10 %. Consulta la página «Vacacional, temporada e IVA» de Kit del Alquiler.</p>';
+    if (d.tipo === 'vacacional') return contratoVacacional(d);
     const inqs = inquilinos(d), varios = inqs.length > 1;
     const temporal = d.tipo === 'temporal', hab = d.tipo === 'habitacion';
     const renta = n(d.renta), fianza = Number.isFinite(n(d.fianza)) ? n(d.fianza) : renta, garantia = n(d.garantia) || 0;
@@ -184,9 +303,13 @@
 
   function pintar() {
     const d = KA.leerForm(f);
+    const vac = d.tipo === 'vacacional';
     document.querySelectorAll('.solo-temporal').forEach((x) => x.classList.toggle('oculto', d.tipo !== 'temporal'));
     document.querySelectorAll('.solo-habitacion').forEach((x) => x.classList.toggle('oculto', d.tipo !== 'habitacion'));
-    document.querySelectorAll('.solo-habitual').forEach((x) => x.classList.toggle('oculto', d.tipo === 'temporal'));
+    document.querySelectorAll('.solo-habitual').forEach((x) => x.classList.toggle('oculto', d.tipo === 'temporal' || vac));
+    document.querySelectorAll('.no-vacacional').forEach((x) => x.classList.toggle('oculto', vac));
+    // En el vacacional, «inquilino» pasa a ser «huésped»
+    document.querySelectorAll('[data-vac]').forEach((x) => { if (x.dataset.normal == null) x.dataset.normal = x.textContent; x.textContent = vac ? x.dataset.vac : x.dataset.normal; });
     document.querySelectorAll('.solo-comunidad').forEach((x) => x.classList.toggle('oculto', d.comunidad !== 'inquilino'));
     document.querySelectorAll('.solo-vacacional').forEach((x) => x.classList.toggle('oculto', d.tipo !== 'vacacional'));
     document.querySelectorAll('.solo-juridica').forEach((x) => x.classList.toggle('oculto', !d.juridica));
@@ -196,9 +319,9 @@
     document.querySelectorAll('.inq-n').forEach((fila) => { const i = +fila.dataset.n; if ((d['inquilinoNombre' + i] || '').trim() || (d['inquilinoDni' + i] || '').trim() || i <= extra) visibles = Math.max(visibles, i); });
     document.querySelectorAll('.inq-n').forEach((fila) => fila.classList.toggle('oculto', +fila.dataset.n > visibles));
     document.getElementById('mas-inquilino').classList.toggle('oculto', visibles >= 6);
-    document.querySelectorAll('.solo-varios').forEach((x) => x.classList.toggle('oculto', inquilinos(d).length < 2));
+    document.querySelectorAll('.solo-varios').forEach((x) => x.classList.toggle('oculto', inquilinos(d).length < 2 || vac));
     vista.innerHTML = contrato(d);
-    avisos.innerHTML = d.tipo === 'vacacional' ? `<div class="semaforo ambar"><span class="luz">!</span><div>Este tipo no usa este contrato</div></div><ul class="lista-check"><li><span class="luz-mini ojo"></span><div>El alquiler vacacional se rige por la normativa de turismo de tu comunidad autónoma.${KA.explicacion('vacacional')}</div></li><li><span class="luz-mini ojo"></span><div>Desde el 1/12/2026 las estancias de 30 noches o menos llevan IVA del 10 %.${KA.explicacion('iva')}</div></li></ul>` : comprobar(d);
+    avisos.innerHTML = vac ? comprobarVacacional(d) : comprobar(d);
     KA.guardar('contrato-borrador', d);
   }
   let extra = 1;
@@ -213,9 +336,11 @@
     if (ev.target.name === 'tipo') { const dur = f.querySelector('[name="duracion"]'); if (ev.target.value === 'temporal' && +dur.value > 11) dur.value = '6'; if (ev.target.value !== 'temporal' && +dur.value < 12) dur.value = '12'; }
     pintar();
   });
-  document.getElementById('imprimir').addEventListener('click', () => KA.imprimir(`<div class="carta">${vista.innerHTML}</div>`, 'Contrato de arrendamiento'));
+  document.getElementById('imprimir').addEventListener('click', () => KA.imprimir(`<div class="carta">${vista.innerHTML}</div>`, KA.leerForm(f).tipo === 'vacacional' ? 'Contrato de alquiler vacacional' : 'Contrato de arrendamiento'));
   document.getElementById('copiar').addEventListener('click', async (ev) => { try { await navigator.clipboard.writeText(vista.innerText); ev.target.textContent = 'Copiado'; } catch (err) { ev.target.textContent = 'No se pudo copiar'; } });
   KA.rellenarForm(f, KA.cargar('contrato-borrador', null));
+  const tipoUrl = new URLSearchParams(location.search).get('tipo');
+  if (['habitual', 'temporal', 'habitacion', 'vacacional'].includes(tipoUrl)) KA.rellenarForm(f, { tipo: tipoUrl });
   KA.selectorVivienda(document.getElementById('selector-vivienda'), (v) => {
     if (!v) return;
     const c = v.casero || {}, l = KA.inquilinosDe(v), i = l[0] || {}, val = (x) => (x ? String(x).replace('.', ',') : '');

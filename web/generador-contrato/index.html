@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Modelo de contrato de alquiler 2026 gratis (vivienda, temporada, habitación) | Kit del Alquiler</title>
-<meta name="description" content="Crea un borrador de contrato de alquiler adaptado a la ley vigente tras el RDL 29/2026: vivienda habitual, de temporada o por habitaciones. Rellenado con tus datos, para imprimir o guardar en PDF.">
+<title>Modelo de contrato de alquiler 2026 gratis (vivienda, temporada, habitación o vacacional) | Kit del Alquiler</title>
+<meta name="description" content="Crea un borrador de contrato de alquiler adaptado a la ley vigente tras el RDL 29/2026: vivienda habitual, de temporada, por habitaciones o vacacional (con IVA si toca). Rellenado con tus datos, para imprimir o guardar en PDF.">
 <link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/generador-contrato/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
@@ -24,7 +24,9 @@
         <label><input type="radio" name="tipo" value="temporal"> De temporada</label>
         <label><input type="radio" name="tipo" value="habitacion"> Una habitación</label>
         <label><input type="radio" name="tipo" value="vacacional"> Vacacional</label></div></div>
-      <div class="aviso ojo solo-vacacional"><b>El alquiler vacacional no usa este contrato.</b> Las estancias turísticas (normalmente de 30 noches o menos) no se rigen por la Ley de Arrendamientos Urbanos, sino por las normas de turismo de tu comunidad autónoma, y desde el 1/12/2026 llevan IVA. Mira <a href="../alquiler-vacacional/">Vacacional, temporada e IVA</a>.</div>
+      <div class="aviso info solo-vacacional oculto">Para estancias turísticas de <b>31 días como mucho</b>. No se rige por la Ley de Arrendamientos Urbanos, sino por las normas de turismo de tu comunidad autónoma y el Código Civil. Si es por estudios o trabajo y dura más, elige «De temporada». ¿Lleva IVA? Compruébalo en <a href="../alquiler-vacacional/#iva">Vacacional, temporada e IVA</a>.</div>
+      <div class="fila solo-vacacional oculto"><div class="campo"><label>Nº de licencia o registro turístico<input type="text" name="registroTuristico" placeholder="El de tu comunidad autónoma"></label></div>
+        <div class="campo"><label>Huéspedes como máximo<input type="text" name="maxHuespedes" inputmode="numeric" placeholder="Ej.: 4"></label></div></div>
       <div class="campo solo-temporal"><label>¿Por qué es temporal? (obligatorio)<input type="text" name="causa" placeholder="Ej.: estudios en la universidad durante el curso 2026-2027"></label><div class="ayuda">Tiene que ser una causa real y demostrable que obligue a estar fuera de casa (estudios, trabajo temporal, tratamiento médico…) y el contrato tiene que durar más de 31 días. Si no, se considera vivienda habitual.</div></div>
       <div class="campo"><label>Dirección completa<input type="text" name="direccion" placeholder="Calle, número, piso, código postal, ciudad"></label></div>
       <div class="fila"><div class="campo solo-habitacion"><label>Habitación<input type="text" name="habitacion" placeholder="Ej.: dormitorio exterior nº 2"></label></div>
@@ -33,31 +35,50 @@
         <div class="campo"><label>Incluye (garaje, trastero…)<input type="text" name="anejos" placeholder="Nada"></label></div></div>
       <div class="fila"><div class="campo"><label>Superficie útil (m², si la sabes)<input type="text" name="superficie" inputmode="decimal"></label></div>
         <div class="campo"><label>Juegos de llaves que se entregan<input type="text" name="llaves" inputmode="numeric" placeholder="Ej.: 2"></label></div></div>
-      <div class="campo"><label><input type="checkbox" name="amueblada" checked> Se alquila amueblada (con inventario anexo)</label></div>
+      <div class="campo no-vacacional"><label><input type="checkbox" name="amueblada" checked> Se alquila amueblada (con inventario anexo)</label></div>
 
       <h3>2. Las personas</h3>
       <div class="fila"><div class="campo"><label>Casero: nombre<input type="text" name="caseroNombre"></label></div><div class="campo"><label>Casero: DNI/NIF<input type="text" name="caseroDni"></label></div></div>
       <div class="fila"><div class="campo"><label>Casero: domicilio<input type="text" name="caseroDomicilio"></label></div><div class="campo"><label>Casero: email<input type="text" name="caseroEmail"></label></div></div>
       <div class="campo"><label><input type="checkbox" name="juridica"> El casero es una empresa</label></div>
       <div class="campo solo-juridica oculto"><label>Quién firma por la empresa y su cargo<input type="text" name="caseroRepresentante" placeholder="Ej.: Ana López García, administradora"></label></div>
-      <div class="fila"><div class="campo"><label>Inquilino: nombre<input type="text" name="inquilinoNombre"></label></div><div class="campo"><label>Inquilino: DNI/NIE<input type="text" name="inquilinoDni"></label></div></div>
-      <div class="campo"><label>Inquilino: email<input type="text" name="inquilinoEmail"></label></div>
+      <div class="fila"><div class="campo"><label><span data-vac="Huésped">Inquilino</span>: nombre<input type="text" name="inquilinoNombre"></label></div><div class="campo"><label><span data-vac="Huésped">Inquilino</span>: <span data-vac="DNI, NIE o pasaporte">DNI/NIE</span><input type="text" name="inquilinoDni"></label></div></div>
+      <div class="fila"><div class="campo"><label><span data-vac="Huésped">Inquilino</span>: email<input type="text" name="inquilinoEmail"></label></div><div class="campo solo-vacacional oculto"><label>Huésped: domicilio<input type="text" name="inquilinoDomicilio"></label></div></div>
       <div id="inq-extra">
-        <div class="fila inq-n oculto" data-n="2"><div class="campo"><label>Inquilino 2: nombre<input type="text" name="inquilinoNombre2"></label></div><div class="campo"><label>Inquilino 2: DNI/NIE<input type="text" name="inquilinoDni2"></label></div></div>
-        <div class="fila inq-n oculto" data-n="3"><div class="campo"><label>Inquilino 3: nombre<input type="text" name="inquilinoNombre3"></label></div><div class="campo"><label>Inquilino 3: DNI/NIE<input type="text" name="inquilinoDni3"></label></div></div>
-        <div class="fila inq-n oculto" data-n="4"><div class="campo"><label>Inquilino 4: nombre<input type="text" name="inquilinoNombre4"></label></div><div class="campo"><label>Inquilino 4: DNI/NIE<input type="text" name="inquilinoDni4"></label></div></div>
-        <div class="fila inq-n oculto" data-n="5"><div class="campo"><label>Inquilino 5: nombre<input type="text" name="inquilinoNombre5"></label></div><div class="campo"><label>Inquilino 5: DNI/NIE<input type="text" name="inquilinoDni5"></label></div></div>
-        <div class="fila inq-n oculto" data-n="6"><div class="campo"><label>Inquilino 6: nombre<input type="text" name="inquilinoNombre6"></label></div><div class="campo"><label>Inquilino 6: DNI/NIE<input type="text" name="inquilinoDni6"></label></div></div>
+        <div class="fila inq-n oculto" data-n="2"><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 2: nombre<input type="text" name="inquilinoNombre2"></label></div><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 2: <span data-vac="DNI, NIE o pasaporte">DNI/NIE</span><input type="text" name="inquilinoDni2"></label></div></div>
+        <div class="fila inq-n oculto" data-n="3"><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 3: nombre<input type="text" name="inquilinoNombre3"></label></div><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 3: <span data-vac="DNI, NIE o pasaporte">DNI/NIE</span><input type="text" name="inquilinoDni3"></label></div></div>
+        <div class="fila inq-n oculto" data-n="4"><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 4: nombre<input type="text" name="inquilinoNombre4"></label></div><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 4: <span data-vac="DNI, NIE o pasaporte">DNI/NIE</span><input type="text" name="inquilinoDni4"></label></div></div>
+        <div class="fila inq-n oculto" data-n="5"><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 5: nombre<input type="text" name="inquilinoNombre5"></label></div><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 5: <span data-vac="DNI, NIE o pasaporte">DNI/NIE</span><input type="text" name="inquilinoDni5"></label></div></div>
+        <div class="fila inq-n oculto" data-n="6"><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 6: nombre<input type="text" name="inquilinoNombre6"></label></div><div class="campo"><label><span data-vac="Huésped">Inquilino</span> 6: <span data-vac="DNI, NIE o pasaporte">DNI/NIE</span><input type="text" name="inquilinoDni6"></label></div></div>
       </div>
-      <div class="botones" style="margin:0 0 12px"><button type="button" class="boton-texto" id="mas-inquilino">Añadir otro inquilino (por ejemplo, compañeros de piso)</button></div>
+      <div class="botones" style="margin:0 0 12px"><button type="button" class="boton-texto" id="mas-inquilino" data-vac="Añadir otro huésped que firme el contrato">Añadir otro inquilino (por ejemplo, compañeros de piso)</button></div>
       <div class="campo solo-varios oculto"><label><input type="checkbox" name="solidaria" checked> Responden todos del pago completo (de forma solidaria)</label><div class="ayuda">Si uno no paga su parte, el casero puede pedir el total a cualquiera. Si no se marca, cada uno responde solo de su parte. Si cada uno quiere su propio contrato, elige «Una habitación».</div></div>
 
       <h3>3. Tiempo y dinero</h3>
+      <div class="solo-vacacional oculto">
+        <div class="fila"><div class="campo"><label>Día de llegada<input type="date" name="llegada"></label></div>
+          <div class="campo"><label>Hora de llegada (desde)<input type="text" name="horaLlegada" value="16:00"></label></div></div>
+        <div class="fila"><div class="campo"><label>Día de salida<input type="date" name="salidaVac"></label></div>
+          <div class="campo"><label>Hora de salida (como muy tarde)<input type="text" name="horaSalida" value="11:00"></label></div></div>
+        <div class="fila"><div class="campo"><label>Precio por noche sin IVA (€)<input type="text" name="precioNoche" inputmode="decimal"></label></div>
+          <div class="campo"><label>Limpieza final sin IVA (€)<input type="text" name="limpiezaVac" inputmode="decimal" placeholder="0"></label></div></div>
+        <div class="campo"><label>IVA<select name="ivaVac"><option value="auto">Calcularlo solo (10 % si son 30 noches o menos)</option><option value="10">Con IVA del 10 %</option><option value="0">Sin IVA (exento)</option></select></label>
+          <div class="ayuda">Si es la casa donde vives tú, suele estar exento. Si das servicios de hotel, lleva IVA aunque sean más noches.</div></div>
+        <div class="campo"><label><input type="checkbox" name="serviciosHotel"> Incluye servicios de hotel (limpieza durante la estancia, cambio de sábanas, desayuno…)</label></div>
+        <div class="campo"><label>Tasa o impuesto turístico, si existe en tu comunidad (€ en total)<input type="text" name="tasaVac" inputmode="decimal" placeholder="0"></label></div>
+        <div class="fila"><div class="campo"><label>Pagado al reservar (€)<input type="text" name="senal" inputmode="decimal" placeholder="0"></label></div>
+          <div class="campo"><label>Cancelación gratis hasta (días antes)<input type="text" name="cancelDias" inputmode="numeric" value="14"></label></div></div>
+        <div class="fila"><div class="campo"><label>Depósito de garantía (€)<input type="text" name="depositoVac" inputmode="decimal" placeholder="0"></label></div>
+          <div class="campo"><label>Se devuelve en (días tras la salida)<input type="text" name="devolucionDias" inputmode="numeric" value="7"></label></div></div>
+      </div>
+      <div class="no-vacacional">
       <div class="fila"><div class="campo"><label>Fecha de inicio<input type="date" name="inicio"></label></div>
         <div class="campo"><label>Duración (meses)<input type="text" name="duracion" inputmode="numeric" value="12"></label></div></div>
       <div class="fila"><div class="campo"><label>Renta al mes (€)<input type="text" name="renta" inputmode="decimal"></label></div>
         <div class="campo"><label>Se paga antes del día<input type="text" name="dia" inputmode="numeric" value="7"></label></div></div>
+      </div>
       <div class="campo"><label>Cuenta (IBAN) del casero para el pago<input type="text" name="iban"></label></div>
+      <div class="no-vacacional">
       <div class="campo"><span class="etiqueta">¿Se actualiza la renta cada año?</span><div class="opciones">
         <label><input type="radio" name="actualizacion" value="irav" checked> Sí, con el IRAV</label><label><input type="radio" name="actualizacion" value="no"> No</label></div></div>
       <div class="fila"><div class="campo"><label>Fianza (€)<input type="text" name="fianza" inputmode="decimal" placeholder="1 mes de renta"></label></div>
@@ -67,14 +88,18 @@
       <div class="campo solo-comunidad"><label>Importe anual de la comunidad (€)<input type="text" name="comunidadImporte" inputmode="decimal"></label><div class="ayuda">Si los paga el inquilino, la ley exige poner el importe anual por escrito.</div></div>
       <div class="campo"><span class="etiqueta">Luz, agua, gas e internet</span><div class="opciones">
         <label><input type="radio" name="suministros" value="inquilino" checked> Según consumo, del inquilino</label><label><input type="radio" name="suministros" value="incluidos"> Incluidos en la renta</label></div></div>
+      </div>
 
       <h3>4. Otras cosas</h3>
       <div class="campo"><span class="etiqueta">Mascotas</span><div class="opciones">
         <label><input type="radio" name="mascotas" value="si"> Se permiten</label><label><input type="radio" name="mascotas" value="permiso" checked> Con permiso por escrito</label><label><input type="radio" name="mascotas" value="no"> No se permiten</label></div></div>
       <div class="campo solo-habitual"><label><input type="checkbox" name="necesidad"> Incluir que el casero podría necesitar la vivienda para él o su familia (art. 9.3 LAU)</label><div class="ayuda">Solo si el casero es una persona. Si no lo pones ahora, luego no podrá usarlo.</div></div>
+      <div class="no-vacacional">
       <div class="campo"><label><input type="checkbox" name="tensionada"> La vivienda está en una zona tensionada</label><div class="ayuda">Puedes comprobarlo en la web de tu comunidad autónoma o del Ministerio de Vivienda.</div></div>
       <div class="fila solo-tensionada oculto"><div class="campo"><label>Renta del contrato anterior (€/mes)<input type="text" name="rentaAnterior" inputmode="decimal" placeholder="Si lo hubo en los últimos 5 años"></label></div>
         <div class="campo"><label><input type="checkbox" name="granTenedor"> El casero es gran tenedor</label><div class="ayuda">En general, quien tiene más de 10 viviendas (o 5 en algunas zonas tensionadas).</div></div></div>
+      </div>
+      <div class="campo solo-vacacional oculto"><label>Otras normas de la casa (opcional)<textarea name="normasVac" placeholder="Ej.: no se permite fumar en la terraza; la piscina cierra a las 21:00" style="min-height:80px"></textarea></label></div>
       <div class="campo"><label>Ciudad donde se firma<input type="text" name="lugar"></label></div>
     </form>
     <section aria-live="polite">

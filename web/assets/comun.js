@@ -273,7 +273,7 @@
     adelanto: ['Al empezar el contrato, el casero solo puede pedir por adelantado el alquiler de un mes. No puede exigir que se paguen varios meses de golpe. La fianza y la garantía son aparte, y tienen sus propios límites.', 'LAU', '17'],
     efectivo: ['Lo normal es pagar el alquiler por transferencia, domiciliación u otro medio electrónico, porque así queda prueba de cada pago. En efectivo solo se puede pagar si una de las dos partes no tiene cuenta bancaria y lo pide. Si se paga en efectivo, hay que pedir siempre un recibo firmado.', 'LAU', '17'],
     desistimiento: ['Desistir es irse del piso antes de que acabe el contrato. El inquilino puede hacerlo cuando lleve 6 meses (1 mes en un contrato de temporada), avisando con 30 días de antelación (10 en temporada); mejor por escrito, para tener prueba. Si cumple esos plazos, no tiene que pagar ninguna penalización, diga lo que diga el contrato.', 'LAU', '11'],
-    vacacional: ['El alquiler vacacional (o turístico) es el de pocos días o semanas para hacer turismo, el que se anuncia en plataformas como Airbnb o Booking. No se rige por la Ley de Arrendamientos Urbanos, sino por las normas de turismo de cada comunidad autónoma (licencia, registro autonómico, requisitos del piso). Desde el 1 de diciembre de 2026, las estancias de 30 noches o menos llevan IVA del 10 %.', 'LAU', '5', 'vacacional'],
+    vacacional: ['El alquiler vacacional (o turístico) es el de pocos días o semanas para hacer turismo, el que se anuncia en plataformas como Airbnb o Booking. No se rige por la Ley de Arrendamientos Urbanos, sino por las normas de turismo de cada comunidad autónoma (licencia, registro autonómico, requisitos del piso), y no puede durar más de 31 días. Desde el 1 de diciembre de 2026, las estancias de 30 noches o menos llevan IVA del 10 %.', 'LAU', '5', 'vacacional'],
     iva: ['Alquilar una vivienda no lleva IVA. Pero desde el 1 de diciembre de 2026 sí lo llevan, al 10 %, dos casos de pisos amueblados: si cada estancia dura 30 noches o menos, o si el propietario da servicios de hotel (limpieza durante la estancia, cambio de sábanas, desayuno…). La excepción es alquilar parte de la casa donde vive el propio dueño. Quien cobra IVA tiene que darse de alta en Hacienda, hacer facturas y presentar el IVA cada trimestre.', 'LIVA', '20', 'vacacional'],
     compartido: ['Si un piso se alquila por habitaciones, cada persona tiene su propio contrato y su propia fianza. Desde 2026, la suma de lo que pagan todos a la vez no puede superar lo que costaría alquilar el piso entero.', 'LAU', '17'],
     prorrateo: ['Si entras a vivir (o te vas) a mitad de mes, lo justo es pagar solo los días de ese mes. La ley no dice cómo calcularlo: vale lo que pactéis, mejor por escrito. Lo más habitual es dividir la renta entre los días que tiene ese mes y multiplicar por los días que vives; algunos usan siempre un mes de 30 días.'],
@@ -348,6 +348,15 @@
   /* ---------- Almacenamiento local (solo en este dispositivo) ---------- */
   KA.guardar = (k, v) => { try { localStorage.setItem('ka:' + k, JSON.stringify(v)); } catch (e) { /* sin almacenamiento */ } };
   KA.cargar = (k, def) => { try { const v = localStorage.getItem('ka:' + k); return v ? JSON.parse(v) : def; } catch (e) { return def; } };
+  /** Cuántos datos de la web hay guardados en este navegador. */
+  KA.contarDatos = () => { try { return Object.keys(localStorage).filter((k) => k.startsWith('ka:')).length; } catch (e) { return 0; } };
+  /** Borra todo lo que la web ha guardado en este navegador: almacenamiento local y la base de datos de fotos y documentos. */
+  KA.borrarTodosLosDatos = async function () {
+    try { Object.keys(localStorage).filter((k) => k.startsWith('ka:')).forEach((k) => localStorage.removeItem(k)); } catch (e) { /* sin almacenamiento */ }
+    await new Promise((ok) => {
+      try { const r = indexedDB.deleteDatabase('kitdelalquiler'); r.onsuccess = r.onerror = r.onblocked = () => ok(); } catch (e) { ok(); }
+    });
+  };
 
   /* ---------- Formularios: leer y rellenar ---------- */
   KA.leerForm = (form) => {
@@ -626,7 +635,7 @@
   const PIE = [
     ['Para inquilinos', [['inquilinos/', 'Todo para inquilinos'], ['antes-de-firmar/', 'Revisar un contrato'], ['coste-alquiler/', 'Cuánto cuesta alquilar'], ['fianza/', 'Fianza y garantías'], ['subida-alquiler/?rol=inquilino', '¿Me pueden subir?'], ['documentos-alquiler/', 'Qué documentos te piden'], ['piso-compartido/', 'Piso compartido']]],
     ['Para propietarios', [['caseros/', 'Todo para propietarios'], ['mi-alquiler/', 'Mi alquiler'], ['recibo-alquiler/', 'Recibos'], ['rentabilidad-alquiler/', 'Rentabilidad'], ['generador-contrato/', 'Borrador de contrato'], ['plantillas/', 'Plantillas para imprimir'], ['alquiler-vacacional/', 'Vacacional e IVA']]],
-    ['Información', [['guia/', 'Guía legal 2026'], ['indices/', 'IPC e IRAV hoy'], ['como-calculamos/', 'Cómo calculamos'], ['aviso-legal/', 'Aviso legal'], ['condiciones/', 'Condiciones de uso'], ['privacidad/', 'Privacidad']]]
+    ['Información', [['guia/', 'Guía legal 2026'], ['indices/', 'IPC e IRAV hoy'], ['como-calculamos/', 'Cómo calculamos'], ['aviso-legal/', 'Aviso legal'], ['condiciones/', 'Condiciones de uso'], ['privacidad/', 'Privacidad'], ['privacidad/#borrar', 'Borrar mis datos']]]
   ];
   function pintarCabecera() {
     const cab = document.getElementById('cabecera');

@@ -25,18 +25,38 @@
     </ul>
     <h2>Conexiones externas</h2>
     <ul class="explica">
+      <li><b>Alojamiento:</b> la web está alojada en GitHub Pages, un servicio de GitHub, Inc. Como cualquier servicio de alojamiento, GitHub registra la dirección IP de quien visita la web por motivos de seguridad. Nosotros no recibimos esos datos. Más información en la <a href="https://docs.github.com/es/site-policy/privacy-policies/github-general-privacy-statement" target="_blank" rel="noopener">declaración de privacidad de GitHub</a>.</li>
       <li>Solo cuando eliges un PDF, tu navegador descarga la librería pública <i>pdf.js</i> desde la red de distribución jsDelivr para poder leerlo. El PDF no se envía a ningún sitio.</li>
       <li>Los enlaces al BOE, INE, Ministerio u otras webs te llevan a esas webs, con sus propias políticas.</li>
       <li><b>Enlaces patrocinados:</b> algunas páginas muestran un recuadro marcado como «Patrocinado» con un enlace a una empresa. Si lo pulsas, vas a su web, que tiene sus propias políticas de privacidad y de cookies. No le enviamos nada de lo que hayas escrito o calculado aquí: el enlace solo le indica que llegas desde esta web, para que pueda pagarnos una comisión si contratas.</li>
       <li>No usamos cookies de seguimiento ni de publicidad. <!-- Si en el futuro se añade analítica o publicidad, actualizar este apartado y mostrar el aviso de consentimiento antes de activarla. --></li>
     </ul>
+    <h2 id="borrar">Borrar todos tus datos</h2>
+    <p>Si usas un ordenador compartido o ya no quieres guardar nada, puedes borrar de golpe todo lo que Kit del Alquiler ha guardado en este navegador: viviendas, pagos, fotos, documentos y los datos de recibos, cartas, contratos y facturas.</p>
+    <div class="botones"><button type="button" class="boton" id="btn-borrar-todo" style="background:var(--rojo)">Borrar todos mis datos de este navegador</button></div>
+    <p class="ayuda">No se puede deshacer. Si quieres conservarlos, descarga antes una copia de seguridad en <a href="../mi-alquiler/">Mi alquiler</a>. Si usas la web en otro navegador o en otro móvil, tendrás que borrarlos allí también.</p>
+    <div id="res-borrar" aria-live="polite"></div>
     <h2>Responsable</h2>
     <p>Titular de la web: <mark>[NOMBRE O RAZÓN SOCIAL DEL TITULAR]</mark> · Contacto: <mark>[EMAIL DE CONTACTO]</mark>. Puedes escribirnos para cualquier duda. Como no tratamos tus datos personales en servidores, no hay datos que consultar, corregir o borrar por nuestra parte: los controlas tú desde tu navegador.</p>
-    <p class="fuente">Última actualización: 28/12/2026.</p>
+    <p class="fuente">Última actualización: 30/12/2026.</p>
   </div>
 </main>
 <div id="pie"></div>
 <script src="../assets/indices.js"></script>
 <script src="../assets/comun.js" data-raiz="../"></script>
+<script>
+(function () {
+  const b = document.getElementById('btn-borrar-todo'), res = document.getElementById('res-borrar');
+  b.addEventListener('click', async () => {
+    const n = KA.contarDatos();
+    if (!n) { res.innerHTML = '<div class="aviso ok">No hay ningún dato de Kit del Alquiler guardado en este navegador.</div>'; return; }
+    if (!confirm('Se borrarán todas tus viviendas, pagos, fotos, documentos y los datos guardados en recibos, cartas, contratos y facturas de este navegador. No se puede deshacer. ¿Seguro?')) return;
+    b.disabled = true;
+    await KA.borrarTodosLosDatos();
+    res.innerHTML = '<div class="aviso ok">Hecho. Ya no queda ningún dato de Kit del Alquiler en este navegador.</div>';
+    b.disabled = false;
+  });
+})();
+</script>
 </body>
 </html>

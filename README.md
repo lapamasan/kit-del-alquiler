@@ -15,7 +15,7 @@ ni base de datos. **Los datos de cada persona se quedan en su navegador**: no se
 | `/fianza/` | Los dos | Si lo que piden es legal y cuánto hay que devolver, con intereses por retraso |
 | `/recibo-alquiler/` | Casero | Recibos en PDF de un mes o de todo el año |
 | `/modelos-cartas/` | Los dos | Cartas en tres tonos (amable, neutro, firme), rellenadas con los datos de la vivienda |
-| `/generador-contrato/` | Casero | Borrador de contrato de vivienda, temporada o habitación |
+| `/generador-contrato/` | Casero | Borrador de contrato de vivienda, temporada, habitación o vacacional (con IVA, depósito y cancelación) |
 | `/rentabilidad-alquiler/` | Casero | Rentabilidad real con hipoteca e IRPF (reducciones nuevas del art. 23.2) |
 | `/coste-alquiler/` | Inquilino | Cuánto alquiler te puedes permitir, cuánto cuesta entrar y la nueva deducción del 10 % |
 | `/plantillas/` | Los dos | Plantillas para imprimir, en blanco o rellenas: acta de entrada e inventario, documento de finalización, contadores, muebles, reparto de gastos, pagos, llaves, mascota, convivencia y lista de documentos |

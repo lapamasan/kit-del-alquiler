@@ -3,7 +3,7 @@
   'use strict';
   const KA = window.KA;
   const e = KA.esc;
-  [['ic-1', 'maleta'], ['ic-2', 'euro'], ['ic-3', 'calculadora'], ['ic-4', 'recibo']].forEach(([id, ic]) => { const el = document.getElementById(id); if (el) el.innerHTML = KA.svg(ic); });
+  [['ic-1', 'maleta'], ['ic-2', 'euro'], ['ic-3', 'calculadora'], ['ic-4', 'recibo'], ['ic-5', 'contrato']].forEach(([id, ic]) => { const el = document.getElementById(id); if (el) el.innerHTML = KA.svg(ic); });
   document.getElementById('exp-tipos').innerHTML = KA.explicacion('vacacional') + KA.explicacion('temporal') + KA.explicacion('iva');
   document.getElementById('imp-dif').innerHTML = KA.botonImprimir('#diferencias', 'Vacacional, temporada y habitual: diferencias');
   document.getElementById('imp-obl').innerHTML = KA.botonImprimir('#obligaciones', 'Obligaciones del alquiler vacacional');
@@ -24,7 +24,7 @@
     const foral = r.zona === 'foral' ? ' En el País Vasco y Navarra el IVA se presenta en la hacienda foral, con los mismos tipos.' : '';
     if (r.amueblada === 'no') return { c: 'verde', t: 'No lleva IVA', m: 'Alquilar una vivienda vacía está exento de IVA.' + foral };
     if (r.servicios === 'si') return { c: 'rojo', t: 'Sí lleva IVA del 10 %', m: 'Das servicios propios de un hotel, así que lleva IVA dure lo que dure la estancia.' + foral, iva: true };
-    if (r.noches === 'larga') return { c: 'verde', t: 'No lleva IVA', m: 'Las estancias de más de 30 noches sin servicios de hotel están exentas. Si es por estudios o trabajo, es un alquiler de temporada y se rige por la Ley de Arrendamientos Urbanos.' + foral };
+    if (r.noches === 'larga') return { c: 'verde', t: 'No lleva IVA', m: 'Las estancias de más de 30 noches sin servicios de hotel están exentas. Si es por estudios o trabajo, es un alquiler de temporada y se rige por la Ley de Arrendamientos Urbanos. Recuerda que un alquiler turístico no puede pasar de 31 días.' + foral };
     if (r.vives === 'si') return { c: 'verde', t: 'No lleva IVA', m: 'Las estancias cortas en la casa donde vive el propio dueño están exentas, siempre que no des servicios de hotel.' + foral };
     return { c: 'rojo', t: 'Sí lleva IVA del 10 %', m: 'Cada estancia dura 30 noches o menos en un piso amueblado. Desde el 1 de diciembre de 2026 lleva IVA del 10 %.' + foral, iva: true };
   }
