@@ -18,6 +18,10 @@ ni base de datos. **Los datos de cada persona se quedan en su navegador**: no se
 | `/generador-contrato/` | Casero | Borrador de contrato de vivienda, temporada o habitación |
 | `/rentabilidad-alquiler/` | Casero | Rentabilidad real con hipoteca e IRPF (reducciones nuevas del art. 23.2) |
 | `/coste-alquiler/` | Inquilino | Cuánto alquiler te puedes permitir, cuánto cuesta entrar y la nueva deducción del 10 % |
+| `/plantillas/` | Los dos | Plantillas para imprimir, en blanco o rellenas: acta de entrada e inventario, documento de finalización, contadores, muebles, reparto de gastos, pagos, llaves, mascota, convivencia y lista de documentos |
+| `/piso-compartido/` | Los dos | Contrato conjunto o por habitaciones y calculadora del reparto entre compañeros, con días sueltos |
+| `/documentos-alquiler/` | Los dos | Qué documentos es razonable pedir según el perfil del inquilino y marca de agua o tapado de datos en el navegador |
+| `/alquiler-vacacional/` | Casero | Vacacional, temporada o habitual; asistente «¿lleva IVA?», calculadora y facturas |
 | `/que-hacer/` | Los dos | Qué hacer paso a paso ante impago, averías, subidas, fianza, desahucio, estafas… |
 | `/guia/` | Los dos | La ley explicada fácil, con el registro de cambios |
 | `/indices/` | Los dos | Gráfico y tabla del IRAV y el IPC |

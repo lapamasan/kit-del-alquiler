@@ -27,6 +27,10 @@
       <li><a href="../generador-contrato/"><span data-ico="contrato"></span><span>Borrador de contrato<small>Vivienda, temporada o habitación, con la ley de 2026.</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
       <li><a href="../rentabilidad-alquiler/"><span data-ico="barras"></span><span>Rentabilidad<small>Lo que te deja de verdad, con hipoteca e impuestos.</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
       <li><a href="../modelos-cartas/?rol=casero"><span data-ico="carta"></span><span>Cartas<small>Subida, requerimiento de pago, visita, no renovar…</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
+      <li><a href="../plantillas/"><span data-ico="portapapeles"></span><span>Plantillas para imprimir<small>Inventario, acta de entrada y salida, contadores, pagos…</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
+      <li><a href="../piso-compartido/"><span data-ico="personas"></span><span>Piso compartido o de estudiantes<small>Un contrato para todos o uno por habitación, y el reparto.</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
+      <li><a href="../alquiler-vacacional/"><span data-ico="maleta"></span><span>Vacacional, temporada e IVA<small>Qué es cada uno, si lleva IVA y la factura.</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
+      <li><a href="../documentos-alquiler/"><span data-ico="documento"></span><span>Qué documentos pedir<small>Según sea asalariado, autónomo, estudiante, pensionista…</small></span><span class="flecha" aria-hidden="true">›</span></a></li>
     </ul>
   </section>
 
@@ -44,10 +48,11 @@
 
   <section class="prosa" id="seleccion">
     <h2>Elegir inquilino sin discriminar</h2>
+    <p>Lo que tiene sentido pedir depende de cada persona (asalariado, autónomo, estudiante, pensionista…): míralo en <a href="../documentos-alquiler/">Qué documentos pedir</a>. En resumen:</p>
     <p><b>Puedes pedir</b> (lo justo y necesario):</p>
     <ul class="explica">
       <li>Identificación (DNI o NIE) para el contrato.</li>
-      <li>Justificantes de ingresos: nóminas, contrato de trabajo, declaración de la renta o pensión.</li>
+      <li>Justificantes de ingresos: nóminas, contrato de trabajo o certificado de la pensión. Si es autónomo, sus últimas declaraciones trimestrales o de la renta.</li>
       <li>Referencias de alquileres anteriores, si las tiene.</li>
       <li>Un aval o garantía adicional, dentro del límite de 2 meses (1 en temporada).</li>
     </ul>
@@ -90,7 +95,7 @@
         res.innerHTML = `<div class="semaforo ${R.pct >= 70 ? 'verde' : R.pct >= 40 ? 'ambar' : 'rojo'}"><span class="luz">${R.pct >= 70 ? '✓' : '!'}</span><div>Reducción del ${R.pct} %<small>${R.motivo}</small></div></div>
           <p>Ejemplo: si tu rendimiento neto es de 6.000 €, solo tributarías por ${KA.eur(6000 * (1 - R.pct / 100))}.</p>
           <p class="ayuda">Si el inquilino es una Administración u ONG para alquiler social (70 %) o rehabilitaste la vivienda en los 2 años anteriores (60 %), se aplica la reducción mayor. Fuente: art. 23.2 LIRPF (RDL 29/2026). Orientativo.</p>
-          <div class="botones"><a class="boton" href="../rentabilidad-alquiler/">Calcular mi rentabilidad con impuestos</a><button class="boton-texto" type="button" id="otra">↺ Volver a empezar</button></div>${KA.patrocinio('gestoria')}`;
+          <div class="botones"><a class="boton" href="../rentabilidad-alquiler/">Calcular mi rentabilidad con impuestos</a>${KA.botonImprimir('#res-irpf', 'Reducción del IRPF por alquilar')}<button class="boton-texto" type="button" id="otra">↺ Volver a empezar</button></div>${KA.patrocinio('gestoria')}`;
       }
       document.getElementById('otra').addEventListener('click', iniciar);
     } });
@@ -103,8 +108,9 @@
     ['Hacer las reparaciones necesarias', 'Sin subir la renta (art. 21 LAU).'],
     ['Avisar por escrito de la subida', 'Se aplica desde el mes siguiente (art. 18.2 LAU). <a href="../subida-alquiler/?rol=casero">Calcular</a>'],
     ['Declarar los ingresos en el IRPF', 'Como rendimientos del capital inmobiliario, con sus gastos y reducciones.'],
-    ['Registro Único de Arrendamientos', 'Para alquileres de temporada y turísticos, antes de anunciar.'],
-    ['Anunciar con datos claros', 'El anuncio debe ser veraz e incluir, cuando proceda, el índice de referencia (zona tensionada), el límite de renta, el número de registro y si eres gran tenedor (art. 20 RDL 29/2026).'],
+    ['Licencia o registro de tu comunidad', 'Si alquilas como vacacional (turístico), necesitas la licencia o la inscripción que pidan tu comunidad autónoma y tu ayuntamiento. El Registro Único estatal lo anuló el Tribunal Supremo en mayo de 2026. <a href="../alquiler-vacacional/">Vacacional e IVA</a>'],
+    ['IVA en estancias cortas', 'Desde el 1/12/2026, los pisos amueblados alquilados por 30 noches o menos, o con servicios de hotel, llevan IVA del 10 %: alta en Hacienda, facturas y modelos 303 y 390. <a href="../alquiler-vacacional/#iva">¿Lo lleva el mío?</a>'],
+    ['Anunciar con datos claros', 'El anuncio debe ser veraz e incluir, cuando proceda, el índice de referencia (zona tensionada), el límite de renta, el número o código que identifica la vivienda y si eres gran tenedor (art. 20 RDL 29/2026).'],
     ['Respetar la prórroga extraordinaria', 'Si el contrato estaba vigente el 8/10/2026 y acaba antes del 31/12/2028, el inquilino al día con el pago puede pedir hasta 2 años más (DF 5.ª RDL 29/2026).'],
     ['Firmar el documento de finalización', 'Al acabar el contrato, con el estado de la vivienda (art. 36.7 LAU).'],
     ['Devolver la fianza en un mes', 'Desde la entrega de llaves; si no, genera intereses (art. 36.4 LAU).']

@@ -31,6 +31,24 @@
   KA.diasEntre = (a, b) => Math.round((b - a) / 86400000);
   KA.ym = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}`;
   KA.ymSumar = (ym, n) => { const [y, m] = ym.split('-').map(Number); return KA.ym(new Date(y, m - 1 + n, 1)); };
+  KA.diasDelMes = (anio, mes0) => new Date(anio, mes0 + 1, 0).getDate();
+  /**
+   * Parte proporcional de la renta de un mes (si se entra o se sale a mitad de mes).
+   * desde / hasta: fechas de entrada y salida (o null). Solo cuentan si caen en ese mes.
+   * metodo: 'real' (días que tiene el mes) o '30' (mes comercial de 30 días).
+   */
+  KA.prorrateo = function (renta, anio, mes0, desde, hasta, metodo) {
+    const N = KA.diasDelMes(anio, mes0);
+    const primero = new Date(anio, mes0, 1), ultimo = new Date(anio, mes0, N);
+    if ((desde && desde > ultimo) || (hasta && hasta < primero)) return { dias: 0, diasMes: N, base: metodo === '30' ? 30 : N, cuenta: 0, completo: false, importe: 0, ini: 0, fin: 0 };
+    const ini = desde && desde >= primero ? desde.getDate() : 1;
+    const fin = hasta && hasta <= ultimo ? hasta.getDate() : N;
+    const dias = Math.max(0, fin - ini + 1);
+    let base = N, cuenta = dias;
+    if (metodo === '30') { base = 30; const i30 = Math.min(ini, 30), f30 = fin === N ? 30 : Math.min(fin, 30); cuenta = Math.max(0, f30 - i30 + 1); }
+    const completo = ini === 1 && fin === N;
+    return { dias, diasMes: N, base, cuenta, completo, importe: completo ? renta : KA.redondear(renta * cuenta / base, 2), ini, fin };
+  };
 
   /* ---------- Índices oficiales (INE) ---------- */
   const I = window.INDICES || { irav: {}, ipc: {} };
@@ -208,6 +226,10 @@
     const ok = (m, ley, f) => out.push({ t: 'ok', m, ley, f });
     const mal = (m, ley, f) => out.push({ t: 'mal', m, ley, f });
     const ojo = (m, ley, f) => out.push({ t: 'ojo', m, ley, f });
+    if (d.tipo === 'vacacional') {
+      ojo('El alquiler vacacional no se rige por la Ley de Arrendamientos Urbanos: el depósito, la limpieza y las condiciones dependen de lo que se pacte y de las normas de turismo de tu comunidad autónoma. Desde el 1/12/2026, las estancias de 30 noches o menos llevan IVA del 10 %.', 'art. 5.e LAU', 'vacacional');
+      return out;
+    }
     const R = d.renta;
     if (R > 0 && Number.isFinite(d.fianza)) {
       const legal = d.tipo === 'otro' ? 2 * R : R;
@@ -237,7 +259,8 @@
      Cada entrada: [explicación fácil, norma, artículo]. Las normas enlazan al texto consolidado del BOE. */
   const NORMAS = {
     LAU: ['la Ley de Arrendamientos Urbanos', 'BOE-A-1994-26003'],
-    LBRL: ['la Ley de Bases del Régimen Local', 'BOE-A-1985-5392']
+    LBRL: ['la Ley de Bases del Régimen Local', 'BOE-A-1985-5392'],
+    LIVA: ['la Ley del IVA', 'BOE-A-1992-28740']
   };
   KA.FACIL = {
     fianza: ['La fianza es el dinero que el inquilino entrega al firmar, para cubrir posibles daños o deudas al final. En una vivienda es exactamente un mes de alquiler (en un local, dos meses). No es para el casero: en la mayoría de comunidades autónomas tiene que depositarla en un organismo oficial, y al terminar el contrato debe devolverla si todo está bien.', 'LAU', '36'],
@@ -250,7 +273,11 @@
     adelanto: ['Al empezar el contrato, el casero solo puede pedir por adelantado el alquiler de un mes. No puede exigir que se paguen varios meses de golpe. La fianza y la garantía son aparte, y tienen sus propios límites.', 'LAU', '17'],
     efectivo: ['Lo normal es pagar el alquiler por transferencia, domiciliación u otro medio electrónico, porque así queda prueba de cada pago. En efectivo solo se puede pagar si una de las dos partes no tiene cuenta bancaria y lo pide. Si se paga en efectivo, hay que pedir siempre un recibo firmado.', 'LAU', '17'],
     desistimiento: ['Desistir es irse del piso antes de que acabe el contrato. El inquilino puede hacerlo cuando lleve 6 meses (1 mes en un contrato de temporada), avisando con 30 días de antelación (10 en temporada); mejor por escrito, para tener prueba. Si cumple esos plazos, no tiene que pagar ninguna penalización, diga lo que diga el contrato.', 'LAU', '11'],
-    temporal: ['Un contrato de temporada es para estancias cortas con un motivo concreto: estudios, un trabajo de unos meses, una obra en la casa propia… Desde 2026 ese motivo tiene que ser real y poder demostrarse, y en general no puede durar más de un año. Si en realidad es la casa donde se vive, cuenta como alquiler de vivienda normal, con todos sus derechos (5 años, límite de subidas…).', 'LAU', '9 bis'],
+    vacacional: ['El alquiler vacacional (o turístico) es el de pocos días o semanas para hacer turismo, el que se anuncia en plataformas como Airbnb o Booking. No se rige por la Ley de Arrendamientos Urbanos, sino por las normas de turismo de cada comunidad autónoma (licencia, registro autonómico, requisitos del piso). Desde el 1 de diciembre de 2026, las estancias de 30 noches o menos llevan IVA del 10 %.', 'LAU', '5', 'vacacional'],
+    iva: ['Alquilar una vivienda no lleva IVA. Pero desde el 1 de diciembre de 2026 sí lo llevan, al 10 %, dos casos de pisos amueblados: si cada estancia dura 30 noches o menos, o si el propietario da servicios de hotel (limpieza durante la estancia, cambio de sábanas, desayuno…). La excepción es alquilar parte de la casa donde vive el propio dueño. Quien cobra IVA tiene que darse de alta en Hacienda, hacer facturas y presentar el IVA cada trimestre.', 'LIVA', '20', 'vacacional'],
+    compartido: ['Si un piso se alquila por habitaciones, cada persona tiene su propio contrato y su propia fianza. Desde 2026, la suma de lo que pagan todos a la vez no puede superar lo que costaría alquilar el piso entero.', 'LAU', '17'],
+    prorrateo: ['Si entras a vivir (o te vas) a mitad de mes, lo justo es pagar solo los días de ese mes. La ley no dice cómo calcularlo: vale lo que pactéis, mejor por escrito. Lo más habitual es dividir la renta entre los días que tiene ese mes y multiplicar por los días que vives; algunos usan siempre un mes de 30 días.'],
+    temporal: ['Un contrato de temporada es para estancias con un motivo concreto que te obliga a estar fuera de tu casa: estudios, un trabajo de unos meses, un tratamiento médico… Desde 2026 ese motivo tiene que ser real y poder demostrarse, y el contrato tiene que durar más de 31 días y, en general, no más de un año. Si en realidad es la casa donde se vive, cuenta como alquiler de vivienda normal, con todos sus derechos (5 años, límite de subidas…).', 'LAU', '9 bis'],
     temporalEncadenar: ['Con el mismo inquilino no se pueden firmar más de dos contratos de temporada seguidos. Si hace falta más tiempo, lo correcto es un contrato de vivienda normal.', 'LAU', '9 bis'],
     usoDistinto: ['Si lo que se alquila es un local, una oficina o un piso que no es para vivir, la ley protege menos: casi todo (duración, subidas, fianza…) depende de lo que se firme. Por eso conviene leer cada cláusula con calma.', 'LAU', '3'],
     habitacion: ['Si se alquila solo una habitación dentro de un piso, el inquilino tiene la protección de un alquiler de vivienda. Además, sumando todas las habitaciones, el casero no puede cobrar más de lo que costaría alquilar el piso entero.', 'LAU', '2'],
@@ -276,7 +303,8 @@
       const ancla = art ? '#a' + String(art).replace(' bis', '-2') : '';
       fuente = `<p class="fuente">Lo dice el artículo ${KA.esc(art)} de ${NORMAS[norma][0]}. <a href="https://www.boe.es/buscar/act.php?id=${NORMAS[norma][1]}${ancla}" target="_blank" rel="noopener">Leerlo en el BOE${KA.svg('externo', 14)}</a></p>`;
     }
-    if (extra === 'subida') fuente += `<p class="fuente">El IRAV de cada mes está en <a href="${KA.RAIZ}indices/">IPC e IRAV hoy</a>, y puedes calcular tu caso en <a href="${KA.RAIZ}subida-alquiler/">la calculadora de la subida</a>.</p>`;
+    if (extra === 'vacacional') fuente += `<p class="fuente">Comprueba tu caso en <a href="${KA.RAIZ}alquiler-vacacional/">Vacacional, temporada e IVA</a>.</p>`;
+    if (extra === 'subida') fuente +=`<p class="fuente">El IRAV de cada mes está en <a href="${KA.RAIZ}indices/">IPC e IRAV hoy</a>, y puedes calcular tu caso en <a href="${KA.RAIZ}subida-alquiler/">la calculadora de la subida</a>.</p>`;
     return `<details class="facil"><summary>¿Qué quiere decir?</summary><div class="facil-cuerpo"><p>${texto}</p>${fuente}</div></details>`;
   };
 
@@ -357,6 +385,25 @@
   };
   KA.nuevoId = () => 'v' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
   KA.nombreVivienda = (v) => v.alias || v.direccion || 'Vivienda sin nombre';
+  /* Varios inquilinos en una vivienda.
+     v.compartido: 'conjunto' (un contrato firmado por todos) | 'habitaciones' (un contrato por habitación) | vacío (uno solo).
+     v.inquilinos: [{ id, nombre, dni, email, telefono, habitacion, renta, parte, fianza, entrada, salida }] */
+  KA.inquilinosDe = (v) => {
+    if (v && Array.isArray(v.inquilinos) && v.inquilinos.length) return v.inquilinos;
+    const i = (v && v.inquilino) || {};
+    return [Object.assign({ id: 'p1' }, i, { renta: v ? v.renta : '', fianza: v ? v.fianza : '' })];
+  };
+  KA.esCompartida = (v) => !!(v && (v.compartido === 'conjunto' || v.compartido === 'habitaciones') && KA.inquilinosDe(v).length > 1);
+  /** Lo que paga cada persona al mes: en habitaciones, su renta; en contrato conjunto, su parte del total. */
+  KA.rentaPersona = (v, p) => {
+    const l = KA.inquilinosDe(v);
+    if (v.compartido === 'habitaciones') return +p.renta || 0;
+    const total = +v.renta || 0;
+    const conParte = l.filter((x) => +x.parte > 0);
+    if (conParte.length === l.length) return KA.redondear(total * (+p.parte) / 100, 2);
+    return KA.redondear(total / l.length, 2);
+  };
+  KA.nombrePersona = (p, i) => (p && p.nombre ? p.nombre : `Inquilino ${i + 1}`);
   /** Pinta un desplegable «Usar datos de…» si hay viviendas guardadas y llama a alElegir(vivienda). */
   KA.selectorVivienda = function (contenedor, alElegir) {
     if (!contenedor) return;
@@ -461,14 +508,52 @@
   KA.validarNumero = (min) => (v) => { const n = KA.leerNumero(v); return !Number.isFinite(n) || n < (min || 0) ? 'Escribe un número válido (por ejemplo: 850).' : null; };
   KA.validarFecha = (v) => (KA.parseFecha(v) ? null : 'Elige una fecha en el calendario.');
 
+  /* ---------- Imprimir o guardar en PDF ----------
+     Al imprimir solo sale la «zona de impresión»: el resto de la página se oculta (clase «imprimiendo»). */
+  let tituloOriginal = null;
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('imprimiendo');
+    if (tituloOriginal != null) { document.title = tituloOriginal; tituloOriginal = null; }
+  });
   KA.imprimir = (html, titulo) => {
     let zona = document.getElementById('zona-impresion');
     if (!zona) { zona = document.createElement('div'); zona.id = 'zona-impresion'; zona.className = 'print-only'; document.body.appendChild(zona); }
     zona.innerHTML = html;
-    const t = document.title; if (titulo) document.title = titulo;
+    document.body.classList.add('imprimiendo');
+    if (titulo) { if (tituloOriginal == null) tituloOriginal = document.title; document.title = titulo; }
     window.print();
-    setTimeout(() => { document.title = t; }, 500);
   };
+  /** Prepara una copia limpia de un trozo de la página (sin botones, con las explicaciones abiertas) y la imprime. */
+  KA.imprimirElemento = function (el, titulo) {
+    if (!el) return;
+    const copia = el.cloneNode(true);
+    // Los campos del formulario se cambian por su valor escrito (se emparejan por orden con los originales)
+    const orig = el.querySelectorAll('input, select, textarea');
+    copia.querySelectorAll('input, select, textarea').forEach((x, i) => {
+      const o = orig[i] || x;
+      if (o.type === 'hidden' || o.type === 'file') { x.remove(); return; }
+      const s = document.createElement('span');
+      if (o.type === 'checkbox' || o.type === 'radio') s.className = 'casilla' + (o.checked ? ' marcada' : '');
+      else { s.className = 'valor-campo'; s.textContent = (o.tagName === 'SELECT' ? (o.selectedOptions[0] || {}).text : o.value) || ' '; }
+      x.replaceWith(s);
+    });
+    copia.querySelectorAll('.no-print, button, .patrocinio, script, .selector-vivienda, [data-no-imprimir]').forEach((x) => x.remove());
+    copia.querySelectorAll('details').forEach((d) => d.setAttribute('open', ''));
+    copia.querySelectorAll('[id]').forEach((x) => x.removeAttribute('id'));
+    const hoyTxt = KA.fechaTexto(KA.hoy());
+    KA.imprimir(`<div class="hoja"><div class="hoja-cab"><b>Kit del Alquiler</b><span>${KA.esc(titulo || '')}${titulo ? ' · ' : ''}${hoyTxt}</span></div>
+      ${copia.innerHTML}
+      <p class="hoja-pie">Información orientativa, generada el ${hoyTxt} con la normativa estatal revisada el ${KA.REVISION_LEGAL}. No es asesoramiento jurídico, fiscal ni financiero: revisa tu caso con un profesional. Kit del Alquiler · ${KA.esc(location.host + location.pathname)}</p></div>`, titulo);
+  };
+  /** Botón «Imprimir o guardar en PDF» para un contenedor (selector CSS, o 'main' para toda la página). */
+  KA.botonImprimir = (destino, titulo, texto) => `<button type="button" class="boton secundario no-print" data-imprimir="${KA.esc(destino)}" data-titulo="${KA.esc(titulo || '')}">${KA.svg('impresora', 20)}${KA.esc(texto || 'Imprimir o guardar en PDF')}</button>`;
+  document.addEventListener('click', (ev) => {
+    const b = ev.target.closest && ev.target.closest('[data-imprimir]');
+    if (!b) return;
+    ev.preventDefault();
+    const sel = b.dataset.imprimir;
+    KA.imprimirElemento(sel === 'main' ? document.querySelector('main') : document.querySelector(sel), b.dataset.titulo || document.title.split('|')[0].trim());
+  });
 
   /* ---------- Iconos de línea (la web no usa emoticonos) ---------- */
   const ICO = {
@@ -503,7 +588,13 @@
     mano: '<path d="M8 13V5.5a1.5 1.5 0 0 1 3 0V12M11 11V4.5a1.5 1.5 0 0 1 3 0V12M14 11.5V6a1.5 1.5 0 0 1 3 0v8a7 7 0 0 1-7 7h-.5a6 6 0 0 1-5-2.7L2.8 15a1.5 1.5 0 0 1 2.4-1.8L8 16"/>',
     adios: '<path d="M10 4H5v16h5"/><path d="m15 8 4 4-4 4M19 12H9"/>',
     rayo: '<path d="M13 3 5 13.5h6.5L11 21l8-10.5h-6.5z"/>',
-    externo: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>'
+    externo: '<path d="M14 4h6v6M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/>',
+    impresora: '<path d="M7 9V3h10v6"/><rect x="3" y="9" width="18" height="8" rx="2"/><path d="M7 14h10v7H7z"/>',
+    maleta: '<rect x="3" y="7" width="18" height="13" rx="2"/><path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M3 12h18"/>',
+    documento: '<path d="M6 3h9l4 4v14H6z"/><path d="M15 3v4h4M9 12h7M9 16h7M9 8h3"/>',
+    marca: '<rect x="3" y="4" width="18" height="16" rx="2"/><path d="m7 15 3-4 3 3 2-2 3 3"/><path d="M15 8h.01"/>',
+    portapapeles: '<rect x="5" y="4" width="14" height="17" rx="2"/><path d="M9 4V3h6v1M9 10h6M9 14h6M9 18h4"/>',
+    reparto: '<circle cx="12" cy="12" r="9"/><path d="M12 3v9l6.4 6.4M12 12 5.6 18.4"/>'
   };
   KA.svg = (nombre, tam) => (ICO[nombre] ? `<svg class="ico" viewBox="0 0 24 24" width="${tam || 24}" height="${tam || 24}" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">${ICO[nombre]}</svg>` : '');
   KA.pintarIconos = (raiz) => (raiz || document).querySelectorAll('[data-ico]').forEach((el) => { if (!el.firstElementChild) el.innerHTML = KA.svg(el.dataset.ico, el.dataset.tam); });
@@ -533,8 +624,8 @@
     ['guia/', 'Guía legal']
   ];
   const PIE = [
-    ['Para inquilinos', [['inquilinos/', 'Todo para inquilinos'], ['antes-de-firmar/', 'Revisar un contrato'], ['coste-alquiler/', 'Cuánto cuesta alquilar'], ['fianza/', 'Fianza y garantías'], ['subida-alquiler/?rol=inquilino', '¿Me pueden subir?']]],
-    ['Para propietarios', [['caseros/', 'Todo para propietarios'], ['mi-alquiler/', 'Mi alquiler'], ['recibo-alquiler/', 'Recibos'], ['rentabilidad-alquiler/', 'Rentabilidad'], ['generador-contrato/', 'Borrador de contrato']]],
+    ['Para inquilinos', [['inquilinos/', 'Todo para inquilinos'], ['antes-de-firmar/', 'Revisar un contrato'], ['coste-alquiler/', 'Cuánto cuesta alquilar'], ['fianza/', 'Fianza y garantías'], ['subida-alquiler/?rol=inquilino', '¿Me pueden subir?'], ['documentos-alquiler/', 'Qué documentos te piden'], ['piso-compartido/', 'Piso compartido']]],
+    ['Para propietarios', [['caseros/', 'Todo para propietarios'], ['mi-alquiler/', 'Mi alquiler'], ['recibo-alquiler/', 'Recibos'], ['rentabilidad-alquiler/', 'Rentabilidad'], ['generador-contrato/', 'Borrador de contrato'], ['plantillas/', 'Plantillas para imprimir'], ['alquiler-vacacional/', 'Vacacional e IVA']]],
     ['Información', [['guia/', 'Guía legal 2026'], ['indices/', 'IPC e IRAV hoy'], ['como-calculamos/', 'Cómo calculamos'], ['aviso-legal/', 'Aviso legal'], ['condiciones/', 'Condiciones de uso'], ['privacidad/', 'Privacidad']]]
   ];
   function pintarCabecera() {

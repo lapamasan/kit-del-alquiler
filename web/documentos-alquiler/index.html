@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Qué documentos te pueden pedir para alquilar un piso (asalariado, autónomo, estudiante…) | Kit del Alquiler</title>
+<meta name="description" content="Qué papeles es razonable pedir a un inquilino según sea asalariado, autónomo, estudiante, pensionista, esté en paro o sea una empresa, qué es excesivo y una herramienta gratis para poner marca de agua y tapar datos en tus documentos sin subirlos a internet.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/documentos-alquiler/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Documentos para alquilar</p>
+  <h1>¿Qué documentos te pueden pedir para alquilar?</h1>
+  <p class="estrecho" style="font-size:1.1rem">No hay una lista oficial. La regla es que solo se puede pedir lo necesario para firmar el contrato y saber si podrás pagar. Elige tu caso:</p>
+  <div class="botones-grandes" id="perfiles" style="max-width:960px"></div>
+
+  <section id="resultado" aria-live="polite"></section>
+
+  <section class="prosa seccion" id="consejos">
+    <h2>Consejos para el inquilino</h2>
+    <ul class="explica">
+      <li><b>Manda copias, nunca originales</b>, y solo cuando el piso y la persona sean de verdad: con un DNI y unas nóminas se pueden cometer estafas.</li>
+      <li><b>Pon una marca de agua</b> que diga para qué es la copia, y <b>tapa los datos que no hagan falta</b>: el número de cuenta completo, el número de la Seguridad Social, embargos, cuota sindical o cualquier dato de salud. Puedes hacerlo aquí abajo.</li>
+      <li>Pregunta cuánto tiempo van a guardar tus papeles. Si al final no firmáis, puedes pedir que los borren.</li>
+      <li>Nadie te puede rechazar por tu origen, sexo, religión, orientación sexual, discapacidad, edad, enfermedad o por tener hijos.</li>
+    </ul>
+    <h2>Consejos para el propietario</h2>
+    <ul class="explica">
+      <li>Pide solo lo que necesitas para valorar si podrá pagar. Más datos no te protegen más y te obligan a custodiarlos.</li>
+      <li>Guarda los documentos en un lugar seguro y bórralos si no llegáis a firmar.</li>
+      <li>No los pases a terceros (por ejemplo, a una aseguradora) sin avisar antes al candidato.</li>
+      <li>Puedes pedir un aval o una garantía adicional, pero con límites: como mucho 2 meses de renta (1 en temporada), además de la fianza.</li>
+    </ul>
+    <p class="fuente">Lo dice el principio de «minimización de datos» del artículo 5.1.c del Reglamento General de Protección de Datos: solo los datos «adecuados, pertinentes y limitados» a lo necesario. <a href="https://www.boe.es/buscar/doc.php?id=DOUE-L-2016-80807" target="_blank" rel="noopener">Leerlo en el BOE</a>. La igualdad de trato está en la <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2022-11589" target="_blank" rel="noopener">Ley 15/2022</a>. Esta lista es orientativa: la Agencia Española de Protección de Datos no publica una lista cerrada.</p>
+  </section>
+
+  <h2 id="marca">Marca de agua y tapar datos</h2>
+  <p class="estrecho">Elige una foto o un PDF de tu documento. Escribe para qué es la copia y, si quieres, tapa los datos que no hagan falta arrastrando el dedo o el ratón. <b>Todo se hace en tu dispositivo: el archivo no se sube a ningún sitio.</b></p>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-marca" autocomplete="off" onsubmit="return false">
+      <div class="campo"><span class="etiqueta">1. Tu documento (foto o PDF)</span><label class="boton secundario" style="cursor:pointer">Elegir archivo<input type="file" id="archivo" accept="image/*,application/pdf" hidden></label> <span id="nombre-archivo" class="fuente"></span></div>
+      <div class="campo"><label>2. Texto de la marca de agua<input type="text" name="texto" placeholder="Solo para el alquiler de la calle Mayor 3"></label><div class="ayuda">Se añade la fecha de hoy al final.</div></div>
+      <div class="fila"><div class="campo"><label>Tamaño<select name="tam"><option value="0.035">Pequeño</option><option value="0.05" selected>Mediano</option><option value="0.07">Grande</option></select></label></div>
+        <div class="campo"><label>Color<select name="color"><option value="60,60,60">Gris</option><option value="31,58,95">Azul</option><option value="179,38,30">Rojo</option></select></label></div></div>
+      <div class="campo"><label>Intensidad<input type="range" name="opacidad" min="0.12" max="0.6" step="0.02" value="0.3"></label></div>
+      <div class="campo"><span class="etiqueta">3. Tapar datos</span><label><input type="checkbox" name="tapar" checked> Arrastra sobre el documento para tapar con una franja negra</label>
+        <div class="botones" style="margin:6px 0 0"><button type="button" class="boton-texto" id="deshacer">Deshacer la última franja</button></div></div>
+      <div class="botones"><button type="button" class="boton" id="descargar" disabled>Descargar (JPG)</button><button type="button" class="boton secundario" id="imprimir-marca" disabled>Imprimir o guardar en PDF</button></div>
+      <p class="ayuda">Al descargar se crea una imagen nueva: lo que tapes ya no se puede recuperar.</p>
+    </form>
+    <section class="tarjeta" id="vista-marca"><p class="fuente">Aquí verás tu documento con la marca de agua.</p></section>
+  </div>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script>
+(function () {
+  /* Qué se puede pedir según el perfil. Cada lista: [documento, explicación corta] */
+  const P = {
+    asalariado: { t: 'Trabajo por cuenta ajena', i: 'cartera',
+      si: [['DNI o NIE', 'Para identificarte en el contrato.'], ['Las últimas 2 o 3 nóminas', 'Muestran lo que cobras cada mes.'], ['Contrato de trabajo o certificado de la empresa', 'Con el tipo de contrato y la antigüedad.']],
+      aveces: [['Informe de vida laboral', 'Enseña todos tus empleos anteriores. Suele bastar con el certificado de la empresa.'], ['Declaración de la renta', 'Tiene muchos datos personales: tapa lo que no haga falta.'], ['Referencias de un casero anterior', 'Si las tienes.']],
+      no: [['Movimientos o extractos del banco', 'Dicen en qué gastas tu dinero: no es necesario.'], ['Datos de salud, afiliación sindical, religión o ideología', 'Son datos especialmente protegidos.'], ['Contraseñas o acceso a tu banca online', 'Nunca.']] },
+    autonomo: { t: 'Autónomo', i: 'herramienta',
+      si: [['DNI o NIE', 'Para identificarte en el contrato.'], ['Última declaración de la renta', 'Es lo que mejor muestra lo que ganas. Tapa lo que no haga falta.'], ['Últimas declaraciones trimestrales', 'Pagos fraccionados del IRPF (modelo 130 o 131) o IVA (modelo 303).'], ['Alta como autónomo', 'En Hacienda (modelo 036 o 037) o en la Seguridad Social.']],
+      aveces: [['Resumen anual del IVA (modelo 390)', 'Si te lo piden para ver el año entero.'], ['Certificado de estar al corriente con Hacienda y la Seguridad Social', 'Se descarga gratis en sus sedes electrónicas.'], ['Aval o garantía adicional', 'Como mucho 2 meses de renta (1 en temporada), además de la fianza.']],
+      no: [['Tu contabilidad completa o las facturas de tus clientes', 'Contienen datos de otras personas.'], ['Movimientos del banco, personales o del negocio', 'No son necesarios.']] },
+    estudiante: { t: 'Estudiante', i: 'libro',
+      si: [['DNI, NIE o pasaporte', 'Para identificarte en el contrato.'], ['Matrícula o carta de admisión', 'Justifica un contrato de temporada por estudios.'], ['Datos de quien te avala y sus ingresos', 'Si no tienes ingresos propios: sus nóminas o su pensión.'], ['Resolución de tu beca', 'Si tienes una.']],
+      aveces: [['Garantía adicional', 'Como mucho 1 mes en temporada (2 en vivienda habitual), además de la fianza.'], ['Aval bancario', 'Otra forma de garantía, con los mismos límites.']],
+      no: [['Notas o expediente académico', 'No dicen nada de si podrás pagar.'], ['Datos de toda tu familia', 'Solo de quien vaya a firmar como avalista.'], ['Pagar varios meses por adelantado', 'Solo se puede pedir por adelantado un mes de renta.']] },
+    pensionista: { t: 'Pensionista', i: 'reloj',
+      si: [['DNI o NIE', 'Para identificarte en el contrato.'], ['Certificado de la pensión', 'Se descarga en la Seguridad Social. También vale el recibo del banco.']],
+      aveces: [['Declaración de la renta', 'Si tienes otros ingresos que quieras demostrar.']],
+      no: [['Informes médicos o de dependencia', 'Son datos de salud, especialmente protegidos.'], ['Datos de tus hijos o herederos', 'No son necesarios.']] },
+    paro: { t: 'En paro o con prestación', i: 'monedero',
+      si: [['DNI o NIE', 'Para identificarte en el contrato.'], ['Certificado de la prestación o del subsidio', 'Del SEPE, con la cantidad y hasta cuándo la cobras.'], ['Otros ingresos', 'Por ejemplo, una pensión o un alquiler que cobres.']],
+      aveces: [['Datos de un avalista y sus ingresos', 'Si tus ingresos no llegan.'], ['Garantía adicional', 'Como mucho 2 meses de renta (1 en temporada).']],
+      no: [['El motivo por el que te despidieron', 'No es necesario.'], ['Datos de salud', 'Son datos especialmente protegidos.']] },
+    empresa: { t: 'Una empresa', i: 'balanza',
+      si: [['NIF de la empresa', 'Para identificarla en el contrato.'], ['Escritura o certificado del Registro Mercantil', 'Y los poderes de quien firma.'], ['DNI de quien firma', 'El administrador o apoderado.'], ['Últimas cuentas anuales', 'Están depositadas en el Registro Mercantil.']],
+      aveces: [['Impuesto de sociedades', 'Si las cuentas no bastan.'], ['Aval bancario', 'Con los límites que se pacten.']],
+      no: [['Datos personales de los trabajadores', 'Más allá de quién va a vivir, si la vivienda es para un empleado.']], nota: 'empresa' }
+  };
+  const cont = document.getElementById('perfiles'), res = document.getElementById('resultado');
+  cont.innerHTML = Object.keys(P).map((k) => `<button type="button" class="opcion-grande" data-perfil="${k}"><span class="opcion-icono">${KA.svg(P[k].i)}</span><span>${P[k].t}</span></button>`).join('');
+  const lista = (l, cls) => `<ul class="lista-check">${l.map(([d, x]) => `<li><span class="luz-mini ${cls}"></span><div><b>${d}</b><br><span class="fuente">${x}</span></div></li>`).join('')}</ul>`;
+  function mostrar(k) {
+    const p = P[k];
+    cont.querySelectorAll('[data-perfil]').forEach((b) => b.setAttribute('aria-pressed', b.dataset.perfil === k));
+    res.innerHTML = `<div class="prosa seccion" id="hoja-docs">
+      <h2>Si eres: ${p.t.toLowerCase()}</h2>
+      <h3>Lo normal que te pidan</h3>${lista(p.si, 'ok')}
+      <h3>A veces lo piden (puedes negociarlo o tapar datos)</h3>${lista(p.aveces, 'ojo')}
+      <h3>No te lo deberían pedir</h3>${lista(p.no, 'mal')}
+      ${p.nota ? KA.explicacion(p.nota) : ''}
+      <h3>Tu lista para preparar los papeles</h3>
+      <ul class="explica" style="list-style:none;padding-left:0">${p.si.map(([d]) => `<li style="display:flex;align-items:flex-start;gap:6px;margin:6px 0"><span class="casilla"></span>${d}</li>`).join('')}</ul>
+      <div class="botones">${KA.botonImprimir('#hoja-docs', 'Documentos para alquilar: ' + p.t.toLowerCase())}<a class="boton secundario" href="#marca">Poner marca de agua</a></div>
+    </div>`;
+    KA.guardar('perfil-docs', k);
+  }
+  cont.addEventListener('click', (ev) => { const b = ev.target.closest('[data-perfil]'); if (!b) return; mostrar(b.dataset.perfil); res.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  const q = new URLSearchParams(location.search).get('perfil');
+  if (P[q]) mostrar(q); else if (P[KA.cargar('perfil-docs', '')]) mostrar(KA.cargar('perfil-docs', ''));
+})();
+</script>
+<script src="../assets/marca-agua.js"></script>
+</body>
+</html>

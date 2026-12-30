@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plantillas de alquiler para imprimir gratis: inventario, acta de entrada y salida, contadores, reparto de gastos | Kit del Alquiler</title>
+<meta name="description" content="Plantillas gratis para imprimir o guardar en PDF: acta de entrada e inventario, documento de finalización del alquiler, lectura de contadores, inventario de muebles, reparto de gastos entre compañeros, registro de pagos, entrega de llaves, autorización de mascota y más.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/plantillas/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Plantillas para imprimir</p>
+  <h1>Plantillas para imprimir</h1>
+  <p class="estrecho" style="font-size:1.1rem">Imprímelas en blanco para rellenarlas a mano o pon antes tus datos y saldrán ya escritos. Para guardarlas en PDF, elige «Guardar como PDF» al imprimir.</p>
+  <div id="selector-vivienda" class="estrecho"></div>
+  <details class="tarjeta estrecho" id="det-datos"><summary>Poner mis datos (opcional)</summary>
+    <form id="f-datos" autocomplete="off" style="margin-top:12px">
+      <div class="campo"><label>Dirección de la vivienda<input type="text" name="direccion"></label></div>
+      <div class="fila"><div class="campo"><label>Propietario<input type="text" name="casero"></label></div>
+        <div class="campo"><label>Inquilino o inquilinos<input type="text" name="inquilinos" placeholder="Separados por comas"></label></div></div>
+      <div class="fila"><div class="campo"><label>Ciudad<input type="text" name="ciudad"></label></div>
+        <div class="campo"><label>Fecha<input type="date" name="fecha"></label></div></div>
+      <div class="campo"><label><input type="checkbox" name="blanco"> Imprimir siempre en blanco, aunque haya datos</label></div>
+    </form>
+  </details>
+  <ul class="lista-herr" id="lista-plantillas" style="margin-top:18px"></ul>
+  <section id="vista-plantilla" class="seccion" aria-live="polite"></section>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script>
+(function () {
+  const f = document.getElementById('f-datos'), vista = document.getElementById('vista-plantilla');
+  const e = KA.esc;
+  let estancias = null, contadores = null;
+  const guardado = KA.cargar('plantillas-datos', null); if (guardado) KA.rellenarForm(f, guardado);
+  const datos = () => { const d = KA.leerForm(f); if (d.blanco) return { blanco: true }; return d; };
+  const b = (v, cls) => (v && String(v).trim() ? e(v) : `<span class="en-blanco ${cls || ''}"></span>`);
+  const fechaTxt = (d) => { const x = KA.parseFecha(d.fecha); return x ? KA.fechaTexto(x) : '<span class="en-blanco corto"></span> de <span class="en-blanco corto"></span> de 20<span class="en-blanco corto" style="min-width:40px"></span>'; };
+  const cab = (d) => `<p><b>Vivienda:</b> ${b(d.direccion, 'largo')}</p><div class="fila"><p style="margin:4px 0"><b>Propietario:</b> ${b(d.casero)}</p><p style="margin:4px 0"><b>Inquilino(s):</b> ${b(d.inquilinos)}</p></div>`;
+  const nombresInq = (d) => (d.inquilinos || '').split(',').map((x) => x.trim()).filter(Boolean);
+  const firmas = (d, extra) => { const inq = nombresInq(d); const l = ['El propietario' + (d.casero ? ': ' + e(d.casero) : '')].concat(inq.length ? inq.map((x) => 'Inquilino: ' + e(x)) : ['El inquilino']).concat(extra || []); return `<div class="firmas" style="flex-wrap:wrap">${l.map((x) => `<div style="flex:1 1 40%">${x}</div>`).join('')}</div>`; };
+  const lugarFecha = (d) => `<p style="margin-top:18px">En ${b(d.ciudad)}, a ${fechaTxt(d)}.</p>`;
+  const casillas = (l) => l.map((x) => `<span style="white-space:nowrap;margin-right:14px"><span class="casilla"></span>${x}</span>`).join('');
+  const filasVacias = (n, cols) => Array.from({ length: n }, () => `<tr>${'<td></td>'.repeat(cols)}</tr>`).join('');
+  const EST = ['Entrada y pasillo', 'Salón', 'Cocina', 'Baño', 'Dormitorio 1', 'Dormitorio 2', 'Dormitorio 3', 'Terraza o tendedero'];
+
+  const PL = [
+    { id: 'entrada', ico: 'llave', t: 'Acta de entrada e inventario', s: 'Cómo está la vivienda el día que se entregan las llaves.', html: (d) => `
+      <h1>Acta de entrada e inventario</h1>${cab(d)}
+      <p>Las partes revisan juntas la vivienda en el momento de entregar las llaves y dejan constancia de su estado. Se adjuntan fotografías fechadas.</p>
+      <table class="tabla-plantilla"><thead><tr><th style="width:24%">Estancia</th><th style="width:30%">Estado</th><th>Observaciones (golpes, manchas, lo que no funciona…)</th></tr></thead><tbody>
+      ${(estancias && estancias.length ? estancias : EST).map((x) => `<tr><td>${e(x)}</td><td>${casillas(['Bien', 'Desgaste', 'Dañado'])}</td><td></td></tr>`).join('')}${filasVacias(2, 3)}</tbody></table>
+      <h3>Contadores</h3><table class="tabla-plantilla"><thead><tr><th>Suministro</th><th>Nº de contador</th><th>Lectura</th></tr></thead><tbody>
+      <tr><td>Luz</td><td></td><td>${contadores && contadores.luz ? e(contadores.luz) + ' kWh' : ''}</td></tr><tr><td>Agua</td><td></td><td>${contadores && contadores.agua ? e(contadores.agua) + ' m³' : ''}</td></tr><tr><td>Gas</td><td></td><td>${contadores && contadores.gas ? e(contadores.gas) + ' m³' : ''}</td></tr></tbody></table>
+      <p><b>Llaves y mandos que se entregan:</b> <span class="en-blanco largo"></span></p>
+      <p><b>Otras observaciones:</b></p><span class="en-blanco largo"></span><span class="en-blanco largo"></span>
+      ${lugarFecha(d)}${firmas(d)}` },
+    { id: 'salida', ico: 'adios', t: 'Acta de salida (documento de finalización)', s: 'El estado de la vivienda al terminar y la devolución de la fianza.', html: (d) => `
+      <h1>Documento de finalización del arrendamiento</h1>
+      <p style="font-size:10pt">Artículo 36.7 de la Ley de Arrendamientos Urbanos. Si no se firma, o si no recoge desperfectos, se presume que la vivienda se devolvió en buen estado, salvo prueba en contrario.</p>${cab(d)}
+      <p><b>Fecha del contrato:</b> <span class="en-blanco"></span> &nbsp; <b>Fecha de entrega de las llaves:</b> <span class="en-blanco"></span></p>
+      <table class="tabla-plantilla"><thead><tr><th style="width:24%">Estancia</th><th style="width:30%">Estado</th><th>Desperfectos (más allá del uso normal)</th></tr></thead><tbody>
+      ${(estancias && estancias.length ? estancias : EST).map((x) => `<tr><td>${e(x)}</td><td>${casillas(['Igual', 'Desgaste', 'Dañado'])}</td><td></td></tr>`).join('')}</tbody></table>
+      <h3>Lectura final de contadores</h3><p>Luz: <span class="en-blanco corto"></span> kWh · Agua: <span class="en-blanco corto"></span> m³ · Gas: <span class="en-blanco corto"></span> m³</p>
+      <h3>Fianza</h3>
+      <table class="tabla-plantilla"><tbody><tr><td style="width:55%">Fianza entregada al firmar</td><td></td></tr><tr><td>Cantidades a descontar (con su justificante)</td><td></td></tr><tr><td><b>Cantidad a devolver</b></td><td></td></tr><tr><td>Cuenta (IBAN) para la devolución</td><td></td></tr></tbody></table>
+      <p style="font-size:10pt">La fianza debe devolverse en el plazo de un mes desde la entrega de las llaves; después, el saldo devenga el interés legal del dinero (art. 36.4 LAU).</p>
+      <p>Las partes dan por terminado el contrato y ${casillas(['no tienen nada más que reclamarse', 'quedan pendientes las cantidades indicadas'])}</p>
+      ${lugarFecha(d)}${firmas(d)}` },
+    { id: 'contadores', ico: 'rayo', t: 'Lectura de contadores', s: 'Para apuntar las lecturas al entrar, al salir o cuando cambia un inquilino.', html: (d) => `
+      <h1>Lectura de contadores</h1>${cab(d)}
+      <p>Motivo: ${casillas(['Entrada', 'Salida', 'Cambio de inquilino', 'Otro'])}</p>
+      <table class="tabla-plantilla"><thead><tr><th>Suministro</th><th>Compañía</th><th>Nº de contador o CUPS</th><th>Lectura</th><th>Foto</th></tr></thead><tbody>
+      <tr><td>Luz</td><td></td><td></td><td>kWh</td><td>${casillas(['Sí'])}</td></tr><tr><td>Agua</td><td></td><td></td><td>m³</td><td>${casillas(['Sí'])}</td></tr><tr><td>Gas</td><td></td><td></td><td>m³</td><td>${casillas(['Sí'])}</td></tr><tr><td>Calefacción</td><td></td><td></td><td></td><td>${casillas(['Sí'])}</td></tr></tbody></table>
+      <p style="font-size:10pt">Consejo: haz una foto de cada contador en la que se vea la fecha.</p>
+      ${lugarFecha(d)}${firmas(d)}` },
+    { id: 'muebles', ico: 'casa', t: 'Inventario de muebles y electrodomésticos', s: 'Todo lo que hay en el piso, con su estado.', html: (d) => `
+      <h1>Inventario de muebles y electrodomésticos</h1>${cab(d)}
+      <table class="tabla-plantilla"><thead><tr><th style="width:18%">Estancia</th><th style="width:26%">Mueble o aparato</th><th style="width:8%">Cant.</th><th style="width:22%">Estado</th><th>Observaciones</th></tr></thead><tbody>${filasVacias(22, 5)}</tbody></table>
+      ${lugarFecha(d)}${firmas(d)}` },
+    { id: 'reparto', ico: 'reparto', t: 'Reparto de gastos entre compañeros', s: 'Quién paga qué cada mes en un piso compartido.', html: (d) => `
+      <h1>Reparto de gastos del piso</h1><p><b>Vivienda:</b> ${b(d.direccion, 'largo')}</p><p><b>Mes:</b> <span class="en-blanco"></span></p>
+      <table class="tabla-plantilla"><thead><tr><th style="width:22%">Persona</th><th>Alquiler</th><th>Luz</th><th>Agua</th><th>Gas</th><th>Internet</th><th>Otros</th><th>Total</th><th>Pagado</th></tr></thead><tbody>
+      ${(nombresInq(d).length ? nombresInq(d) : Array(6).fill('')).map((x) => `<tr><td>${e(x)}</td>${'<td></td>'.repeat(7)}<td><span class="casilla"></span></td></tr>`).join('')}
+      <tr class="total"><td>Total del piso</td>${'<td></td>'.repeat(8)}</tr></tbody></table>
+      <p><b>Cómo repartimos:</b> ${casillas(['A partes iguales', 'Según la habitación', 'Otro'])}</p>
+      <p><b>A quién se paga y cuándo:</b> <span class="en-blanco largo"></span></p>
+      <p style="font-size:10pt">Calcula el reparto automático, con los días de quien entra o se va a mitad de mes, en kitdelalquiler: Piso compartido.</p>
+      <div class="firmas" style="flex-wrap:wrap">${(nombresInq(d).length ? nombresInq(d) : Array(4).fill('')).map((x) => `<div style="flex:1 1 40%">${x ? e(x) : 'Nombre y firma'}</div>`).join('')}</div>` },
+    { id: 'pagos', ico: 'euro', t: 'Registro de pagos del alquiler', s: 'Un año entero de pagos en una hoja.', html: (d) => `
+      <h1>Registro de pagos del alquiler</h1>${cab(d)}<p><b>Año:</b> <span class="en-blanco corto"></span> &nbsp; <b>Renta mensual:</b> <span class="en-blanco corto"></span> €</p>
+      <table class="tabla-plantilla"><thead><tr><th style="width:18%">Mes</th><th>Importe</th><th>Fecha de pago</th><th>Forma de pago</th><th>Recibo entregado</th></tr></thead><tbody>
+      ${KA.MESES.map((m) => `<tr><td>${m.charAt(0).toUpperCase() + m.slice(1)}</td><td></td><td></td><td></td><td><span class="casilla"></span></td></tr>`).join('')}
+      <tr class="total"><td>Total</td><td></td><td></td><td></td><td></td></tr></tbody></table>` },
+    { id: 'llaves', ico: 'llave', t: 'Entrega de llaves', s: 'Justificante de las llaves y mandos que se entregan o se devuelven.', html: (d) => `
+      <h1>Entrega de llaves</h1>${cab(d)}
+      <p>${casillas(['El propietario entrega al inquilino', 'El inquilino devuelve al propietario'])}</p>
+      <table class="tabla-plantilla"><thead><tr><th>Llave o mando</th><th style="width:16%">Cantidad</th><th>Observaciones</th></tr></thead><tbody>
+      <tr><td>Puerta de la vivienda</td><td></td><td></td></tr><tr><td>Portal</td><td></td><td></td></tr><tr><td>Buzón</td><td></td><td></td></tr><tr><td>Garaje (llave o mando)</td><td></td><td></td></tr><tr><td>Trastero</td><td></td><td></td></tr>${filasVacias(2, 3)}</tbody></table>
+      ${lugarFecha(d)}${firmas(d)}` },
+    { id: 'mascota', ico: 'mano', t: 'Autorización para tener una mascota', s: 'Permiso del propietario por escrito, con sus condiciones.', html: (d) => `
+      <h1>Autorización para tener un animal de compañía</h1>${cab(d)}
+      <p>El propietario autoriza al inquilino a tener en la vivienda el siguiente animal de compañía:</p>
+      <table class="tabla-plantilla"><tbody><tr><td style="width:30%">Especie y raza</td><td></td></tr><tr><td>Nombre</td><td></td></tr><tr><td>Nº de microchip (si tiene)</td><td></td></tr></tbody></table>
+      <p>Condiciones:</p><ol>
+        <li>El inquilino se hace responsable de los daños que el animal cause en la vivienda y de las molestias a los vecinos, y cumplirá las normas de la comunidad de propietarios y del ayuntamiento.</li>
+        <li>Al terminar el contrato, la vivienda se devolverá limpia y en el mismo estado, salvo el desgaste normal.</li>
+        <li>Esta autorización no cambia la fianza ni la renta del contrato.</li>
+        <li>Otras condiciones: <span class="en-blanco largo"></span></li></ol>
+      ${lugarFecha(d)}${firmas(d)}` },
+    { id: 'convivencia', ico: 'personas', t: 'Normas de convivencia del piso compartido', s: 'Limpieza, visitas, ruido y gastos, acordados entre todos.', html: (d) => `
+      <h1>Normas de convivencia del piso</h1><p><b>Vivienda:</b> ${b(d.direccion, 'largo')}</p>
+      <h3>Limpieza</h3><p>Turnos de limpieza de cocina, baño y salón: <span class="en-blanco largo"></span><span class="en-blanco largo"></span></p>
+      <h3>Visitas</h3><p>Invitados que se quedan a dormir: ${casillas(['Avisando antes', 'Como mucho', 'Otro'])} <span class="en-blanco corto"></span> noches seguidas.</p>
+      <h3>Silencio</h3><p>Horas de descanso: de <span class="en-blanco corto"></span> a <span class="en-blanco corto"></span>.</p>
+      <h3>Gastos y compras comunes</h3><p><span class="en-blanco largo"></span><span class="en-blanco largo"></span></p>
+      <h3>Si se rompe algo en las zonas comunes</h3><p><span class="en-blanco largo"></span></p>
+      <h3>Otras normas</h3><p><span class="en-blanco largo"></span><span class="en-blanco largo"></span><span class="en-blanco largo"></span></p>
+      <p style="font-size:10pt">Estas normas son un acuerdo entre quienes viven en el piso. No cambian lo que dice el contrato de alquiler.</p>
+      <div class="firmas" style="flex-wrap:wrap">${(nombresInq(d).length ? nombresInq(d) : Array(4).fill('')).map((x) => `<div style="flex:1 1 40%">${x ? e(x) : 'Nombre y firma'}</div>`).join('')}</div>` },
+    { id: 'documentos', ico: 'documento', t: 'Lista de documentos', s: 'Lo que entrega cada parte al firmar el contrato.', html: (d) => `
+      <h1>Lista de documentos para firmar el alquiler</h1>${cab(d)}
+      <h3>Entrega el propietario</h3><ul style="list-style:none;padding-left:0">${['Contrato firmado (una copia para cada parte)', 'Certificado de eficiencia energética', 'Acta de entrada e inventario, con fotos', 'Cédula de habitabilidad (en las comunidades que la exigen)', 'Recibo de la fianza y del primer mes', 'Justificante del depósito de la fianza (cuando se haga)', 'Llaves y mandos', 'Normas de la comunidad de propietarios, si las hay'].map((x) => `<li style="margin:6px 0"><span class="casilla"></span>${x}</li>`).join('')}</ul>
+      <h3>Entrega el inquilino</h3><ul style="list-style:none;padding-left:0">${['Copia del DNI o NIE', 'Justificante de ingresos (según su caso: nóminas, pensión, declaración de la renta…)', 'Datos y justificantes del avalista, si lo hay', 'Fianza (un mes de renta) y, si se pacta, garantía adicional', 'Primer mes de renta', 'Datos para notificaciones: teléfono y correo electrónico'].map((x) => `<li style="margin:6px 0"><span class="casilla"></span>${x}</li>`).join('')}</ul>
+      <p style="font-size:10pt">Qué documentos tiene sentido pedir según sea asalariado, autónomo, estudiante, pensionista o empresa: kitdelalquiler, «Qué documentos te piden».</p>` }
+  ];
+  document.getElementById('lista-plantillas').innerHTML = PL.map((p) => `<li><a href="#${p.id}" data-pl="${p.id}"><span>${KA.svg(p.ico)}</span><span>${p.t}<small>${p.s}</small></span><span class="flecha" aria-hidden="true">›</span></a></li>`).join('');
+  const hoja = (p) => `<div class="hoja">${p.html(datos())}<p class="hoja-pie">Plantilla orientativa de Kit del Alquiler. No es asesoramiento jurídico: adáptala a tu caso.</p></div>`;
+  function ver(id) {
+    const p = PL.find((x) => x.id === id); if (!p) { vista.innerHTML = ''; return; }
+    vista.innerHTML = `<div class="botones no-print" style="justify-content:space-between;align-items:center"><h2 style="margin:0">${p.t}</h2><span><button type="button" class="boton" id="imp-pl">${KA.svg('impresora', 20)}Imprimir o guardar en PDF</button></span></div>
+      <div class="carta tarjeta" style="margin-top:12px;overflow:auto">${hoja(p)}</div>`;
+    document.getElementById('imp-pl').addEventListener('click', () => KA.imprimir(hoja(p), p.t));
+  }
+  const actual = () => location.hash.slice(1);
+  window.addEventListener('hashchange', () => { ver(actual()); if (actual()) vista.scrollIntoView({ behavior: 'smooth', block: 'start' }); });
+  f.addEventListener('input', () => { KA.guardar('plantillas-datos', KA.leerForm(f)); ver(actual()); });
+  f.addEventListener('change', () => { KA.guardar('plantillas-datos', KA.leerForm(f)); ver(actual()); });
+  KA.selectorVivienda(document.getElementById('selector-vivienda'), (v) => {
+    if (!v) return;
+    const inq = KA.inquilinosDe(v).map((p, i) => p.nombre || '').filter(Boolean).join(', ');
+    KA.rellenarForm(f, { direccion: v.direccion || '', casero: (v.casero && v.casero.nombre) || '', inquilinos: inq });
+    estancias = v.inventario && v.inventario.estancias && v.inventario.estancias.length ? v.inventario.estancias.map((s) => s.nombre) : null;
+    contadores = v.inventario && v.inventario.contadores ? v.inventario.contadores : null;
+    document.getElementById('det-datos').open = true;
+    ver(actual());
+  });
+  ver(actual());
+})();
+</script>
+</body>
+</html>

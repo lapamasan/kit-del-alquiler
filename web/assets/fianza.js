@@ -12,7 +12,7 @@
 
   const PASOS = [
     { id: 'tipo', pregunta: '¿Qué tipo de alquiler es?', tipo: 'opciones', opciones: [
-      { v: 'habitual', t: 'Vivienda para vivir' }, { v: 'temporal', t: 'De temporada', sub: 'Estudios, trabajo temporal…' }, { v: 'otro', t: 'Local u oficina' }] },
+      { v: 'habitual', t: 'Vivienda para vivir' }, { v: 'temporal', t: 'De temporada', sub: 'Más de un mes: estudios, trabajo temporal…' }, { v: 'vacacional', t: 'Vacacional', sub: 'Pocos días o semanas, para turismo' }, { v: 'otro', t: 'Local u oficina' }] },
     { id: 'renta', pregunta: '¿Cuánto es el alquiler al mes?', tipo: 'numero', placeholder: 'Ej.: 900', validar: KA.validarNumero(1) },
     { id: 'fianza', pregunta: '¿Cuánto te piden de fianza?', ayuda: 'Solo la fianza. Si además te piden aval o depósito, te lo preguntamos ahora.', tipo: 'numero', placeholder: 'Ej.: 900', validar: KA.validarNumero(0) },
     { id: 'garantia', pregunta: '¿Te piden algo más como garantía?', ayuda: 'Un aval bancario, un depósito extra, «otra fianza»… Escribe el total en euros, o 0 si no.', tipo: 'numero', placeholder: '0', validar: KA.validarNumero(0) },
@@ -47,7 +47,7 @@
           <div class="aviso info">Para entrar te piden en total unos <b>${KA.eur(entrar)}</b> (fianza, garantías y ${d.adelantoMeses > 1 ? d.adelantoMeses + ' meses de renta' : 'el primer mes'}).</div>
           ${d.honorariosAgencia ? '<div class="botones"><button class="boton" type="button" data-carta="gastos-agencia">Carta para reclamar los gastos de agencia</button></div>' : ''}
           <p class="ayuda">Si algo no es legal, puedes decirlo antes de firmar. Si ya has pagado, puedes reclamarlo por escrito y, si no te hacen caso, acudir a consumo de tu comunidad autónoma.</p>
-          <div class="botones"><button class="boton-texto" type="button" id="otra">↺ Volver a empezar</button></div>`;
+          <div class="botones">${KA.botonImprimir('#res-fianza', 'Comprobación de la fianza y las condiciones')}<button class="boton-texto" type="button" id="otra">Volver a empezar</button></div>`;
         document.getElementById('otra').addEventListener('click', () => iniciar());
         res.querySelectorAll('[data-carta]').forEach((b) => b.addEventListener('click', () => KA.editorCarta(zonaCarta, b.dataset.carta, KA.datosCartaDeVivienda(vivienda, 'inquilino'), { scroll: true, abierto: true })));
       }
@@ -71,7 +71,7 @@
     else html = `<div class="semaforo rojo"><span class="luz">!</span><div>${d.devuelta === 'si' ? 'Te la devolvieron tarde' : 'Ya ha pasado el plazo'}: ${dias} días de retraso.<small>El plazo acabó el ${KA.fechaTexto(limite)}.</small></div></div>
       <div class="resumen"><div><b>${KA.eur(saldo)}</b><span>fianza a devolver</span></div><div><b>${KA.eur(interes)}</b><span>intereses (${KA.pct(KA.LEY.interesLegal)} anual)</span></div></div>`;
     if (desc > 0) html += `<div class="aviso ojo">Te descuentan ${KA.eur(desc)}. Pide por escrito el detalle y los justificantes. El desgaste por el uso normal no se puede cobrar.</div>`;
-    html += `<div class="botones"><button class="boton" type="button" id="carta-fianza">Carta para reclamar la fianza</button></div>
+    html += `<div class="botones"><button class="boton" type="button" id="carta-fianza">Carta para reclamar la fianza</button>${KA.botonImprimir('#res-dev', 'Devolución de la fianza')}</div>
       <p class="fuente">Interés legal del dinero de 2026: ${KA.pct(KA.LEY.interesLegal)} (art. 36.4 LAU). Cálculo orientativo por días.</p>`;
     resDev.innerHTML = html;
     document.getElementById('carta-fianza').addEventListener('click', () => {
@@ -82,7 +82,7 @@
 
   KA.selectorVivienda(document.getElementById('selector-vivienda'), (v) => {
     vivienda = v; if (!v) return;
-    iniciar({ tipo: v.tipo === 'otro' ? 'otro' : v.tipo === 'temporal' ? 'temporal' : 'habitual', renta: v.renta ? String(v.renta).replace('.', ',') : '', fianza: v.fianza ? String(v.fianza).replace('.', ',') : '', garantia: v.garantia ? String(v.garantia).replace('.', ',') : '0' });
+    iniciar({ tipo: ['otro', 'temporal', 'vacacional'].includes(v.tipo) ? v.tipo : 'habitual', renta: v.renta ? String(v.renta).replace('.', ',') : '', fianza: v.fianza ? String(v.fianza).replace('.', ',') : '', garantia: v.garantia ? String(v.garantia).replace('.', ',') : '0' });
     if (v.fianza) fdev.fianza.value = String(v.fianza).replace('.', ',');
     if (v.salida && v.salida.fechaLlaves) fdev.llaves.value = v.salida.fechaLlaves;
     calcularDevolucion();

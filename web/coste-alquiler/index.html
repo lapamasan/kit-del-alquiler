@@ -18,6 +18,7 @@
     <a class="opcion-grande" style="text-decoration:none" href="#permitir"><span class="opcion-icono" data-ico="calculadora"></span><span>¿Cuánto puedo pagar?</span></a>
     <a class="opcion-grande" style="text-decoration:none" href="#entrar"><span class="opcion-icono" data-ico="llave"></span><span>¿Cuánto necesito para entrar?</span></a>
     <a class="opcion-grande" style="text-decoration:none" href="#mes"><span class="opcion-icono" data-ico="calendario"></span><span>¿Cuánto gastaré al mes?</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#dias"><span class="opcion-icono" data-ico="reloj"></span><span>¿Entro a mitad de mes?</span></a>
     <a class="opcion-grande" style="text-decoration:none" href="#deduccion"><span class="opcion-icono" data-ico="recibo"></span><span>¿Me lo puedo desgravar?</span></a>
   </div>
 
@@ -59,6 +60,21 @@
     <section class="tarjeta" id="r-mes" aria-live="polite"></section>
   </div>
 
+  <h2 id="dias">¿Entras o te vas a mitad de mes?</h2>
+  <p class="estrecho">Si no entras el día 1 (o te vas antes de que acabe el mes), lo normal es pagar solo los días que vives ese mes.</p>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-dias" autocomplete="off">
+      <div class="campo"><label>Alquiler al mes (€)<input type="text" name="renta" inputmode="decimal" placeholder="Ej.: 850"></label></div>
+      <div class="fila"><div class="campo"><label>Día en que entras<input type="date" name="entrada"></label></div>
+        <div class="campo"><label>Día en que te vas (si lo sabes)<input type="date" name="salida"></label></div></div>
+      <div class="campo"><span class="etiqueta">¿Cómo lo calculáis?</span><div class="opciones">
+        <label><input type="radio" name="metodo" value="real" checked> Con los días que tiene el mes</label>
+        <label><input type="radio" name="metodo" value="30"> Siempre 30 días</label></div>
+        <div class="ayuda">La ley no lo fija: vale lo que pactéis. Si no lo sabes, deja la primera opción, que es la más habitual.</div></div>
+    </form>
+    <section class="tarjeta" id="r-dias" aria-live="polite"></section>
+  </div>
+
   <h2 id="deduccion">¿Me puedo desgravar el alquiler?</h2>
   <p class="estrecho">Desde el RDL 29/2026 existe una <b>deducción estatal del 10 %</b> de lo que pagas de alquiler de tu vivienda habitual, si tu base imponible es menor de 33.007,20 € al año (art. 68.6 LIRPF). Además, algunas comunidades autónomas tienen deducciones propias.</p>
   <div class="herramienta">
@@ -91,7 +107,7 @@
       const c = p <= 30 ? 'verde' : p <= 40 ? 'ambar' : 'rojo';
       s = `<div class="semaforo ${c}"><span class="luz">${c === 'verde' ? '✓' : '!'}</span><div>${{ verde: 'Te lo puedes permitir', ambar: 'Vas justo', rojo: 'Es demasiado caro para ti' }[c]}<small>Ese alquiler es el ${KA.pct(p, 0)} de lo que entra en casa.</small></div></div>` + s;
     }
-    return s + '<p class="ayuda">Muchos caseros piden que el alquiler no supere el 30-40 % de los ingresos. Si tienes entre 18 y 35 años, mira el Bono Alquiler Joven y las ayudas de tu comunidad.</p>';
+    return s + '<p class="ayuda">Muchos caseros piden que el alquiler no supere el 30-40 % de los ingresos. Si tienes entre 18 y 35 años, mira el Bono Alquiler Joven y las ayudas de tu comunidad.</p><div class="botones">' + KA.botonImprimir('#r-permitir', 'Cuánto alquiler puedo pagar') + '</div>';
   });
   vivo('f-entrar', 'r-entrar', (d) => {
     const r = n(d.renta); if (!(r > 0)) return pedir('Escribe el alquiler al mes.');
@@ -103,13 +119,13 @@
     if (g > 2 * r + 0.01) avisos += '<div class="aviso mal">La garantía extra no puede pasar de 2 meses de alquiler (1 en temporada).' + KA.explicacion('garantia') + '</div>';
     return `<p class="cifra">${KA.eur(tot)}</p><p class="cifra-sub">para entrar a vivir</p>
       <table><tbody>${filas.map((x) => `<tr><td>${x[0]}</td><td class="num">${KA.eur(x[1])}</td></tr>`).join('')}</tbody></table>${avisos}
-      <p class="ayuda">No te pueden cobrar agencia ni «gastos de contrato» (art. 20.2 LAU), ni obligarte a un seguro de impago (art. 36.5). La fianza y la garantía se devuelven al acabar.</p>${KA.patrocinio('suministros')}`;
+      <p class="ayuda">No te pueden cobrar agencia ni «gastos de contrato» (art. 20.2 LAU), ni obligarte a un seguro de impago (art. 36.5). La fianza y la garantía se devuelven al acabar. Si no entras el día 1, mira <a href="#dias">cuánto pagas el primer mes</a>.</p>${KA.patrocinio('suministros')}<div class="botones">${KA.botonImprimir('#r-entrar', 'Lo que necesito para entrar')}</div>`;
   });
   vivo('f-mes', 'r-mes', (d) => {
     const r = n(d.renta); if (!(r > 0)) return pedir('Escribe el alquiler.');
     const otros = n(d.comunidad) + n(d.luz) + n(d.agua) + n(d.gas) + n(d.internet) + n(d.seguro);
     return `<p class="cifra">${KA.eur(r + otros)}</p><p class="cifra-sub">al mes en total (${KA.eur((r + otros) * 12)} al año)</p>
-      <div class="resumen"><div><b>${KA.eur(r)}</b><span>alquiler</span></div><div><b>${KA.eur(otros)}</b><span>gastos y suministros</span></div></div>`;
+      <div class="resumen"><div><b>${KA.eur(r)}</b><span>alquiler</span></div><div><b>${KA.eur(otros)}</b><span>gastos y suministros</span></div></div><div class="botones">${KA.botonImprimir('#r-mes', 'Lo que gastaré cada mes')}</div>`;
   });
   vivo('f-ded', 'r-ded', (d) => {
     const b = KA.leerNumero(d.base), r = n(d.renta);
@@ -118,7 +134,24 @@
     const D = KA.deduccionInquilino(b, r * 12);
     if (!D.ok) return `<div class="semaforo rojo"><span class="luz">✕</span><div>No puedes aplicarla<small>${D.motivo}</small></div></div>`;
     return `<div class="semaforo verde"><span class="luz">✓</span><div>Puedes deducirte unos ${KA.eur(D.deduccion)} al año<small>${D.motivo}</small></div></div>
-      <p class="ayuda">Se aplica en la declaración de la renta. Guarda los justificantes de pago y el contrato. Desde el RDL 29/2026, en vigor el 8/10/2026; consulta en la campaña de la renta cómo se aplica al año 2026. Cálculo orientativo.</p>`;
+      <p class="ayuda">Se aplica en la declaración de la renta. Guarda los justificantes de pago y el contrato. Desde el RDL 29/2026, en vigor el 8/10/2026; consulta en la campaña de la renta cómo se aplica al año 2026. Cálculo orientativo.</p><div class="botones">${KA.botonImprimir('#r-ded', 'Deducción del alquiler en la renta')}</div>`;
+  });
+  vivo('f-dias', 'r-dias', (d) => {
+    const r = n(d.renta); const ent = KA.parseFecha(d.entrada), sal = KA.parseFecha(d.salida);
+    if (!(r > 0)) return pedir('Escribe el alquiler al mes.');
+    if (!ent && !sal) return pedir('Elige el día en que entras o el día en que te vas.');
+    if (ent && sal && sal < ent) return pedir('El día en que te vas no puede ser antes del día en que entras.');
+    const met = d.metodo === '30' ? '30' : 'real';
+    const filas = [];
+    const add = (f, txt) => { const y = f.getFullYear(), m = f.getMonth(); if (filas.some((x) => x.y === y && x.m === m)) return; filas.push({ y, m, p: KA.prorrateo(r, y, m, ent, sal, met), txt }); };
+    if (ent) add(ent, 'El mes en que entras');
+    if (sal) add(sal, 'El mes en que te vas');
+    const explic = (p) => (p.completo ? 'mes completo' : `${KA.eur(r)} × ${p.cuenta} días ÷ ${p.base} = ${KA.eur(p.importe)}`);
+    const pr = filas[0];
+    return `<p class="cifra">${KA.eur(pr.p.importe)}</p><p class="cifra-sub">${pr.txt.toLowerCase()} (${KA.MESES[pr.m]}): del día ${pr.p.ini} al ${pr.p.fin}, ${pr.p.dias} días</p>
+      <table><thead><tr><th>Mes</th><th>Días</th><th class="num">A pagar</th></tr></thead><tbody>${filas.map((x) => `<tr><td>${KA.MESES[x.m]} de ${x.y}<br><span class="fuente">${explic(x.p)}</span></td><td>${x.p.dias} de ${x.p.diasMes}</td><td class="num">${KA.eur(x.p.importe)}</td></tr>`).join('')}</tbody></table>
+      <p class="ayuda">El resto de meses se paga el alquiler completo (${KA.eur(r)}). Dejad por escrito cómo se calcula: en el contrato o en un mensaje.</p>${KA.explicacion('prorrateo')}
+      <div class="botones">${KA.botonImprimir('#r-dias', 'Alquiler de los días sueltos')}<a class="boton secundario" href="${KA.RAIZ}recibo-alquiler/">Hacer el recibo</a></div>`;
   });
 })();
 </script>

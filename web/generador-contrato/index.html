@@ -22,22 +22,35 @@
       <div class="campo"><div class="opciones">
         <label><input type="radio" name="tipo" value="habitual" checked> Vivienda para vivir</label>
         <label><input type="radio" name="tipo" value="temporal"> De temporada</label>
-        <label><input type="radio" name="tipo" value="habitacion"> Una habitación</label></div></div>
-      <div class="campo solo-temporal"><label>¿Por qué es temporal? (obligatorio)<input type="text" name="causa" placeholder="Ej.: traslado laboral temporal a la ciudad hasta junio"></label><div class="ayuda">Tiene que ser una causa real y demostrable (estudios, trabajo temporal, tratamiento médico…). Si no, se considera vivienda habitual.</div></div>
-      <div class="campo solo-temporal"><label>Número del Registro Único de Arrendamientos<input type="text" name="registro" placeholder="Si la vivienda lo necesita"></label></div>
+        <label><input type="radio" name="tipo" value="habitacion"> Una habitación</label>
+        <label><input type="radio" name="tipo" value="vacacional"> Vacacional</label></div></div>
+      <div class="aviso ojo solo-vacacional"><b>El alquiler vacacional no usa este contrato.</b> Las estancias turísticas (normalmente de 30 noches o menos) no se rigen por la Ley de Arrendamientos Urbanos, sino por las normas de turismo de tu comunidad autónoma, y desde el 1/12/2026 llevan IVA. Mira <a href="../alquiler-vacacional/">Vacacional, temporada e IVA</a>.</div>
+      <div class="campo solo-temporal"><label>¿Por qué es temporal? (obligatorio)<input type="text" name="causa" placeholder="Ej.: estudios en la universidad durante el curso 2026-2027"></label><div class="ayuda">Tiene que ser una causa real y demostrable que obligue a estar fuera de casa (estudios, trabajo temporal, tratamiento médico…) y el contrato tiene que durar más de 31 días. Si no, se considera vivienda habitual.</div></div>
       <div class="campo"><label>Dirección completa<input type="text" name="direccion" placeholder="Calle, número, piso, código postal, ciudad"></label></div>
       <div class="fila"><div class="campo solo-habitacion"><label>Habitación<input type="text" name="habitacion" placeholder="Ej.: dormitorio exterior nº 2"></label></div>
         <div class="campo"><label>Referencia catastral<input type="text" name="catastro"></label></div></div>
       <div class="fila"><div class="campo"><label>Certificado energético (letra)<input type="text" name="energia" maxlength="1" placeholder="A-G"></label></div>
         <div class="campo"><label>Incluye (garaje, trastero…)<input type="text" name="anejos" placeholder="Nada"></label></div></div>
+      <div class="fila"><div class="campo"><label>Superficie útil (m², si la sabes)<input type="text" name="superficie" inputmode="decimal"></label></div>
+        <div class="campo"><label>Juegos de llaves que se entregan<input type="text" name="llaves" inputmode="numeric" placeholder="Ej.: 2"></label></div></div>
       <div class="campo"><label><input type="checkbox" name="amueblada" checked> Se alquila amueblada (con inventario anexo)</label></div>
 
       <h3>2. Las personas</h3>
       <div class="fila"><div class="campo"><label>Casero: nombre<input type="text" name="caseroNombre"></label></div><div class="campo"><label>Casero: DNI/NIF<input type="text" name="caseroDni"></label></div></div>
       <div class="fila"><div class="campo"><label>Casero: domicilio<input type="text" name="caseroDomicilio"></label></div><div class="campo"><label>Casero: email<input type="text" name="caseroEmail"></label></div></div>
       <div class="campo"><label><input type="checkbox" name="juridica"> El casero es una empresa</label></div>
+      <div class="campo solo-juridica oculto"><label>Quién firma por la empresa y su cargo<input type="text" name="caseroRepresentante" placeholder="Ej.: Ana López García, administradora"></label></div>
       <div class="fila"><div class="campo"><label>Inquilino: nombre<input type="text" name="inquilinoNombre"></label></div><div class="campo"><label>Inquilino: DNI/NIE<input type="text" name="inquilinoDni"></label></div></div>
       <div class="campo"><label>Inquilino: email<input type="text" name="inquilinoEmail"></label></div>
+      <div id="inq-extra">
+        <div class="fila inq-n oculto" data-n="2"><div class="campo"><label>Inquilino 2: nombre<input type="text" name="inquilinoNombre2"></label></div><div class="campo"><label>Inquilino 2: DNI/NIE<input type="text" name="inquilinoDni2"></label></div></div>
+        <div class="fila inq-n oculto" data-n="3"><div class="campo"><label>Inquilino 3: nombre<input type="text" name="inquilinoNombre3"></label></div><div class="campo"><label>Inquilino 3: DNI/NIE<input type="text" name="inquilinoDni3"></label></div></div>
+        <div class="fila inq-n oculto" data-n="4"><div class="campo"><label>Inquilino 4: nombre<input type="text" name="inquilinoNombre4"></label></div><div class="campo"><label>Inquilino 4: DNI/NIE<input type="text" name="inquilinoDni4"></label></div></div>
+        <div class="fila inq-n oculto" data-n="5"><div class="campo"><label>Inquilino 5: nombre<input type="text" name="inquilinoNombre5"></label></div><div class="campo"><label>Inquilino 5: DNI/NIE<input type="text" name="inquilinoDni5"></label></div></div>
+        <div class="fila inq-n oculto" data-n="6"><div class="campo"><label>Inquilino 6: nombre<input type="text" name="inquilinoNombre6"></label></div><div class="campo"><label>Inquilino 6: DNI/NIE<input type="text" name="inquilinoDni6"></label></div></div>
+      </div>
+      <div class="botones" style="margin:0 0 12px"><button type="button" class="boton-texto" id="mas-inquilino">Añadir otro inquilino (por ejemplo, compañeros de piso)</button></div>
+      <div class="campo solo-varios oculto"><label><input type="checkbox" name="solidaria" checked> Responden todos del pago completo (de forma solidaria)</label><div class="ayuda">Si uno no paga su parte, el casero puede pedir el total a cualquiera. Si no se marca, cada uno responde solo de su parte. Si cada uno quiere su propio contrato, elige «Una habitación».</div></div>
 
       <h3>3. Tiempo y dinero</h3>
       <div class="fila"><div class="campo"><label>Fecha de inicio<input type="date" name="inicio"></label></div>
@@ -59,6 +72,9 @@
       <div class="campo"><span class="etiqueta">Mascotas</span><div class="opciones">
         <label><input type="radio" name="mascotas" value="si"> Se permiten</label><label><input type="radio" name="mascotas" value="permiso" checked> Con permiso por escrito</label><label><input type="radio" name="mascotas" value="no"> No se permiten</label></div></div>
       <div class="campo solo-habitual"><label><input type="checkbox" name="necesidad"> Incluir que el casero podría necesitar la vivienda para él o su familia (art. 9.3 LAU)</label><div class="ayuda">Solo si el casero es una persona. Si no lo pones ahora, luego no podrá usarlo.</div></div>
+      <div class="campo"><label><input type="checkbox" name="tensionada"> La vivienda está en una zona tensionada</label><div class="ayuda">Puedes comprobarlo en la web de tu comunidad autónoma o del Ministerio de Vivienda.</div></div>
+      <div class="fila solo-tensionada oculto"><div class="campo"><label>Renta del contrato anterior (€/mes)<input type="text" name="rentaAnterior" inputmode="decimal" placeholder="Si lo hubo en los últimos 5 años"></label></div>
+        <div class="campo"><label><input type="checkbox" name="granTenedor"> El casero es gran tenedor</label><div class="ayuda">En general, quien tiene más de 10 viviendas (o 5 en algunas zonas tensionadas).</div></div></div>
       <div class="campo"><label>Ciudad donde se firma<input type="text" name="lugar"></label></div>
     </form>
     <section aria-live="polite">

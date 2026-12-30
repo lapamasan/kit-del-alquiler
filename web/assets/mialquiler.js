@@ -6,7 +6,7 @@
   const e = KA.esc;
   const hoy = KA.hoy();
   const MES_ACT = KA.ym(hoy);
-  const NUMERICOS = ['renta', 'fianza', 'garantia', 'diaPago', 'contrato.duracionMeses', 'contrato.fijo', 'compra.precio', 'compra.gastos', 'compra.reforma', 'compra.cuotaHipoteca', 'compra.valorConstruccion'];
+  const NUMERICOS = ['renta', 'fianza', 'garantia', 'diaPago', 'rentaPisoEntero','contrato.duracionMeses', 'contrato.fijo', 'compra.precio', 'compra.gastos', 'compra.reforma', 'compra.cuotaHipoteca', 'compra.valorConstruccion'];
   const CATEGORIAS = ['IBI', 'Comunidad', 'Seguro', 'Reparación y conservación', 'Intereses de la hipoteca', 'Suministros', 'Gestoría y abogados', 'Tasa de basuras', 'Mobiliario', 'Otros'];
 
   /* ---------- utilidades ---------- */
@@ -18,6 +18,34 @@
   const rentaTotal = (v) => (+v.renta || 0) + (v.gastos || []).reduce((s, g) => s + (+g.importe || 0), 0);
   const ir = (h) => { location.hash = h; };
   const uid = () => Math.random().toString(36).slice(2, 10);
+
+  /* ---------- varios inquilinos en una vivienda ---------- */
+  const personas = (v) => KA.inquilinosDe(v);
+  const compartida = (v) => KA.esCompartida(v);
+  const gastosMes = (v) => (v.gastos || []).reduce((s, g) => s + (+g.importe || 0), 0);
+  const diasEn = (p, ym) => { const [y, m] = ym.split('-').map(Number); return KA.prorrateo(1, y, m - 1, KA.parseFecha(p.entrada), KA.parseFecha(p.salida), 'real'); };
+  const activoEn = (p, ym) => diasEn(p, ym).dias > 0;
+  const pagoPersona = (v, ym, p) => ((v.pagos && v.pagos[ym] && v.pagos[ym].personas) || {})[p.id] || {};
+  /** Lo que se espera que pague una persona en un mes: su renta más su parte de los gastos, y solo sus días si entra o sale ese mes. */
+  function esperado(v, p, ym) {
+    const pr = diasEn(p, ym);
+    if (!pr.dias) return 0;
+    const activos = personas(v).filter((q) => activoEn(q, ym)).length || 1;
+    const base = KA.rentaPersona(v, p) + gastosMes(v) / activos;
+    return KA.redondear(base * (pr.completo ? 1 : pr.cuenta / pr.base), 2);
+  }
+  /** Calcula el estado del mes (y lo cobrado) a partir de lo que ha pagado cada persona. */
+  function resumirMes(v, ym) {
+    const P = v.pagos[ym]; if (!P || !P.personas) return;
+    const act = personas(v).filter((p) => activoEn(p, ym));
+    const est = act.map((p) => (P.personas[p.id] || {}).estado || '');
+    P.importe = KA.redondear(act.reduce((s, p) => { const x = P.personas[p.id] || {}; return s + (x.estado === 'pagado' || x.estado === 'parcial' ? (+x.importe || 0) : 0); }, 0), 2);
+    if (!act.length || est.every((s) => !s)) P.estado = '';
+    else if (est.every((s) => s === 'pagado')) P.estado = 'pagado';
+    else if (est.some((s) => s === 'atrasado')) P.estado = 'atrasado';
+    else if (est.some((s) => s === 'pagado' || s === 'parcial')) P.estado = 'parcial';
+    else P.estado = 'pendiente';
+  }
 
   function hitos(v) {
     const c = v.contrato || {};
@@ -62,6 +90,15 @@
     if (!cl || cl === 'nose') it.push({ n: 'ambar', txt: 'No está claro qué dice el contrato sobre subir la renta.', acc: L('Analizar el contrato', 'datos') });
     if (!(+v.fianza > 0)) it.push({ n: cas ? 'rojo' : 'ambar', txt: 'La fianza no está documentada.', acc: L('Añadir la fianza', 'datos') });
     else if (cas && !(v.fianzaDepositada && v.fianzaDepositada.si) && v.tipo !== 'otro') it.push({ n: 'ambar', txt: 'No consta que hayas depositado la fianza en el organismo de tu comunidad autónoma (obligatorio en la mayoría).', acc: L('Marcarlo', 'datos') });
+    if (compartida(v)) {
+      personas(v).forEach((p, i) => {
+        const s = KA.parseFecha(p.salida); if (!s) return;
+        const d = KA.diasEntre(hoy, s);
+        if (d >= 0 && d <= 45) it.push({ n: 'ambar', txt: `${e(KA.nombrePersona(p, i))} se va el ${KA.fechaCorta(s)}: firmad el acta de salida${v.compartido === 'habitaciones' ? ' de su habitación y devuélvele su fianza en un mes' : ' y un anexo al contrato'}.`, acc: L('Ver los inquilinos', 'datos') });
+      });
+      const suma = personas(v).reduce((s, p) => s + (+p.renta || 0), 0);
+      if (v.compartido === 'habitaciones' && +v.rentaPisoEntero > 0 && suma > +v.rentaPisoEntero + 0.01) it.push({ n: 'rojo', txt: `Las habitaciones suman ${KA.eur(suma)} al mes, más que la renta del piso entero (${KA.eur(+v.rentaPisoEntero)}). La ley no lo permite (art. 17.9 LAU).`, acc: L('Revisar las rentas', 'datos') });
+    }
     const rep = (v.reparaciones || []).filter((r) => r.estado !== 'hecha');
     if (rep.some((r) => r.urgente)) it.push({ n: 'rojo', txt: 'Hay una reparación urgente pendiente.', acc: L('Ver reparaciones', 'docs'), guia: 'averia' });
     else if (rep.length) it.push({ n: 'ambar', txt: `${rep.length} reparación(es) pendiente(s).`, acc: L('Ver reparaciones', 'docs'), guia: 'averia' });
@@ -123,7 +160,7 @@
         const r = riesgo(v); const pm = pagadoMes(v);
         return `<a class="tarjeta" href="#v=${e(v.id)}">
           <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><h3 style="margin:0">${e(KA.nombreVivienda(v))}</h3>${chipColor[r.color]}</div>
-          <p class="fuente" style="margin:4px 0 10px">${esCasero(v) ? 'Soy el casero' : 'Soy el inquilino'}${v.direccion ? ' · ' + e(v.direccion) : ''}</p>
+          <p class="fuente" style="margin:4px 0 10px">${esCasero(v) ? 'Soy el casero' : 'Soy el inquilino'}${compartida(v) ? ' · ' + personas(v).length + ' inquilinos' : ''}${v.direccion ? ' · ' + e(v.direccion) : ''}</p>
           <b style="font-size:1.3rem">${KA.eur(rentaTotal(v))}</b> <span class="fuente">al mes</span><br>
           <span class="chip ${pm ? 'verde' : 'ambar'}" style="margin-top:8px">${pm ? (esCasero(v) ? 'Cobrado' : 'Pagado') : 'Pendiente'} ${KA.MESES[hoy.getMonth()]}</span>
         </a>`;
@@ -171,7 +208,12 @@
           { v: 'temporal', t: 'De temporada', sub: 'Por estudios, trabajo temporal…' },
           { v: 'habitacion', t: 'Una habitación' },
           { v: 'otro', t: 'Local, oficina u otro uso' }] },
-        { id: 'renta', pregunta: '¿Cuánto es el alquiler al mes?', ayuda: 'Solo la renta, sin comunidad ni suministros.', tipo: 'numero', placeholder: 'Ej.: 850', validar: KA.validarNumero(1) },
+        { id: 'personas', si: (r) => r.rol === 'casero' && r.tipo !== 'otro', pregunta: '¿Cuántos inquilinos viven en la vivienda?', ayuda: 'Por ejemplo, en un piso de estudiantes viven varios.', tipo: 'opciones', opciones: [
+          { v: 'uno', t: 'Uno', sub: 'O una familia o pareja' },
+          { v: 'conjunto', t: 'Varios, con un solo contrato', sub: 'Todos firman el mismo' },
+          { v: 'habitaciones', t: 'Varios, un contrato por habitación', sub: 'Cada uno firma el suyo' }] },
+        { id: 'cuantos', si: (r) => r.personas === 'conjunto' || r.personas === 'habitaciones', pregunta: '¿Cuántas personas viven en el piso?', tipo: 'numero', placeholder: 'Ej.: 5', validar: (x) => { const k = KA.leerNumero(x); return Number.isFinite(k) && k >= 2 && k <= 12 ? null : 'Escribe un número entre 2 y 12.'; } },
+        { id: 'renta', pregunta: '¿Cuánto es el alquiler al mes?', ayuda: 'Solo la renta, sin comunidad ni suministros. Si alquilas por habitaciones, la suma de todas: luego puedes poner la de cada una.', tipo: 'numero', placeholder: 'Ej.: 850', validar: KA.validarNumero(1) },
         { id: 'firma', pregunta: '¿Qué día se firmó el contrato?', tipo: 'fecha', validar: KA.validarFecha },
         { id: 'duracion', pregunta: '¿Cuánto dura el contrato?', ayuda: 'Lo que pone el contrato, aunque luego se pueda prorrogar.', tipo: 'opciones', opciones: [
           { v: '6', t: '6 meses' }, { v: '12', t: '1 año' }, { v: '36', t: '3 años' }, { v: '60', t: '5 años' }, { v: '84', t: '7 años' }, { v: 'otra', t: 'Otra duración' }] },
@@ -183,7 +225,7 @@
         { id: 'fianza', pregunta: '¿Cuánto se dejó de fianza?', ayuda: 'En vivienda la ley dice una mensualidad. Escribe lo que se pagó realmente.', tipo: 'numero', defecto: (r) => r.renta, validar: KA.validarNumero(0) },
         { id: 'juridica', pregunta: '¿El casero es una empresa?', ayuda: 'Por ejemplo, una sociedad (S.L., S.A.) o un fondo. Cambia la duración mínima del contrato.', tipo: 'opciones', opciones: [{ v: 'no', t: 'No, es una persona' }, { v: 'si', t: 'Sí, es una empresa' }] },
         { id: 'tensionada', pregunta: '¿La vivienda está en una zona tensionada?', ayuda: 'Son zonas con alquileres muy caros declaradas oficialmente (sobre todo en Cataluña, País Vasco, Navarra y algunos municipios de Asturias y Galicia).', tipo: 'opciones', opciones: [{ v: 'si', t: 'Sí' }, { v: 'no', t: 'No' }, { v: 'nose', t: 'No lo sé' }] },
-        { id: 'otroNombre', opcional: true, pregunta: '', tipo: 'texto', placeholder: 'Nombre y apellidos' }
+        { id: 'otroNombre', si: (r) => !(r.personas === 'conjunto' || r.personas === 'habitaciones'), opcional: true, pregunta: '', tipo: 'texto', placeholder: 'Nombre y apellidos' }
       ].map((p) => (p.id === 'otroNombre' ? Object.assign(p, { pregunta: '¿Cómo se llama la otra persona? (opcional)', ayuda: 'El inquilino si eres el casero, o el casero si eres el inquilino. Sirve para rellenar recibos y cartas.' }) : p)),
       alTerminar: (r) => {
         const v = {
@@ -193,6 +235,12 @@
           diaPago: 7, pagos: {}, movimientos: [], comunicaciones: [], reparaciones: [], inventario: { estancias: [], contadores: {} }, actas: [], creado: new Date().toISOString()
         };
         if (r.otroNombre) { if (r.rol === 'casero') v.inquilino.nombre = r.otroNombre; else v.casero.nombre = r.otroNombre; }
+        if (r.personas === 'conjunto' || r.personas === 'habitaciones') {
+          const N = Math.min(12, Math.max(2, Math.round(KA.leerNumero(r.cuantos) || 2)));
+          const hab = r.personas === 'habitaciones';
+          v.compartido = r.personas;
+          v.inquilinos = Array.from({ length: N }, (_, i) => ({ id: 'p' + uid(), nombre: '', dni: '', habitacion: hab ? 'Habitación ' + (i + 1) : '', renta: hab ? KA.redondear(v.renta / N, 2) : '', fianza: hab && Number.isFinite(v.fianza) ? KA.redondear(v.fianza / N, 2) : '', entrada: '', salida: '' }));
+        }
         KA.guardarVivienda(v);
         KA.guardar('activa', v.id);
         ir(`v=${v.id}&t=resumen&nueva=1`);
@@ -233,9 +281,15 @@
     if (esCasero(v)) acciones.push(['barras', 'Rentabilidad', `${raiz}rentabilidad-alquiler/${qv}`]);
     acciones.push(['salvavidas', '¿Tienes un problema?', `${raiz}que-hacer/`]);
     c.innerHTML = `
-      ${nueva ? '<div class="aviso info"><b>Vivienda guardada.</b> Para sacarle todo el partido, completa los datos o pega el texto del contrato en la pestaña <a href="#v=' + e(v.id) + '&t=datos">Datos</a>.</div>' : ''}
+      ${nueva ? '<div class="aviso info"><b>Vivienda guardada.</b> ' + (compartida(v) ? 'Escribe el nombre de cada inquilino' + (v.compartido === 'habitaciones' ? ', su habitación y lo que paga' : '') + ' en la pestaña' : 'Para sacarle todo el partido, completa los datos o pega el texto del contrato en la pestaña') + ' <a href="#v=' + e(v.id) + '&t=datos">Datos</a>.</div>' : ''}
       <div class="semaforo ${r.color}"><span class="luz">${{ verde: '✓', ambar: '!', rojo: '!' }[r.color]}</span><div>${titulo}<small>${r.items.length ? r.items.length + ' cosa(s) que mirar' : 'No hay nada pendiente.'}</small></div></div>
       ${r.items.length ? `<h2>Qué hacer ahora</h2><ul class="lista-check tarjeta" style="padding:6px 18px">${r.items.map((x) => `<li><span class="luz-mini ${x.n === 'rojo' ? 'mal' : 'ojo'}"></span><div>${x.txt}<br><a href="${x.acc.href}">${x.acc.txt} →</a>${x.guia ? ` · <a href="${raiz}que-hacer/#${x.guia}">Guía paso a paso</a>` : ''}</div></li>`).join('')}</ul>` : ''}
+      ${compartida(v) ? (() => {
+        const l = personas(v); const est = { pagado: 'Cobrado', pendiente: 'Pendiente', parcial: 'A medias', atrasado: 'Atrasado' };
+        return `<h2>Inquilinos (${l.length})</h2><div class="tabla-scroll"><table><thead><tr><th>Nombre</th><th>${v.compartido === 'habitaciones' ? 'Habitación' : 'Parte'}</th><th class="num">Al mes</th><th>Fechas</th><th>${KA.MESES[hoy.getMonth()]}</th></tr></thead><tbody>
+          ${l.map((p, i) => { const x = pagoPersona(v, MES_ACT, p); const ent = KA.parseFecha(p.entrada), sal = KA.parseFecha(p.salida); return `<tr><td>${e(KA.nombrePersona(p, i))}</td><td>${v.compartido === 'habitaciones' ? e(p.habitacion || '—') : (+p.parte > 0 ? KA.num(+p.parte) + ' %' : 'a partes iguales')}</td><td class="num">${KA.eur(KA.rentaPersona(v, p) + gastosMes(v) / l.length)}</td><td>${ent ? 'Entra ' + KA.fechaCorta(ent) : ''}${ent && sal ? '<br>' : ''}${sal ? 'Sale ' + KA.fechaCorta(sal) : ''}${!ent && !sal ? '—' : ''}</td><td>${activoEn(p, MES_ACT) ? (est[x.estado] || 'Sin marcar') : 'No vive este mes'}</td></tr>`; }).join('')}</tbody></table></div>
+          <p class="fuente">${v.compartido === 'habitaciones' ? 'Un contrato por habitación.' : 'Un solo contrato para todos.'} <a href="#v=${e(v.id)}&t=datos">Cambiar los inquilinos</a> · <a href="${KA.RAIZ}piso-compartido/">Cómo funciona un piso compartido</a></p>`;
+      })() : ''}
       <h2>Lo más importante</h2>
       <div class="kpis">
         <div class="kpi"><span>${esCasero(v) ? 'Cobras' : 'Pagas'} al mes</span><b>${KA.eur(rentaTotal(v))}</b></div>
@@ -252,17 +306,66 @@
     if (!hs.length) { c.innerHTML = `<div class="aviso ojo">Añade la fecha del contrato en <a href="#v=${e(v.id)}&t=datos">Datos</a> para ver todas las fechas importantes.</div>`; return; }
     const prox = hs.find((h) => h.fecha >= hoy);
     c.innerHTML = `
-      <div class="botones" style="margin-bottom:16px"><button class="boton" type="button" id="ics">Añadir las próximas fechas a mi calendario</button></div>
+      <div class="botones" style="margin-bottom:16px"><button class="boton" type="button" id="ics">Añadir las próximas fechas a mi calendario</button>${KA.botonImprimir('#imp-fechas', 'Fechas importantes de ' + KA.nombreVivienda(v))}</div>
       <p class="ayuda">Descarga un archivo que se abre con el calendario del móvil o del ordenador (Google, Apple, Outlook). Te avisará una semana antes de cada fecha.</p>
-      <ol class="linea tarjeta" style="padding-top:16px">${hs.map((h) => `<li class="${h.fecha < hoy ? 'pasado' : h === prox ? 'proximo' : ''}"><span class="fecha">${KA.fechaTexto(h.fecha)}</span>${h === prox ? ' <span class="chip ambar">Lo próximo</span>' : ''}<br><b>${e(h.titulo)}</b><br><span class="fuente">${h.texto}</span></li>`).join('')}</ol>
-      <p class="fuente">Fechas calculadas con la LAU vigente (revisión ${KA.REVISION_LEGAL}). Para contratos firmados antes del 6/03/2019 las duraciones mínimas eran distintas (3 años).</p>`;
+      <div id="imp-fechas"><h2 class="print-only">Fechas importantes · ${e(KA.nombreVivienda(v))}</h2><ol class="linea tarjeta" style="padding-top:16px">${hs.map((h) => `<li class="${h.fecha < hoy ? 'pasado' : h === prox ? 'proximo' : ''}"><span class="fecha">${KA.fechaTexto(h.fecha)}</span>${h === prox ? ' <span class="chip ambar">Lo próximo</span>' : ''}<br><b>${e(h.titulo)}</b><br><span class="fuente">${h.texto}</span></li>`).join('')}</ol>
+      <p class="fuente">Fechas calculadas con la LAU vigente (revisión ${KA.REVISION_LEGAL}). Para contratos firmados antes del 6/03/2019 las duraciones mínimas eran distintas (3 años).</p></div>`;
     document.getElementById('ics').addEventListener('click', () => {
       const ev = hs.filter((h) => h.fecha >= hoy).map((h) => ({ fecha: h.fecha, titulo: `${KA.nombreVivienda(v)}: ${h.titulo}`, texto: h.texto }));
       KA.descargarICS(ev, 'fechas-' + (v.alias || 'alquiler').toLowerCase().replace(/[^a-z0-9]+/g, '-'));
     });
   }
 
+  function tabPagosCompartido(v, c) {
+    const meses = mesesPagos(v);
+    const l = personas(v);
+    const ESTADOS = [['pagado', 'Cobrado'], ['pendiente', 'Pendiente'], ['parcial', 'A medias'], ['atrasado', 'Atrasado']];
+    const anio = String(hoy.getFullYear());
+    let cobradoAnio = 0, debe = 0; const debePor = {};
+    meses.forEach((m) => l.forEach((p) => {
+      if (!activoEn(p, m)) return;
+      const x = pagoPersona(v, m, p), esp = esperado(v, p, m);
+      const pag = x.estado === 'pagado' || x.estado === 'parcial' ? (+x.importe || 0) : 0;
+      if (m.startsWith(anio)) cobradoAnio += pag;
+      if (m < MES_ACT && x.estado !== 'pagado') { const d = Math.max(0, esp - pag); debe += d; debePor[p.id] = (debePor[p.id] || 0) + d; }
+    }));
+    c.innerHTML = `
+      <div class="kpis"><div class="kpi"><span>Cobrado en ${anio}</span><b>${KA.eur(cobradoAnio)}</b></div>
+        <div class="kpi"><span>Meses anteriores sin cobrar</span><b style="color:${debe > 0 ? 'var(--rojo)' : 'inherit'}">${KA.eur(debe)}</b></div></div>
+      ${debe > 0 ? `<p class="fuente">Lo que falta por persona: ${l.map((p, i) => (debePor[p.id] > 0 ? `${e(KA.nombrePersona(p, i))}: ${KA.eur(debePor[p.id])}` : '')).filter(Boolean).join(' · ')}</p>` : ''}
+      <div class="botones"><button class="boton secundario" type="button" id="todos-pagados">Marcar todos los meses anteriores como cobrados</button>${KA.botonImprimir('#tabla-pagos', 'Pagos de ' + KA.nombreVivienda(v))}</div>
+      <p class="ayuda" style="margin-top:8px">Cada inquilino tiene su fila. Si alguien entra o se va a mitad de mes, el importe que aparece es el de sus días. Se guarda solo.</p>
+      <div class="tabla-scroll" id="tabla-pagos"><table><thead><tr><th>Mes</th><th>Inquilino</th><th>Estado</th><th class="num">Importe</th></tr></thead><tbody>
+      ${meses.map((m) => { const act = l.filter((p) => activoEn(p, m)); return act.map((p, j) => { const x = pagoPersona(v, m, p); const color = { pagado: 'verde', pendiente: 'gris', parcial: 'ambar', atrasado: 'rojo' }[x.estado || 'pendiente']; const i = l.indexOf(p); return `<tr>
+        ${j === 0 ? `<td rowspan="${act.length}"><b>${KA.mesTexto(m)}</b>${m === MES_ACT ? '<br><span class="chip gris">este mes</span>' : ''}</td>` : ''}
+        <td>${e(KA.nombrePersona(p, i))}${p.habitacion ? `<br><span class="fuente">${e(p.habitacion)}</span>` : ''}${diasEn(p, m).completo ? '' : `<br><span class="fuente">${diasEn(p, m).dias} días</span>`}</td>
+        <td><select data-mes="${m}" data-p="${e(p.id)}" data-campo="estado" aria-label="Estado de ${e(KA.nombrePersona(p, i))} en ${KA.mesTexto(m)}"><option value="">—</option>${ESTADOS.map(([k, t]) => `<option value="${k}"${x.estado === k ? ' selected' : ''}>${t}</option>`).join('')}</select> <span class="chip ${color}">●</span></td>
+        <td class="num"><input type="text" inputmode="decimal" style="max-width:110px;text-align:right" data-mes="${m}" data-p="${e(p.id)}" data-campo="importe" value="${numTxt(x.importe != null ? x.importe : esperado(v, p, m))}" aria-label="Importe"></td></tr>`; }).join(''); }).join('')}
+      </tbody></table></div>
+      <p class="ayuda">${v.compartido === 'conjunto' ? 'Con un solo contrato, si el contrato dice que son solidarios, puedes reclamar lo que falte a cualquiera de ellos.' : 'Con un contrato por habitación, cada inquilino responde solo de lo suyo.'} Si alguien no paga: habla primero, deja constancia por escrito y consulta la <a href="${KA.RAIZ}que-hacer/#impago">guía de impago</a>.</p>`;
+    const guardarCambio = (vv, m, pid, campo, valor) => {
+      vv.pagos = vv.pagos || {}; vv.pagos[m] = vv.pagos[m] || {}; vv.pagos[m].personas = vv.pagos[m].personas || {};
+      const x = vv.pagos[m].personas[pid] = vv.pagos[m].personas[pid] || {};
+      x[campo] = valor;
+      const p = personas(vv).find((q) => q.id === pid);
+      if (campo === 'estado' && valor === 'pagado' && x.importe == null && p) x.importe = esperado(vv, p, m);
+      if (campo === 'estado' && valor) x.fecha = KA.isoFecha(hoy);
+      resumirMes(vv, m);
+    };
+    document.getElementById('todos-pagados').addEventListener('click', () => {
+      const vv = KA.vivienda(v.id);
+      meses.filter((m) => m < MES_ACT).forEach((m) => personas(vv).forEach((p) => { if (activoEn(p, m) && !pagoPersona(vv, m, p).estado) guardarCambio(vv, m, p.id, 'estado', 'pagado'); }));
+      KA.guardarVivienda(vv); vistaVivienda(vv, 'pagos');
+    });
+    c.querySelectorAll('[data-mes]').forEach((el) => el.addEventListener('change', () => {
+      const vv = KA.vivienda(v.id);
+      guardarCambio(vv, el.dataset.mes, el.dataset.p, el.dataset.campo, el.dataset.campo === 'importe' ? KA.leerNumero(el.value) : el.value);
+      KA.guardarVivienda(vv); vistaVivienda(vv, 'pagos');
+    }));
+  }
+
   function tabPagos(v, c) {
+    if (compartida(v)) return tabPagosCompartido(v, c);
     const meses = mesesPagos(v);
     const tot = rentaTotal(v);
     const cas = esCasero(v);
@@ -274,9 +377,9 @@
     c.innerHTML = `
       <div class="kpis"><div class="kpi"><span>${cas ? 'Cobrado' : 'Pagado'} en ${anio}</span><b>${KA.eur(cobradoAnio)}</b></div>
         <div class="kpi"><span>Meses anteriores sin ${cas ? 'cobrar' : 'pagar'}</span><b style="color:${debe > 0 ? 'var(--rojo)' : 'inherit'}">${KA.eur(debe)}</b></div></div>
-      <div class="botones"><button class="boton secundario" type="button" id="todos-pagados">Marcar todos los meses anteriores como ${cas ? 'cobrados' : 'pagados'}</button></div>
+      <div class="botones"><button class="boton secundario" type="button" id="todos-pagados">Marcar todos los meses anteriores como ${cas ? 'cobrados' : 'pagados'}</button>${KA.botonImprimir('#tabla-pagos', 'Pagos de ' + KA.nombreVivienda(v))}</div>
       <p class="ayuda" style="margin-top:8px">Toca el estado de cada mes. Se guarda solo.</p>
-      <div class="tabla-scroll"><table><thead><tr><th>Mes</th><th>Estado</th><th class="num">Importe</th><th></th></tr></thead><tbody>
+      <div class="tabla-scroll" id="tabla-pagos"><table><thead><tr><th>Mes</th><th>Estado</th><th class="num">Importe</th><th></th></tr></thead><tbody>
       ${meses.map((m) => { const p = st(m); const color = { pagado: 'verde', pendiente: 'gris', parcial: 'ambar', atrasado: 'rojo' }[p.estado || 'pendiente']; return `<tr>
         <td><b>${KA.mesTexto(m)}</b>${m === MES_ACT ? ' <span class="chip gris">este mes</span>' : ''}</td>
         <td><select data-mes="${m}" data-campo="estado" aria-label="Estado de ${KA.mesTexto(m)}"><option value="">—</option>${ESTADOS.map(([k, t]) => `<option value="${k}"${p.estado === k ? ' selected' : ''}>${t}</option>`).join('')}</select> <span class="chip ${color}">●</span></td>
@@ -307,23 +410,25 @@
     const cas = esCasero(v);
     c.innerHTML = `
       <div class="campo" style="max-width:200px"><label>Año<select id="anio">${anios.map((a) => `<option${a === anioSel ? ' selected' : ''}>${a}</option>`).join('')}</select></label></div>
+      <div id="imp-gastos"><h2 class="print-only">Ingresos y gastos de ${anioSel} · ${e(KA.nombreVivienda(v))}</h2>
       <div class="kpis">
         ${cas ? `<div class="kpi"><span>Ingresos cobrados</span><b>${KA.eur(ingresos)}</b></div>` : ''}
         <div class="kpi"><span>Gastos apuntados</span><b>${KA.eur(g.total)}</b></div>
         ${cas ? `<div class="kpi"><span>Diferencia</span><b>${KA.eur(ingresos - g.total)}</b></div>` : ''}
       </div>
-      <h3>Apuntar un gasto</h3>
-      <form id="f-gasto" class="tarjeta"><div class="fila">
+      <details class="tarjeta no-print" ${g.lista.length ? '' : 'open'}><summary>Apuntar un gasto</summary>
+      <form id="f-gasto" style="margin-top:12px"><div class="fila">
         <div class="campo"><label>Fecha<input type="date" name="fecha" value="${KA.isoFecha(hoy)}" required></label></div>
         <div class="campo"><label>Tipo<select name="categoria">${CATEGORIAS.map((x) => `<option>${x}</option>`).join('')}</select></label></div></div>
         <div class="fila"><div class="campo"><label>Concepto<input type="text" name="concepto" placeholder="Ej.: Fontanero baño"></label></div>
         <div class="campo"><label>Importe (€)<input type="text" name="importe" inputmode="decimal" required></label></div></div>
-        <button class="boton" type="submit">Apuntar</button></form>
+        <button class="boton" type="submit">Apuntar</button></form></details>
       ${g.lista.length ? `<div class="tabla-scroll"><table><thead><tr><th>Fecha</th><th>Tipo</th><th>Concepto</th><th class="num">Importe</th><th></th></tr></thead><tbody>
         ${g.lista.sort((a, b) => (a.fecha < b.fecha ? 1 : -1)).map((m) => `<tr><td>${KA.fechaCorta(KA.parseFecha(m.fecha))}</td><td>${e(m.categoria)}</td><td>${e(m.concepto)}</td><td class="num">${KA.eur(+m.importe)}</td><td><button class="boton-texto" data-borrar="${e(m.id)}" aria-label="Borrar">${KA.svg('papelera', 20)}</button></td></tr>`).join('')}
         </tbody></table></div>
         <h3>Resumen por tipo</h3><table><tbody>${Object.keys(g.porCat).map((k) => `<tr><td>${e(k)}</td><td class="num">${KA.eur(g.porCat[k])}</td></tr>`).join('')}</tbody></table>` : '<p class="fuente">Todavía no hay gastos apuntados este año.</p>'}
-      <div class="botones"><button class="boton secundario" type="button" id="csv">Descargar para la gestoría (Excel/CSV)</button></div>
+      </div>
+      <div class="botones"><button class="boton secundario" type="button" id="csv">Descargar para la gestoría (Excel/CSV)</button>${KA.botonImprimir('#imp-gastos', 'Ingresos y gastos ' + anioSel)}</div>
       ${cas ? '<p class="ayuda">En la declaración de la renta, los gastos de la vivienda alquilada (IBI, comunidad, seguro, reparaciones, intereses…) se pueden deducir de los ingresos, y también la amortización (en general, el 3 % anual del valor de construcción). Las reducciones por alquiler de vivienda cambiaron con el RDL 29/2026: mira la <a href="' + KA.RAIZ + 'caseros/#irpf">calculadora de reducción del IRPF</a>.</p>' : ''}`;
     document.getElementById('anio').addEventListener('change', (ev) => { KA.guardar('anio-gastos', +ev.target.value); vistaVivienda(KA.vivienda(v.id), 'gastos'); });
     document.getElementById('f-gasto').addEventListener('submit', (ev) => {
@@ -427,7 +532,7 @@
       ${tipo === 'salida' ? '<p style="font-size:12px">Artículo 36.7 de la Ley de Arrendamientos Urbanos.</p>' : ''}
       <p><b>Vivienda:</b> ${h(v.direccion, '[dirección]')}${v.catastro ? ' — Ref. catastral ' + e(v.catastro) : ''}<br>
       <b>Arrendador:</b> ${h(v.casero && v.casero.nombre, '[nombre]')} ${v.casero && v.casero.dni ? '(' + e(v.casero.dni) + ')' : ''}<br>
-      <b>Arrendatario:</b> ${h(v.inquilino && v.inquilino.nombre, '[nombre]')} ${v.inquilino && v.inquilino.dni ? '(' + e(v.inquilino.dni) + ')' : ''}<br>
+      ${compartida(v) ? `<b>Arrendatarios:</b> ${personas(v).map((p, i) => `${e(KA.nombrePersona(p, i))}${p.dni ? ' (' + e(p.dni) + ')' : ''}${p.habitacion && v.compartido === 'habitaciones' ? ', ' + e(p.habitacion) : ''}`).join('; ')}<br>` : `<b>Arrendatario:</b> ${h(v.inquilino && v.inquilino.nombre, '[nombre]')} ${v.inquilino && v.inquilino.dni ? '(' + e(v.inquilino.dni) + ')' : ''}<br>`}
       <b>Contrato de fecha:</b> ${v.contrato && v.contrato.firma ? KA.fechaTexto(KA.parseFecha(v.contrato.firma)) : '[fecha]'}<br>
       <b>${tipo === 'entrada' ? 'Fecha de entrega de la vivienda' : 'Fecha de entrega de llaves'}:</b> ${tipo === 'salida' && s.fechaLlaves ? KA.fechaTexto(KA.parseFecha(s.fechaLlaves)) : KA.fechaTexto(hoy)}</p>
       <h3 style="color:#111">Estado de la vivienda</h3>
@@ -438,7 +543,7 @@
         <p><b>Fianza:</b> ${KA.eur(fianza)} · <b>A descontar:</b> ${KA.eur(desc)} · <b>A devolver:</b> ${KA.eur(Math.max(0, fianza - desc))}. Si no se devuelve en un mes desde la entrega de llaves, el saldo devenga el interés legal del dinero (art. 36.4 LAU).</p>` : ''}
       ${fotos.length ? `<h3 style="color:#111">Fotografías (${fotos.length})</h3><div style="display:grid;grid-template-columns:repeat(4,1fr);gap:6px">${fotos.map((u) => `<img src="${u}" style="width:100%;aspect-ratio:4/3;object-fit:cover">`).join('')}</div>` : ''}
       <p style="margin-top:16px">Ambas partes declaran que la vivienda se ${tipo === 'entrada' ? 'entrega' : 'devuelve'} en el estado descrito.</p>
-      <div style="display:flex;justify-content:space-between;margin-top:56px;gap:20px"><div style="border-top:1px solid #333;padding-top:4px;flex:1">Arrendador</div><div style="border-top:1px solid #333;padding-top:4px;flex:1">Arrendatario</div></div>
+      <div style="display:flex;flex-wrap:wrap;justify-content:space-between;margin-top:56px;gap:48px 20px"><div style="border-top:1px solid #333;padding-top:4px;flex:1 1 40%">Arrendador</div>${compartida(v) ? personas(v).map((p, i) => `<div style="border-top:1px solid #333;padding-top:4px;flex:1 1 40%">${e(KA.nombrePersona(p, i))}</div>`).join('') : '<div style="border-top:1px solid #333;padding-top:4px;flex:1 1 40%">Arrendatario</div>'}</div>
     </div>`;
   }
 
@@ -520,8 +625,18 @@
         <div class="fila">${campo('casero.nombre', 'Casero: nombre')}${campo('casero.dni', 'Casero: DNI/NIF')}</div>
         <div class="fila">${campo('casero.telefono', 'Casero: teléfono')}${campo('casero.email', 'Casero: email')}</div>
         ${check('casero.juridica', 'El casero es una empresa (persona jurídica)')}${check('casero.granTenedor', 'El casero es gran tenedor (más de 10 viviendas)')}
-        <div class="fila">${campo('inquilino.nombre', 'Inquilino: nombre')}${campo('inquilino.dni', 'Inquilino: DNI/NIE')}</div>
-        <div class="fila">${campo('inquilino.telefono', 'Inquilino: teléfono')}${campo('inquilino.email', 'Inquilino: email')}</div>
+        <div class="campo"><label>¿Cuántos inquilinos?<select name="compartido"><option value="">Uno (o una familia o pareja)</option><option value="conjunto">Varios, con un solo contrato para todos</option><option value="habitaciones">Varios, con un contrato por habitación</option></select></label></div>
+        <div class="solo-uno">
+          <div class="fila">${campo('inquilino.nombre', 'Inquilino: nombre')}${campo('inquilino.dni', 'Inquilino: DNI/NIE')}</div>
+          <div class="fila">${campo('inquilino.telefono', 'Inquilino: teléfono')}${campo('inquilino.email', 'Inquilino: email')}</div>
+        </div>
+        <div class="solo-varios">
+          <p class="ayuda solo-hab">Cada habitación tiene su renta y su fianza. La renta total de la vivienda será la suma de todas.</p>
+          <p class="ayuda solo-conj">Si no pones porcentajes, el alquiler se reparte a partes iguales.</p>
+          <div id="zona-personas"></div>
+          <div class="botones" style="margin:0 0 12px"><button type="button" class="boton-texto" id="mas-persona">Añadir otro inquilino</button></div>
+          <div class="solo-hab">${campo('rentaPisoEntero', 'Renta que pedirías por el piso entero (€/mes, opcional)', 'inputmode="decimal"')}<p class="ayuda" style="margin-top:-6px">Sirve para comprobar el límite de la ley: sumadas, las habitaciones no pueden pasar de esa cantidad (art. 17.9 LAU).</p></div>
+        </div>
         <div class="fila">${campo('avalista.nombre', 'Avalista: nombre (si hay)')}${campo('avalista.dni', 'Avalista: DNI')}</div>
         <h3>El contrato</h3>
         <div class="fila">${fecha('contrato.firma', 'Fecha de firma')}${fecha('contrato.llaves', 'Fecha de entrega de llaves (si fue después)')}</div>
@@ -550,16 +665,66 @@
       <div class="botones" style="margin-top:28px"><button class="boton-texto" type="button" id="borrar" style="color:var(--rojo)">Borrar esta vivienda y todos sus datos</button></div>`;
     const form = document.getElementById('f-datos');
     KA.rellenarForm(form, plano);
+    // Varios inquilinos
+    const zonaP = document.getElementById('zona-personas');
+    let lista = (Array.isArray(v.inquilinos) && v.inquilinos.length ? v.inquilinos : [Object.assign({ id: 'p' + uid() }, v.inquilino || {})]).map((p) => Object.assign({}, p));
+    const CAMPOS_P = ['nombre', 'dni', 'telefono', 'email', 'habitacion', 'renta', 'parte', 'fianza', 'entrada', 'salida'];
+    const leerPersonas = () => { const d = KA.leerForm(form); return lista.map((p, i) => { const q = { id: p.id }; CAMPOS_P.forEach((k) => { const x = d[`p-${i}-${k}`]; q[k] = ['renta', 'parte', 'fianza'].includes(k) ? (x === '' || x == null ? '' : KA.leerNumero(x)) : (x || ''); }); return q; }); };
+    const pintarPersonas = () => {
+      zonaP.innerHTML = lista.map((p, i) => `<fieldset style="border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin:0 0 10px">
+        <legend style="padding:0 6px;font-weight:600">Inquilino ${i + 1}</legend>
+        <div class="fila">${campo(`p-${i}-nombre`, 'Nombre')}${campo(`p-${i}-dni`, 'DNI/NIE')}</div>
+        <div class="fila">${campo(`p-${i}-telefono`, 'Teléfono')}${campo(`p-${i}-email`, 'Email')}</div>
+        <div class="fila solo-hab">${campo(`p-${i}-habitacion`, 'Habitación', 'placeholder="Ej.: Habitación 2, exterior"')}${campo(`p-${i}-renta`, 'Su renta al mes (€)', 'inputmode="decimal"')}</div>
+        <div class="fila solo-hab">${campo(`p-${i}-fianza`, 'Su fianza (€)', 'inputmode="decimal"')}<div></div></div>
+        <div class="fila solo-conj">${campo(`p-${i}-parte`, 'Parte del alquiler (%, opcional)', 'inputmode="decimal"')}<div></div></div>
+        <div class="fila">${fecha(`p-${i}-entrada`, 'Entró el (si no fue al firmar)')}${fecha(`p-${i}-salida`, 'Se va el (si lo sabes)')}</div>
+        ${lista.length > 1 ? `<button type="button" class="boton-texto" data-quitar-p="${i}" style="color:var(--rojo)">Quitar a este inquilino</button>` : ''}
+      </fieldset>`).join('');
+      const vals = {}; lista.forEach((p, i) => CAMPOS_P.forEach((k) => { vals[`p-${i}-${k}`] = ['renta', 'parte', 'fianza'].includes(k) ? numTxt(p[k]) : (p[k] || ''); }));
+      KA.rellenarForm(form, vals);
+      zonaP.querySelectorAll('[data-quitar-p]').forEach((b) => b.addEventListener('click', () => { if (!confirm('¿Quitar a este inquilino de la lista? Si se ha ido del piso, mejor pon la fecha en «Se va el» para conservar sus pagos.')) return; lista = leerPersonas(); lista.splice(+b.dataset.quitarP, 1); pintarPersonas(); mostrarModo(); }));
+    };
+    const mostrarModo = () => {
+      const m = form.compartido.value;
+      form.querySelectorAll('.solo-uno').forEach((x) => x.classList.toggle('oculto', !!m));
+      form.querySelectorAll('.solo-varios').forEach((x) => x.classList.toggle('oculto', !m));
+      form.querySelectorAll('.solo-hab').forEach((x) => x.classList.toggle('oculto', m !== 'habitaciones'));
+      form.querySelectorAll('.solo-conj').forEach((x) => x.classList.toggle('oculto', m !== 'conjunto'));
+    };
+    pintarPersonas(); mostrarModo();
+    form.compartido.addEventListener('change', () => {
+      if (form.compartido.value) {
+        lista = leerPersonas();
+        if (!lista[0].nombre && form['inquilino.nombre'].value) Object.assign(lista[0], { nombre: form['inquilino.nombre'].value, dni: form['inquilino.dni'].value, telefono: form['inquilino.telefono'].value, email: form['inquilino.email'].value });
+        if (lista.length < 2) lista.push({ id: 'p' + uid() });
+        pintarPersonas();
+      }
+      mostrarModo();
+    });
+    document.getElementById('mas-persona').addEventListener('click', () => { lista = leerPersonas(); if (lista.length >= 12) return; lista.push({ id: 'p' + uid() }); pintarPersonas(); mostrarModo(); });
     form.addEventListener('submit', (ev) => {
       ev.preventDefault();
       const d = KA.leerForm(form);
       const vv = KA.vivienda(v.id);
       Object.keys(d).forEach((k) => {
-        if (k.startsWith('g-')) return;
+        if (k.startsWith('g-') || k.startsWith('p-')) return;
         let val = d[k];
         if (NUMERICOS.includes(k)) val = val === '' ? '' : KA.leerNumero(val);
         set(vv, k, val);
       });
+      if (d.compartido) {
+        vv.inquilinos = leerPersonas().filter((p, i) => i === 0 || p.nombre || p.dni || +p.renta > 0);
+        const p0 = vv.inquilinos[0] || {};
+        vv.inquilino = Object.assign({}, vv.inquilino, { nombre: p0.nombre, dni: p0.dni, telefono: p0.telefono, email: p0.email });
+        if (d.compartido === 'habitaciones') {
+          const suma = vv.inquilinos.reduce((s, p) => s + (+p.renta || 0), 0);
+          const sumaF = vv.inquilinos.reduce((s, p) => s + (+p.fianza || 0), 0);
+          if (suma > 0) vv.renta = KA.redondear(suma, 2);
+          if (sumaF > 0) vv.fianza = KA.redondear(sumaF, 2);
+        }
+        Object.keys(vv.pagos || {}).forEach((m) => { if (vv.pagos[m].personas) resumirMes(vv, m); });
+      } else vv.inquilinos = [];
       vv.gastos = [0, 1, 2].map((i) => ({ concepto: d['g-c-' + i], importe: KA.leerNumero(d['g-i-' + i]) })).filter((x) => x.concepto && Number.isFinite(x.importe));
       KA.guardarVivienda(vv);
       document.getElementById('ok-datos').textContent = 'Guardado ✓';

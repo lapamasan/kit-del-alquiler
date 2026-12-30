@@ -88,7 +88,7 @@
         <p>${r.exigible}</p>
         <p class="fuente">Normativa revisada el ${KA.REVISION_LEGAL}: art. 18 LAU y DF 6.ª del <a href="${KA.LEY.boe.rdl}" target="_blank" rel="noopener">RDL 29/2026</a>. Índices del INE. Resultado orientativo, no es asesoramiento jurídico.</p>
       </details>
-      <div class="botones"><button class="boton-texto" type="button" id="btn-cambiar">↺ Cambiar mis respuestas</button></div>`);
+      <div class="botones">${KA.botonImprimir('#resultado', 'Subida del alquiler')}<button class="boton-texto" type="button" id="btn-cambiar">Cambiar mis respuestas</button></div>`);
     res.querySelectorAll('[data-carta]').forEach((b) => b.addEventListener('click', () => abrirCarta(b.dataset.carta)));
     const bn = document.getElementById('btn-nota');
     if (bn) bn.addEventListener('click', () => {

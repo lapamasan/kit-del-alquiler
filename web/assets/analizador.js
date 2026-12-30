@@ -159,6 +159,7 @@
       ${R.alertas.length ? `<h3>Cláusulas detectadas</h3><ul class="lista-check">${R.alertas.map((a) => `<li><span class="luz-mini ${a.t === 'info' ? 'ok' : a.t}"></span><div>${etiqueta[a.t]} ${a.m}${a.ley ? ` <span class="etiqueta-ley">${KA.esc(a.ley)}</span>` : ''}${a.fragmento ? `<div class="fuente" style="margin-top:4px">«${KA.esc(a.fragmento)}»</div>` : ''}${KA.explicacion(a.f)}</div></li>`).join('')}</ul>` : ''}
       ${R.faltan.length ? `<h3>Datos que no aparecen</h3><ul class="explica">${R.faltan.map((x) => `<li>${KA.esc(x)}</li>`).join('')}</ul>` : ''}
       <h3>Preguntas que conviene hacer</h3><ul class="explica">${R.preguntas.map((x) => `<li>${KA.esc(x)}</li>`).join('')}</ul>
-      <p class="fuente">Detector informativo basado en reglas, con la normativa revisada el ${KA.esc(R.normativa)}. Puede equivocarse o no ver cláusulas redactadas de otra forma. No sustituye la revisión de un profesional. Diferencia entre una cláusula <b>ilegal o nula</b> y una simplemente <b>desfavorable</b>: esta segunda es válida si la aceptas.</p>`;
+      <p class="fuente">Detector informativo basado en reglas, con la normativa revisada el ${KA.esc(R.normativa)}. Puede equivocarse o no ver cláusulas redactadas de otra forma. No sustituye la revisión de un profesional. Diferencia entre una cláusula <b>ilegal o nula</b> y una simplemente <b>desfavorable</b>: esta segunda es válida si la aceptas.</p>
+      ${cont.id ? `<div class="botones">${KA.botonImprimir('#' + cont.id, 'Revisión del contrato')}</div>` : ''}`;
   };
 })();

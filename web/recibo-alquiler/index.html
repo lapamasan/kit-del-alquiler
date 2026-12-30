@@ -34,7 +34,8 @@
         <div class="campo"><label>DNI / NIE / NIF<input type="text" name="caseroDni"></label></div>
       </div>
       <h3>2. ¿Quién paga? (inquilino)</h3>
-      <div class="fila">
+      <div id="zona-personas"></div>
+      <div class="fila" id="fila-inquilino">
         <div class="campo"><label>Nombre y apellidos<input type="text" name="inqNombre"></label></div>
         <div class="campo"><label>DNI / NIE<input type="text" name="inqDni"></label></div>
       </div>
@@ -60,6 +61,14 @@
         <div class="campo"><label>Día de pago de cada mes<input type="number" name="diaPago" min="1" max="31" value="5"></label></div>
         <div class="campo"><label>Lugar de firma (ciudad)<input type="text" name="lugar"></label></div>
       </div>
+      <details id="det-dias"><summary>¿Entra o se va a mitad de mes?</summary>
+        <p class="ayuda" style="margin-top:10px">Si pones las fechas, el recibo de ese mes cobra solo los días que vive en el piso.</p>
+        <div class="fila"><div class="campo"><label>Día en que entró<input type="date" name="entrada"></label></div>
+          <div class="campo"><label>Día en que se va<input type="date" name="salida"></label></div></div>
+        <div class="campo"><span class="etiqueta">¿Cómo se calcula?</span><div class="opciones">
+          <label><input type="radio" name="metodo" value="real" checked> Con los días que tiene el mes</label>
+          <label><input type="radio" name="metodo" value="30"> Siempre 30 días</label></div></div>
+      </details>
       <details><summary>Más opciones</summary>
         <div class="campo" style="margin-top:12px"><label>Prefijo de numeración<input type="text" name="prefijo" placeholder="Ej.: 2027-"></label></div>
         <div class="campo"><label><input type="checkbox" name="exento" checked> Añadir «Exento de IVA» (alquiler de vivienda)</label></div>

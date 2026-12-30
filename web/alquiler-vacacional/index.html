@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alquiler vacacional, de temporada o habitual: diferencias e IVA del 10 % | Kit del Alquiler</title>
+<meta name="description" content="Diferencias entre alquiler vacacional, de temporada y de vivienda habitual. Comprueba si tu alquiler lleva IVA del 10 % (estancias de 30 noches o menos), calcula el precio con IVA, mira tus obligaciones y crea facturas gratis.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/alquiler-vacacional/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Vacacional, temporada e IVA</p>
+  <h1>Vacacional, de temporada o para vivir</h1>
+  <p class="estrecho" style="font-size:1.1rem">No es lo mismo alquilar unos días a turistas que unos meses a un estudiante. Cambian las leyes, los impuestos y lo que tienes que hacer. ¿Qué quieres saber?</p>
+  <div class="botones-grandes" style="max-width:960px">
+    <a class="opcion-grande" href="#diferencias"><span class="opcion-icono" id="ic-1"></span><span>Las diferencias<small>Una tabla con los tres tipos</small></span></a>
+    <a class="opcion-grande" href="#iva"><span class="opcion-icono" id="ic-2"></span><span>¿Lleva IVA?<small>Lo compruebas con unas pocas preguntas</small></span></a>
+    <a class="opcion-grande" href="#calculadora"><span class="opcion-icono" id="ic-3"></span><span>Precio con IVA<small>Calculadora</small></span></a>
+    <a class="opcion-grande" href="#factura"><span class="opcion-icono" id="ic-4"></span><span>Hacer una factura<small>Gratis y para imprimir</small></span></a>
+  </div>
+
+  <section class="seccion" id="diferencias">
+    <h2>Las diferencias</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th></th><th>Vacacional o turístico</th><th>De temporada</th><th>Para vivir (habitual)</th></tr></thead>
+      <tbody>
+        <tr><th>Para qué</th><td>Turismo, vacaciones</td><td>Estudios, trabajo temporal, una obra en casa…</td><td>Que sea tu casa</td></tr>
+        <tr><th>Cuánto dura</th><td>Días o semanas</td><td>Más de 31 días y, por regla general, no más de 12 meses</td><td>Lo que se pacte, con prórroga hasta 5 años (7 si el casero es una empresa)</td></tr>
+        <tr><th>Qué ley lo regula</th><td>Las normas de turismo de cada comunidad autónoma</td><td>La Ley de Arrendamientos Urbanos (art. 3 y 9 bis)</td><td>La Ley de Arrendamientos Urbanos</td></tr>
+        <tr><th>Licencia</th><td>Sí: licencia o registro de la comunidad autónoma y, en un edificio, aprobación de la comunidad de propietarios</td><td>No</td><td>No</td></tr>
+        <tr><th>Fianza</th><td>La que se pacte</td><td>Un mes de renta, más 1 de garantía como mucho</td><td>Un mes de renta, más 2 de garantía como mucho</td></tr>
+        <tr><th>IVA</th><td>Sí, del 10 %, si cada estancia es de 30 noches o menos, o si das servicios de hotel</td><td>No, salvo que des servicios de hotel o la estancia sea de 30 noches o menos</td><td>No</td></tr>
+        <tr><th>Registro de viajeros</th><td>Sí: hay que comunicar los datos de los huéspedes a la Policía o a la Guardia Civil</td><td>No</td><td>No</td></tr>
+        <tr><th>Empadronarse</th><td>No</td><td>Depende de cada caso</td><td>Sí</td></tr>
+      </tbody>
+    </table></div>
+    <div id="exp-tipos"></div>
+    <div class="aviso ojo" style="margin-top:14px">Un «temporal» que en realidad es la casa de alguien no es temporal. Si el contrato pasa de 12 meses sin justificarlo o se encadenan más de 2, se trata como vivienda habitual (art. 9 bis LAU). <a href="../antes-de-firmar/">Revisa tu contrato</a>.</div>
+    <div class="botones" id="imp-dif"></div>
+  </section>
+
+  <section class="seccion" id="iva">
+    <h2>¿Tu alquiler lleva IVA?</h2>
+    <p class="estrecho">Desde el 1 de diciembre de 2026, alquilar un piso amueblado lleva IVA del 10 % si cada estancia dura <b>30 noches o menos</b> o si das <b>servicios de hotel</b>, como limpieza durante la estancia, cambio de sábanas o desayuno.</p>
+    <div id="asis-iva" class="tarjeta estrecho"></div>
+    <div id="res-iva" class="estrecho oculto" aria-live="polite"></div>
+  </section>
+
+  <section class="seccion" id="calculadora">
+    <h2>Calcular el precio con IVA</h2>
+    <div class="herramienta">
+      <form class="tarjeta" id="f-calc" autocomplete="off" onsubmit="return false">
+        <div class="campo"><span class="etiqueta">¿Qué precio tienes?</span>
+          <label><input type="radio" name="modo" value="base" checked> Sin IVA (quiero saber cuánto cobrar)</label>
+          <label><input type="radio" name="modo" value="total"> Con IVA (quiero saber cuánto es para mí)</label></div>
+        <div class="fila"><div class="campo"><label>Precio por noche (€)<input type="text" inputmode="decimal" name="noche" placeholder="Ej.: 90"></label></div>
+          <div class="campo"><label>Noches<input type="text" inputmode="numeric" name="noches" value="5"></label></div></div>
+        <div class="campo"><label>Limpieza u otros cargos (€)<input type="text" inputmode="decimal" name="extra" placeholder="0"></label><div class="ayuda">La limpieza y los demás cargos de la reserva también llevan IVA.</div></div>
+        <div class="campo"><label>Tipo de IVA<select name="tipo"><option value="10" selected>10 % (alquiler turístico)</option><option value="0">Sin IVA (exento)</option></select></label></div>
+      </form>
+      <section class="tarjeta" id="res-calc" aria-live="polite"><p>Escribe el precio por noche.</p></section>
+    </div>
+  </section>
+
+  <section class="seccion prosa" id="obligaciones">
+    <h2>Qué tienes que hacer si alquilas por días</h2>
+    <ol class="explica">
+      <li><b>Licencia o registro de tu comunidad autónoma.</b> Cada comunidad tiene sus requisitos y muchos ayuntamientos limitan dónde se puede. El número de registro debe salir en los anuncios.</li>
+      <li><b>Permiso de la comunidad de propietarios.</b> Desde el 3 de abril de 2025, para empezar a alquilar un piso a turistas hace falta la aprobación expresa de la comunidad, con el voto de 3 de cada 5 propietarios que sumen también 3/5 de las cuotas (art. 7.3 y 17.12 de la Ley de Propiedad Horizontal).</li>
+      <li><b>Registro de viajeros.</b> Hay que comunicar los datos de cada huésped a la Policía o a la Guardia Civil y guardar el registro.</li>
+      <li><b>Darte de alta en Hacienda</b> si cobras IVA (modelo 036 o 037), aunque solo tengas un piso.</li>
+      <li><b>Hacer una factura por cada estancia</b>, numeradas y por orden.</li>
+      <li><b>Presentar el IVA</b> cada trimestre (modelo 303) y el resumen del año (modelo 390).</li>
+      <li><b>Declarar lo que ganas en la renta</b> (IRPF) cada año, como con cualquier alquiler.</li>
+    </ol>
+    <div class="aviso info">El Registro Único de Arrendamientos estatal fue anulado por el Tribunal Supremo en mayo de 2026. Lo que sigue siendo obligatorio es la licencia o el registro de tu comunidad autónoma.</div>
+    <p class="fuente">Fuentes: <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a20" target="_blank" rel="noopener">Ley del IVA, art. 20.Uno.23</a> y <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1992-28740#a91" target="_blank" rel="noopener">art. 91</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1960-10906" target="_blank" rel="noopener">Ley de Propiedad Horizontal</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-1994-26003#a5" target="_blank" rel="noopener">Ley de Arrendamientos Urbanos, art. 5</a>; <a href="https://www.boe.es/buscar/act.php?id=BOE-A-2012-14696" target="_blank" rel="noopener">Reglamento de facturación</a>. Información general: si cobras IVA, consulta tu caso con la Agencia Tributaria o con un gestor.</p>
+    <div class="botones" id="imp-obl"></div>
+  </section>
+
+  <section class="seccion" id="factura">
+    <h2>Hacer una factura</h2>
+    <p class="estrecho">Rellena los datos y pulsa «Imprimir o guardar en PDF». La factura se queda en tu dispositivo: no se envía a ningún sitio.</p>
+    <div class="herramienta">
+      <form class="tarjeta" id="f-factura" autocomplete="off" onsubmit="return false">
+        <fieldset><legend>Tus datos (quien cobra)</legend>
+          <div class="campo"><label>Nombre o empresa<input type="text" name="emisor"></label></div>
+          <div class="fila"><div class="campo"><label>NIF<input type="text" name="emisorNif"></label></div>
+            <div class="campo"><label>Domicilio<input type="text" name="emisorDom"></label></div></div></fieldset>
+        <fieldset><legend>El cliente</legend>
+          <div class="campo"><label>Nombre<input type="text" name="cliente"></label></div>
+          <div class="fila"><div class="campo"><label>NIF, NIE o pasaporte<input type="text" name="clienteNif"></label></div>
+            <div class="campo"><label>Domicilio<input type="text" name="clienteDom"></label></div></div></fieldset>
+        <fieldset><legend>La estancia</legend>
+          <div class="campo"><label>Vivienda<input type="text" name="vivienda" placeholder="Dirección o nombre del apartamento"></label></div>
+          <div class="fila"><div class="campo"><label>Entrada<input type="date" name="entrada"></label></div>
+            <div class="campo"><label>Salida<input type="date" name="salida"></label></div></div>
+          <div class="fila"><div class="campo"><label>Precio por noche sin IVA (€)<input type="text" inputmode="decimal" name="noche"></label></div>
+            <div class="campo"><label>Limpieza u otros sin IVA (€)<input type="text" inputmode="decimal" name="extra"></label></div></div>
+          <div class="campo"><label>IVA<select name="tipo"><option value="10">10 %</option><option value="0">Exento (art. 20.Uno.23 de la Ley del IVA)</option></select></label></div></fieldset>
+        <div class="fila"><div class="campo"><label>Serie<input type="text" name="serie" value="A"></label></div>
+          <div class="campo"><label>Número<input type="text" inputmode="numeric" name="numero" value="1"></label></div>
+          <div class="campo"><label>Fecha de la factura<input type="date" name="fecha"></label></div></div>
+        <div class="botones"><button type="button" class="boton" id="imp-factura">Imprimir o guardar en PDF</button><button type="button" class="boton-texto" id="siguiente-factura">Preparar la siguiente factura</button></div>
+        <p class="ayuda">Las facturas deben ir numeradas seguidas, sin saltos, dentro de cada serie.</p>
+      </form>
+      <section class="tarjeta" id="vista-factura"></section>
+    </div>
+  </section>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script src="../assets/vacacional.js"></script>
+</body>
+</html>

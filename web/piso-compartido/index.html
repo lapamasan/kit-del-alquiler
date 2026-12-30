@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Piso compartido y de estudiantes: un contrato o uno por habitación, y cómo repartir el alquiler (2026) | Kit del Alquiler</title>
+<meta name="description" content="Qué diferencia hay entre alquilar un piso compartido con un solo contrato o con un contrato por habitación, quién responde si uno no paga, la fianza, qué pasa si uno se va y una calculadora para repartir el alquiler y los gastos entre compañeros.">
+<link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/piso-compartido/">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
+<link rel="stylesheet" href="../assets/style.css">
+</head>
+<body>
+<div id="cabecera"></div>
+<main class="contenedor">
+  <p class="fuente" style="margin-top:18px"><a href="../">Inicio</a> › Piso compartido</p>
+  <h1>Piso compartido o de estudiantes</h1>
+  <p class="estrecho" style="font-size:1.1rem">Cinco estudiantes, tres compañeros de trabajo, una pareja y un amigo… Hay dos formas de alquilar un piso entre varios, y cada una tiene sus reglas.</p>
+  <div class="botones-grandes" style="max-width:900px">
+    <a class="opcion-grande" style="text-decoration:none" href="#formas"><span class="opcion-icono" data-ico="contrato"></span><span>¿Un contrato o uno por habitación?</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#reparto"><span class="opcion-icono" data-ico="reparto"></span><span>Repartir el alquiler y los gastos</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#se-va"><span class="opcion-icono" data-ico="puerta"></span><span>Si uno se va o entra alguien</span></a>
+    <a class="opcion-grande" style="text-decoration:none" href="#casero"><span class="opcion-icono" data-ico="llave"></span><span>Si eres el propietario</span></a>
+  </div>
+
+  <section class="prosa seccion" id="formas">
+    <h2>Las dos formas de alquilar entre varios</h2>
+    <div class="tabla-scroll"><table>
+      <thead><tr><th></th><th>Un contrato para todos</th><th>Un contrato por habitación</th></tr></thead>
+      <tbody>
+        <tr><th>Quién firma</th><td>Todos los inquilinos, en el mismo contrato.</td><td>Cada uno el suyo, con el propietario.</td></tr>
+        <tr><th>Qué se alquila</th><td>El piso entero.</td><td>Una habitación y el uso de la cocina, el baño y el salón.</td></tr>
+        <tr><th>El alquiler</th><td>Hay una renta total. Cómo la repartís es cosa vuestra.</td><td>Cada habitación tiene su renta. Sumadas, no pueden pasar de lo que costaría el piso entero.</td></tr>
+        <tr><th>Si uno no paga</th><td>Si el contrato dice que sois «solidarios», el propietario puede pedir todo a cualquiera de vosotros.</td><td>Solo responde quien no paga.</td></tr>
+        <tr><th>La fianza</th><td>Una sola, de un mes de la renta total.</td><td>Una por persona, de un mes de su renta.</td></tr>
+        <tr><th>Si uno se va</th><td>Hay que hablarlo con el propietario y firmar un anexo.</td><td>Acaba su contrato. Los demás siguen igual.</td></tr>
+        <tr><th>Mejor para</th><td>Amigos o pareja que entran y salen juntos.</td><td>Pisos de estudiantes o con gente que cambia.</td></tr>
+      </tbody>
+    </table></div>
+    <div id="exp-formas"></div>
+    <h3>¿Y si venimos a estudiar solo un curso?</h3>
+    <p>Si os mudáis a otra ciudad para estudiar y vais a volver a vuestra casa, el contrato puede ser <b>de temporada</b>: tiene que poner el motivo (estudios), durar más de 31 días y, en general, no más de un año. Si el piso es vuestra casa de verdad, todo el año, es un alquiler de <b>vivienda habitual</b>, con más protección.</p>
+    <div id="exp-temporal"></div>
+    <div class="botones"><a class="boton" href="../generador-contrato/">Hacer el contrato (con varios inquilinos)</a><a class="boton secundario" href="../alquiler-vacacional/">Temporada, vacacional e IVA</a></div>
+  </section>
+
+  <h2 id="reparto">Repartir el alquiler y los gastos</h2>
+  <p class="estrecho">Escribe lo que pagáis entre todos y quién vive en el piso. Si alguien entra o se va a mitad de mes, pon sus fechas y se le cobran solo sus días.</p>
+  <div class="herramienta">
+    <form class="tarjeta" id="f-reparto" autocomplete="off">
+      <div class="fila"><div class="campo"><label>Alquiler total al mes (€)<input type="text" name="renta" inputmode="decimal" placeholder="Ej.: 1.500"></label></div>
+        <div class="campo"><label>Gastos al mes entre todos (€)<input type="text" name="gastos" inputmode="decimal" placeholder="Luz, agua, internet…"></label></div></div>
+      <div class="campo"><label>Mes que vais a repartir<input type="month" name="mes"></label></div>
+      <div class="campo"><span class="etiqueta">¿Cómo repartís el alquiler?</span><div class="opciones">
+        <label><input type="radio" name="modo" value="iguales" checked> A partes iguales</label>
+        <label><input type="radio" name="modo" value="m2"> Según el tamaño de cada habitación</label>
+        <label><input type="radio" name="modo" value="pct"> Con un porcentaje para cada uno</label></div></div>
+      <div class="campo"><label><input type="checkbox" name="gastosIguales" checked> Los gastos, siempre a partes iguales</label></div>
+      <div id="personas"></div>
+      <div class="botones" style="margin:0"><button type="button" class="boton-texto" id="mas-persona">Añadir otra persona</button></div>
+    </form>
+    <section class="tarjeta" id="r-reparto" aria-live="polite"></section>
+  </div>
+
+  <section class="prosa seccion" id="se-va">
+    <h2>Si uno se va o entra alguien nuevo</h2>
+    <h3>Con un contrato para todos</h3>
+    <ul class="explica">
+      <li>Avisad al propietario por escrito cuanto antes y decid quién sale, quién entra (si entra alguien) y desde qué fecha.</li>
+      <li>Firmad un <b>anexo al contrato</b> con esos cambios. Sin ese papel, quien se va puede seguir respondiendo del contrato.</li>
+      <li>La fianza se devuelve al final del contrato. Lo habitual es que quien entra pague su parte de la fianza a quien sale.</li>
+      <li>Haced fotos de su habitación el día que se va, por si luego hay discusiones.</li>
+    </ul>
+    <h3>Con un contrato por habitación</h3>
+    <ul class="explica">
+      <li>Quien se va puede terminar su contrato cuando lleve 6 meses, avisando con 30 días (en uno de temporada, cuando lleve 1 mes, avisando con 10 días).</li>
+      <li>Se firma un acta de salida de su habitación y se le devuelve su fianza en un mes.</li>
+      <li>Los contratos de los demás no cambian.</li>
+    </ul>
+    <div class="botones"><a class="boton secundario" href="../plantillas/#salida">Acta de salida para imprimir</a><a class="boton secundario" href="../plantillas/#reparto">Hoja de reparto de gastos</a><a class="boton secundario" href="../modelos-cartas/">Cartas</a></div>
+    <h3>Lo que conviene dejar claro entre compañeros</h3>
+    <ul class="explica">
+      <li>Cuánto paga cada uno de alquiler y de gastos, y a quién se le hace la transferencia.</li>
+      <li>Qué pasa si alguien se retrasa en pagar su parte.</li>
+      <li>Turnos de limpieza, invitados que se quedan a dormir y horas de silencio.</li>
+      <li>Quién paga lo que se rompe en las zonas comunes.</li>
+    </ul>
+  </section>
+
+  <section class="prosa seccion" id="casero">
+    <h2>Si eres el propietario</h2>
+    <ul class="explica">
+      <li><b>Por habitaciones:</b> un contrato y una fianza por cada persona. La suma de las rentas de todas las habitaciones alquiladas a la vez no puede superar la renta del piso entero; en zona tensionada, además, se aplican sus límites.</li>
+      <li><b>Un contrato para todos:</b> si quieres que respondan todos del pago completo, el contrato tiene que decirlo (solidaridad). El borrador de contrato lo incluye.</li>
+      <li>Da un recibo a cada persona por lo que paga, o un recibo conjunto si hay un solo contrato.</li>
+      <li>Todos los inquilinos tienen derecho a empadronarse.</li>
+      <li>En <b>Mi alquiler</b> puedes apuntar a cada inquilino con su habitación, su renta y sus fechas de entrada y salida, y llevar los pagos de cada uno.</li>
+    </ul>
+    <div id="exp-habitacion"></div>
+    <div class="botones"><a class="boton" href="../mi-alquiler/">Abrir Mi alquiler</a><a class="boton secundario" href="../recibo-alquiler/">Recibos</a><a class="boton secundario" href="../documentos-alquiler/">Qué documentos pedir</a></div>
+  </section>
+</main>
+<div id="pie"></div>
+<script src="../assets/indices.js"></script>
+<script src="../assets/comun.js" data-raiz="../"></script>
+<script>
+(function () {
+  document.getElementById('exp-formas').innerHTML = KA.explicacion('compartido');
+  document.getElementById('exp-temporal').innerHTML = KA.explicacion('temporal');
+  document.getElementById('exp-habitacion').innerHTML = KA.explicacion('habitacion');
+  const n = (v, d = 0) => { const x = KA.leerNumero(v); return Number.isFinite(x) ? x : d; };
+  const f = document.getElementById('f-reparto'), res = document.getElementById('r-reparto'), zona = document.getElementById('personas');
+  const fila = (i) => `<fieldset class="persona" data-i="${i}" style="border:1px solid var(--borde);border-radius:10px;padding:10px 12px;margin:0 0 10px">
+      <legend style="padding:0 6px;font-weight:600">Persona ${i + 1}</legend>
+      <div class="fila"><div class="campo"><label>Nombre<input type="text" name="nombre${i}" placeholder="Ej.: Lucía"></label></div>
+        <div class="campo solo-m2"><label>Habitación (m²)<input type="text" name="m2${i}" inputmode="decimal"></label></div>
+        <div class="campo solo-pct"><label>Porcentaje (%)<input type="text" name="pct${i}" inputmode="decimal"></label></div></div>
+      <div class="fila"><div class="campo"><label>Entra el (si es este mes)<input type="date" name="ent${i}"></label></div>
+        <div class="campo"><label>Se va el (si es este mes)<input type="date" name="sal${i}"></label></div></div>
+    </fieldset>`;
+  let cuantas = 3;
+  const guardado = KA.cargar('reparto-compartido', null);
+  if (guardado && guardado.cuantas) cuantas = Math.min(10, Math.max(2, guardado.cuantas));
+  const pintarFilas = () => { const d = KA.leerForm(f); zona.innerHTML = Array.from({ length: cuantas }, (_, i) => fila(i)).join(''); KA.rellenarForm(f, d); };
+  pintarFilas();
+  if (guardado) KA.rellenarForm(f, guardado);
+  if (!f.mes.value) f.mes.value = KA.ym(KA.hoy());
+
+  function calcular() {
+    const d = KA.leerForm(f);
+    f.querySelectorAll('.solo-m2').forEach((x) => x.classList.toggle('oculto', d.modo !== 'm2'));
+    f.querySelectorAll('.solo-pct').forEach((x) => x.classList.toggle('oculto', d.modo !== 'pct'));
+    KA.guardar('reparto-compartido', Object.assign({ cuantas }, d));
+    const renta = n(d.renta), gastos = n(d.gastos);
+    if (!(renta > 0)) return '<p style="font-size:1.1rem">Escribe el alquiler total al mes.</p>';
+    const [y, m] = (d.mes || KA.ym(KA.hoy())).split('-').map(Number);
+    const N = KA.diasDelMes(y, m - 1);
+    const gente = [];
+    for (let i = 0; i < cuantas; i++) {
+      const nombre = (d['nombre' + i] || '').trim();
+      const pr = KA.prorrateo(1, y, m - 1, KA.parseFecha(d['ent' + i]), KA.parseFecha(d['sal' + i]), 'real');
+      const base = d.modo === 'm2' ? n(d['m2' + i]) : d.modo === 'pct' ? n(d['pct' + i]) : 1;
+      if (!nombre && !(d.modo !== 'iguales' && base > 0)) continue;
+      gente.push({ nombre: nombre || `Persona ${i + 1}`, dias: pr.dias, base, peso: base * pr.dias / N });
+    }
+    if (gente.length < 2) return '<p style="font-size:1.1rem">Escribe el nombre de al menos dos personas.</p>';
+    if (d.modo === 'm2' && gente.some((g) => !(g.base > 0))) return '<p style="font-size:1.1rem">Escribe los metros de la habitación de cada persona.</p>';
+    if (d.modo === 'pct') { const s = gente.reduce((a, g) => a + g.base, 0); if (Math.abs(s - 100) > 0.5) return `<p style="font-size:1.1rem">Los porcentajes suman ${KA.num(s)} %. Tienen que sumar 100 %.</p>`; }
+    const sPeso = gente.reduce((a, g) => a + g.peso, 0) || 1;
+    const sDias = gente.reduce((a, g) => a + g.dias, 0) || 1;
+    gente.forEach((g) => { g.renta = KA.redondear(renta * g.peso / sPeso, 2); g.gastos = KA.redondear(gastos * (d.gastosIguales ? g.dias / sDias : g.peso / sPeso), 2); g.total = KA.redondear(g.renta + g.gastos, 2); });
+    // Ajuste de céntimos para que la suma cuadre exactamente
+    const dif = (k, tot) => { const s = KA.redondear(gente.reduce((a, g) => a + g[k], 0), 2); const r = KA.redondear(tot - s, 2); if (r) { gente[0][k] = KA.redondear(gente[0][k] + r, 2); gente[0].total = KA.redondear(gente[0].renta + gente[0].gastos, 2); } };
+    dif('renta', renta); dif('gastos', gastos);
+    const algunoParcial = gente.some((g) => g.dias < N);
+    return `<h3 style="margin-top:0">Lo que paga cada uno en ${KA.MESES[m - 1]} de ${y}</h3>
+      <table><thead><tr><th>Persona</th><th>Días</th><th class="num">Alquiler</th><th class="num">Gastos</th><th class="num">Total</th></tr></thead><tbody>
+      ${gente.map((g) => `<tr><td>${KA.esc(g.nombre)}</td><td>${g.dias} de ${N}</td><td class="num">${KA.eur(g.renta)}</td><td class="num">${KA.eur(g.gastos)}</td><td class="num"><b>${KA.eur(g.total)}</b></td></tr>`).join('')}
+      <tr class="total"><td>Entre todos</td><td></td><td class="num">${KA.eur(renta)}</td><td class="num">${KA.eur(gastos)}</td><td class="num"><b>${KA.eur(renta + gastos)}</b></td></tr></tbody></table>
+      <p class="ayuda">${d.modo === 'm2' ? 'El alquiler se reparte según los metros de cada habitación. ' : d.modo === 'pct' ? 'El alquiler se reparte con los porcentajes que habéis puesto. ' : 'El alquiler se reparte a partes iguales. '}${algunoParcial ? 'Quien no está el mes entero paga solo sus días, y esos días los cubren los demás, porque el propietario cobra el alquiler completo. ' : ''}Es un acuerdo entre vosotros: dejadlo por escrito.</p>
+      <div class="botones">${KA.botonImprimir('#r-reparto', 'Reparto del alquiler entre compañeros')}<a class="boton secundario" href="../plantillas/#reparto">Hoja en blanco para rellenar</a></div>`;
+  }
+  const go = () => { res.innerHTML = calcular(); };
+  f.addEventListener('input', go); f.addEventListener('change', go);
+  document.getElementById('mas-persona').addEventListener('click', () => { if (cuantas < 10) { cuantas++; pintarFilas(); go(); } });
+  go();
+})();
+</script>
+</body>
+</html>
