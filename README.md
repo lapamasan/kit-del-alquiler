@@ -16,8 +16,8 @@ ni base de datos. **Los datos de cada persona se quedan en su navegador**: no se
 | `/recibo-alquiler/` | Casero | Recibos en PDF de un mes o de todo el año |
 | `/modelos-cartas/` | Los dos | Cartas en tres tonos (amable, neutro, firme), rellenadas con los datos de la vivienda |
 | `/generador-contrato/` | Casero | Borrador de contrato de vivienda, temporada, habitación o vacacional (con IVA, depósito y cancelación) |
-| `/rentabilidad-alquiler/` | Casero | Rentabilidad real con hipoteca e IRPF (reducciones nuevas del art. 23.2) |
-| `/coste-alquiler/` | Inquilino | Cuánto alquiler te puedes permitir, cuánto cuesta entrar y la nueva deducción del 10 % |
+| `/rentabilidad-alquiler/` | Casero | Rentabilidad real con hipoteca e IRPF: régimen común (art. 23.2), País Vasco y Navarra, y deducciones autonómicas del propietario |
+| `/coste-alquiler/` | Inquilino | Cuánto alquiler te puedes permitir, cuánto cuesta entrar y la deducción por alquiler: estatal (10 %) y de cada comunidad (`assets/deducciones.js`, Renta 2025) |
 | `/plantillas/` | Los dos | Plantillas para imprimir, en blanco o rellenas: acta de entrada e inventario, documento de finalización, contadores, muebles, reparto de gastos, pagos, llaves, mascota, convivencia y lista de documentos |
 | `/piso-compartido/` | Los dos | Contrato conjunto o por habitaciones y calculadora del reparto entre compañeros, con días sueltos |
 | `/documentos-alquiler/` | Los dos | Qué documentos es razonable pedir según el perfil del inquilino y marca de agua o tapado de datos en el navegador |

@@ -95,6 +95,7 @@
         res.innerHTML = `<div class="semaforo ${R.pct >= 70 ? 'verde' : R.pct >= 40 ? 'ambar' : 'rojo'}"><span class="luz">${R.pct >= 70 ? '✓' : '!'}</span><div>Reducción del ${R.pct} %<small>${R.motivo}</small></div></div>
           <p>Ejemplo: si tu rendimiento neto es de 6.000 €, solo tributarías por ${KA.eur(6000 * (1 - R.pct / 100))}.</p>
           <p class="ayuda">Si el inquilino es una Administración u ONG para alquiler social (70 %) o rehabilitaste la vivienda en los 2 años anteriores (60 %), se aplica la reducción mayor. Fuente: art. 23.2 LIRPF (RDL 29/2026). Orientativo.</p>
+          <p class="ayuda">Si vives en el País Vasco o en Navarra, tu IRPF es foral y tiene otras reglas: elige tu territorio en la calculadora de rentabilidad.</p>
           <div class="botones"><a class="boton" href="../rentabilidad-alquiler/">Calcular mi rentabilidad con impuestos</a>${KA.botonImprimir('#res-irpf', 'Reducción del IRPF por alquilar')}<button class="boton-texto" type="button" id="otra">↺ Volver a empezar</button></div>${KA.patrocinio('gestoria')}`;
       }
       document.getElementById('otra').addEventListener('click', iniciar);

@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>¿Cuánto alquiler me puedo permitir? Coste real de alquilar un piso (2026) | Kit del Alquiler</title>
-<meta name="description" content="Calcula cuánto dinero necesitas para entrar en un piso de alquiler, cuánto te costará cada mes con gastos y suministros, qué alquiler puedes permitirte con tu sueldo y la nueva deducción del 10 % en el IRPF.">
+<meta name="description" content="Calcula cuánto dinero necesitas para entrar en un piso de alquiler, cuánto te costará cada mes con gastos y suministros, qué alquiler puedes permitirte con tu sueldo y cuánto te puedes deducir en la renta: la deducción estatal del 10 % y la de tu comunidad autónoma.">
 <link rel="canonical" href="https://lapamasan.github.io/kit-del-alquiler/coste-alquiler/">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' rx='8' fill='%231f3a5f'/><path d='M7 15 16 7.5 25 15M9.5 13.5V25h13V13.5M14 25v-5.5h4V25' fill='none' stroke='white' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/></svg>">
 <link rel="stylesheet" href="../assets/style.css">
@@ -76,12 +76,23 @@
   </div>
 
   <h2 id="deduccion">¿Me puedo desgravar el alquiler?</h2>
-  <p class="estrecho">Desde el RDL 29/2026 existe una <b>deducción estatal del 10 %</b> de lo que pagas de alquiler de tu vivienda habitual, si tu base imponible es menor de 33.007,20 € al año (art. 68.6 LIRPF). Además, algunas comunidades autónomas tienen deducciones propias.</p>
+  <p class="estrecho">Hay dos deducciones que se pueden sumar: la <b>estatal del 10 %</b> (desde el RDL 29/2026, si tu base imponible es menor de 33.007,20 € al año) y la <b>de tu comunidad autónoma</b>, que cambia mucho de una a otra. En el País Vasco y Navarra el IRPF es foral y tienen la suya propia.</p>
   <div class="herramienta">
     <form class="tarjeta" id="f-ded" autocomplete="off">
-      <div class="campo"><label>Tu base imponible del año (€)<input type="text" name="base" inputmode="decimal" placeholder="Ej.: 22.000"></label><div class="ayuda">Está en tu última declaración de la renta («base imponible general»). Si no la sabes, pon tu sueldo bruto anual menos unos 2.000 €.</div></div>
-      <div class="campo"><label>Alquiler que pagas al mes (€)<input type="text" name="renta" inputmode="decimal"></label></div>
+      <div class="campo"><label>¿Dónde vives?<select name="ccaa" id="ded-ccaa"></select></label></div>
+      <div class="fila"><div class="campo"><label>Tu edad a 31 de diciembre<input type="text" name="edad" inputmode="numeric" placeholder="Ej.: 29"></label></div>
+        <div class="campo"><label>Alquiler que pagas al mes (€)<input type="text" name="renta" inputmode="decimal"></label></div></div>
+      <div class="campo"><label>Tu base imponible del año (€)<input type="text" name="base" inputmode="decimal" placeholder="Ej.: 22.000"></label><div class="ayuda">Está en tu última declaración de la renta (base imponible general más la del ahorro). Si no la sabes, pon tu sueldo bruto anual menos unos 2.000 €.</div></div>
       <div class="campo"><label><input type="checkbox" name="otraVivienda"> Tengo otra vivienda a menos de 50 km</label></div>
+      <details><summary>Mi situación (marca lo que sea tu caso)</summary>
+        <div class="campo" style="margin-top:10px"><label><input type="checkbox" name="fn"> Familia numerosa</label></div>
+        <div class="campo"><label><input type="checkbox" name="mono"> Familia monoparental</label></div>
+        <div class="campo"><label><input type="checkbox" name="hijos2"> Tengo dos o más hijos menores de edad</label></div>
+        <div class="campo"><label><input type="checkbox" name="disc33"> Tengo una discapacidad del 33 % o más</label></div>
+        <div class="campo"><label><input type="checkbox" name="disc65"> Tengo una discapacidad del 65 % o más</label></div>
+        <div class="campo"><label><input type="checkbox" name="rural"> Vivo en un pueblo pequeño</label><div class="ayuda">Cada comunidad dice cuál cuenta como pequeño: el resultado te lo explica.</div></div>
+        <div class="campo"><label><input type="checkbox" name="paro"> He estado en paro más de medio año</label></div>
+      </details>
     </form>
     <section class="tarjeta" id="r-ded" aria-live="polite"></section>
   </div>
@@ -91,6 +102,7 @@
 <script src="../assets/patrocinios.js"></script>
 <script src="../assets/comun.js" data-raiz="../"></script>
 <script src="../assets/fiscal.js"></script>
+<script src="../assets/deducciones.js"></script>
 <script>
 (function () {
   const n = (v, d = 0) => { const x = KA.leerNumero(v); return Number.isFinite(x) ? x : d; };
@@ -127,14 +139,34 @@
     return `<p class="cifra">${KA.eur(r + otros)}</p><p class="cifra-sub">al mes en total (${KA.eur((r + otros) * 12)} al año)</p>
       <div class="resumen"><div><b>${KA.eur(r)}</b><span>alquiler</span></div><div><b>${KA.eur(otros)}</b><span>gastos y suministros</span></div></div><div class="botones">${KA.botonImprimir('#r-mes', 'Lo que gastaré cada mes')}</div>`;
   });
+  const selCcaa = document.getElementById('ded-ccaa');
+  selCcaa.innerHTML = KA.opcionesTerritorio('— Elige tu comunidad —');
+  selCcaa.value = KA.cargar('ccaa', '');
+  selCcaa.addEventListener('change', () => KA.guardar('ccaa', selCcaa.value));
   vivo('f-ded', 'r-ded', (d) => {
-    const b = KA.leerNumero(d.base), r = n(d.renta);
-    if (!Number.isFinite(b) || !(r > 0)) return pedir('Escribe tu base imponible y el alquiler.');
-    if (d.otraVivienda) return '<div class="semaforo rojo"><span class="luz">✕</span><div>No puedes aplicarla<small>Si tienes otra vivienda a menos de 50 km durante más de medio año, no hay deducción (salvo que no puedas usarla por una resolución).</small></div></div>';
-    const D = KA.deduccionInquilino(b, r * 12);
-    if (!D.ok) return `<div class="semaforo rojo"><span class="luz">✕</span><div>No puedes aplicarla<small>${D.motivo}</small></div></div>`;
-    return `<div class="semaforo verde"><span class="luz">✓</span><div>Puedes deducirte unos ${KA.eur(D.deduccion)} al año<small>${D.motivo}</small></div></div>
-      <p class="ayuda">Se aplica en la declaración de la renta. Guarda los justificantes de pago y el contrato. Desde el RDL 29/2026, en vigor el 8/10/2026; consulta en la campaña de la renta cómo se aplica al año 2026. Cálculo orientativo.</p><div class="botones">${KA.botonImprimir('#r-ded', 'Deducción del alquiler en la renta')}</div>`;
+    const b = KA.leerNumero(d.base), r = n(d.renta), edad = parseInt(d.edad, 10);
+    if (!d.ccaa) return pedir('Elige dónde vives.');
+    if (!(r > 0) || !Number.isFinite(b) || !(edad > 0)) return pedir('Escribe tu edad, el alquiler y tu base imponible.');
+    const p = { edad, base: b, alquiler: r * 12, fn: d.fn, mono: d.mono, hijos2: d.hijos2, disc: d.disc65 ? 65 : d.disc33 ? 33 : 0, rural: d.rural, paro: d.paro };
+    const A = KA.deduccionAutonomica(d.ccaa, p);
+    const imp = KA.botonImprimir('#r-ded', 'Deducción del alquiler en la renta');
+    if (A.foral) return `<div class="semaforo ambar"><span class="luz">!</span><div>${A.nombre} tiene su propio IRPF<small>Allí se aplica la deducción de su Hacienda Foral.</small></div></div><p>${A.texto}</p><p class="fuente">Orientativo. Cada Hacienda Foral cambia sus deducciones cada año.</p><div class="botones">${imp}</div>`;
+    // Estatal
+    let est;
+    if (d.otraVivienda) est = { importe: 0, txt: 'No: tienes otra vivienda a menos de 50 km (salvo que no puedas usarla por una resolución).' };
+    else { const D = KA.deduccionInquilino(b, r * 12); est = D.ok ? { importe: D.deduccion, txt: D.motivo } : { importe: 0, txt: D.motivo }; }
+    // Autonómica
+    const autoTxt = A.estado === 'no'
+      ? `<p><b>De ${A.nombre}: no te corresponde.</b> ${A.motivo}</p>`
+      : `<p><b>De ${A.nombre}: ${A.estado === 'quiza' ? 'puede que' : ''} unos ${KA.eur(A.importe)} al año.</b> ${A.linea.t}: el ${KA.pct(A.linea.pct, 0)} de lo que pagas, hasta ${KA.eur(A.linea.max)}.${A.estado === 'quiza' ? ' ' + A.motivo : ''}</p>`;
+    const extra = A.estado !== 'no' && A.extra.length ? `<p>Además se pide:</p><ul class="explica">${A.extra.map((x) => `<li>${x}</li>`).join('')}</ul>` : '';
+    const total = est.importe + (A.estado === 'si' ? A.importe : 0);
+    const color = total > 0 ? 'verde' : A.estado === 'quiza' ? 'ambar' : 'rojo';
+    return `<div class="semaforo ${color}"><span class="luz">${total > 0 ? '✓' : '!'}</span><div>${total > 0 ? `Puedes deducirte unos ${KA.eur(total)} al año` : A.estado === 'quiza' ? 'Puede que tengas deducción' : 'Con estos datos no tienes deducción'}<small>Suma de la deducción estatal y la de tu comunidad.</small></div></div>
+      <p><b>Estatal: ${est.importe > 0 ? KA.eur(est.importe) + ' al año.' : 'no te corresponde.'}</b> ${est.txt}</p>
+      ${autoTxt}${extra}
+      ${A.url ? `<p class="fuente">Datos de la ${KA.RENTA_DATOS}, del <a href="${A.url}" target="_blank" rel="noopener">manual de Hacienda</a>, con los límites de la declaración individual (en la conjunta suelen ser más altos). Para la renta de 2026 pueden cambiar.</p>` : ''}
+      <p class="ayuda">Se aplica en la declaración de la renta: guarda el contrato y los justificantes de pago (mejor por transferencia). Ninguna deducción puede ser mayor que lo que pagas de impuestos. Cálculo orientativo.</p><div class="botones">${imp}</div>`;
   });
   vivo('f-dias', 'r-dias', (d) => {
     const r = n(d.renta); const ent = KA.parseFecha(d.entrada), sal = KA.parseFecha(d.salida);

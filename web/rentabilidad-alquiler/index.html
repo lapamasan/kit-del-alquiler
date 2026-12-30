@@ -37,10 +37,22 @@
           <div class="campo"><label>Interés anual (%)<input type="text" name="interes" inputmode="decimal" value="3"></label></div></div>
         <div class="campo"><label>Años<input type="text" name="anios" inputmode="numeric" value="25"></label></div>
       </details>
-      <details><summary>5. Impuestos (IRPF)</summary>
-        <div class="campo" style="margin-top:12px"><label>Tu tipo marginal del IRPF<select name="marginal"><option value="19">19 % (hasta 12.450 €)</option><option value="24">24 % (hasta 20.200 €)</option><option value="30" selected>30 % (hasta 35.200 €)</option><option value="37">37 % (hasta 60.000 €)</option><option value="45">45 % (hasta 300.000 €)</option><option value="47">47 % (más de 300.000 €)</option></select></label><div class="ayuda">Aproximado, sumando la parte estatal y la autonómica media.</div></div>
-        <div class="campo"><label>Valor de la construcción (% del precio)<input type="text" name="construccion" inputmode="decimal" value="50"></label><div class="ayuda">Míralo en el recibo del IBI: valor de la construcción ÷ valor catastral. Se amortiza un 3 % al año.</div></div>
-        <div class="campo"><span class="etiqueta">¿Cuándo se firmó el contrato?</span><div class="opciones">
+      <details id="det-irpf"><summary>5. Impuestos (IRPF)</summary>
+        <div class="campo" style="margin-top:12px"><label>¿Dónde vives tú (donde haces la renta)?<select name="territorio" id="sel-territorio"></select></label><div class="ayuda">Cuenta dónde vives tú, no dónde está el piso. En el País Vasco y Navarra el IRPF es foral y se calcula distinto.</div></div>
+        <div class="campo solo-pv oculto"><label>¿Cómo lo alquilas?<select name="tipoPV">
+          <option value="permanente">Vivienda habitual (30 %)</option>
+          <option value="publico">Programa público o renta limitada (70 %)</option>
+          <option value="temporada">Temporada o turístico (20 %)</option></select></label>
+          <div class="ayuda">Programa público: Bizigune, ASAP o parecidos. Renta limitada: en zona tensionada, sin pasar del índice de referencia, o si la limitas tú. En el País Vasco se resta ese porcentaje de lo que cobras y, de los gastos, solo los intereses del préstamo.</div></div>
+        <div class="campo solo-na oculto"><label>¿Tienes alguna reducción?<select name="reducNA">
+          <option value="ninguna">No, alquiler normal (0 %)</option>
+          <option value="tensionada">Zona tensionada (50 %)</option>
+          <option value="publico">Con Nasuvinsa (70 %)</option>
+          <option value="publicoTensionada">Nasuvinsa y zona tensionada (90 %)</option></select></label>
+          <div class="ayuda">Zona tensionada: vivienda habitual del inquilino en uno de los municipios declarados. Nasuvinsa: la bolsa pública de alquiler del Gobierno de Navarra. Para tener reducción, el contrato tiene que estar inscrito en el Registro de Contratos de Arrendamiento de Vivienda de Navarra antes del 31 de diciembre.</div></div>
+        <div class="campo" id="campo-marginal"><label><span id="txt-marginal">Tu tipo marginal del IRPF</span><select name="marginal" id="sel-marginal"></select></label><div class="ayuda" id="ayuda-marginal">Aproximado, sumando la parte estatal y la autonómica media.</div></div>
+        <div class="campo no-pv"><label>Valor de la construcción (% del precio)<input type="text" name="construccion" inputmode="decimal" value="50"></label><div class="ayuda">Míralo en el recibo del IBI: valor de la construcción ÷ valor catastral. Se amortiza un 3 % al año.</div></div>
+        <div class="campo solo-comun"><span class="etiqueta">¿Cuándo se firmó el contrato?</span><div class="opciones">
           <label><input type="radio" name="regimen" value="nuevo" checked> Desde el 8/10/2026</label>
           <label><input type="radio" name="regimen" value="antiguo"> Antes</label></div></div>
         <div id="preguntas-irpf">
@@ -67,7 +79,10 @@
       <li><b>Rentabilidad neta</b> = (lo que cobras − gastos del año) ÷ todo lo que invertiste (precio + impuestos + reforma).</li>
       <li><b>Flujo de caja</b> = lo que te queda en el bolsillo después de pagar gastos, hipoteca e impuestos.</li>
       <li><b>Rentabilidad sobre tu dinero</b> = flujo de caja ÷ el dinero que pusiste tú (sin contar el préstamo).</li>
-      <li><b>IRPF:</b> al rendimiento neto (ingresos − gastos − intereses − amortización) se le aplica la reducción del art. 23.2 LIRPF que te corresponda y tu tipo marginal. Es una estimación: tu gestor lo afinará.</li>
+      <li><b>IRPF (régimen común):</b> al rendimiento neto (ingresos − gastos − intereses − amortización) se le aplica la reducción del art. 23.2 LIRPF que te corresponda y tu tipo marginal. Es una estimación: tu gestor lo afinará.</li>
+      <li><b>País Vasco:</b> a lo que cobras se le resta una bonificación (30 % en vivienda habitual, 70 % en programas públicos o con renta limitada, 20 % en temporada o turístico) y los intereses del préstamo. El resto tributa en la base del ahorro (del 19 % al 28 % desde 2026), salvo temporada y turístico, que van a la base general.</li>
+      <li><b>Navarra:</b> el rendimiento neto se calcula con los gastos, como en el régimen común, y se reduce un 50 %, 70 % o 90 % solo en los casos de zona tensionada o de alquiler a través de Nasuvinsa, con el contrato inscrito en el registro foral.</li>
+      <li><b>Deducciones de tu comunidad:</b> algunas comunidades dan deducciones al propietario (vivienda vacía, seguro de impago, gastos…). Te las enseñamos cuando eliges dónde vives. Datos de la Renta 2025 del manual de Hacienda.</li>
     </ul>
   </section>
 </main>
@@ -76,6 +91,7 @@
 <script src="../assets/patrocinios.js"></script>
 <script src="../assets/comun.js" data-raiz="../"></script>
 <script src="../assets/fiscal.js"></script>
+<script src="../assets/deducciones.js"></script>
 <script src="../assets/rentabilidad.js"></script>
 </body>
 </html>
