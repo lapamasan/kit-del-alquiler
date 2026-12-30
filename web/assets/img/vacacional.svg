@@ -1,0 +1,16 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 300" role="img" aria-label="Una maleta de viaje junto a una sombrilla">
+  <rect width="400" height="300" fill="#f3ecdd"/>
+  <circle cx="318" cy="74" r="30" fill="#e8d9b5"/>
+  <path d="M30 262H370" stroke="#ddd0b6" stroke-width="4" stroke-linecap="round"/>
+  <path d="M84 262V150" stroke="#1f3a5f" stroke-width="5" stroke-linecap="round"/>
+  <path d="M36 152a48 44 0 0 1 96 0z" fill="#a8843a"/>
+  <path d="M84 108v44M60 117l8 35M108 117l-8 35" stroke="#f3ecdd" stroke-width="3" stroke-linecap="round" opacity=".55"/>
+  <path d="M184 130v-18a8 8 0 0 1 8-8h32a8 8 0 0 1 8 8v18" fill="none" stroke="#1f3a5f" stroke-width="8" stroke-linecap="round"/>
+  <rect x="152" y="128" width="112" height="118" rx="14" fill="#1f3a5f"/>
+  <path d="M182 128v118M234 128v118" stroke="#a8843a" stroke-width="7"/>
+  <circle cx="172" cy="254" r="8" fill="#1f3a5f"/>
+  <circle cx="244" cy="254" r="8" fill="#1f3a5f"/>
+  <path d="M232 112l42 40" stroke="#1f3a5f" stroke-width="3" stroke-linecap="round"/>
+  <rect x="266" y="148" width="26" height="36" rx="4" fill="#fff" stroke="#1f3a5f" stroke-width="4" transform="rotate(-12 279 166)"/>
+  <circle cx="279" cy="157" r="3" fill="#1f3a5f"/>
+</svg>
